@@ -129,3 +129,6 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 22:14 · 10.4 · Exécution · maintenance-mini-local 20261114-210302-a1090f : completed en 12 min, aucun appel d'API hors du Juge ; dépense 0,49 USD (Opus) · e859005
 - 2026-11-14 22:14 · 10.4 · clôture · Exécutions réelles faites, compte rendu verifications-reelles-2026-11-14-v0.4.0.md ; 3,69 USD au total pour 10.4 · e859005
 - 2026-11-14 22:14 · 10.5 · fusion · suite complète lancée · cbe76d3
+- 2026-11-14 22:17 · 10.6 · décision · spec écrite puis relue (Opus) : 4 high corrigés (écart apparié par bootstrap, non-infériorité à 10 points, coût hors cache du Poste update, fuites vérifiées sur tout ce qui sera poussé) ; règle de verdict commitée avant les Exécutions du doc-projet · 1fa9c51
+- 2026-11-14 22:24 · 10.5 · fusion · rebasée ; suite complète 1497 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · 3b11f87
+- 2026-11-14 22:24 · 10.5 · Exécution · maintenance-doc-projet-petite lancée · 3b11f87
