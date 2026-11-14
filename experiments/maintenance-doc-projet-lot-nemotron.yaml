@@ -28,7 +28,7 @@ configurations:
   - id: pageindex
     architecture: pageindex
     params:
-      summary_max_tokens: 512  # 128 par défaut coupait la moitié des résumés sans erreur
+      summary_max_tokens: 1024  # 512 : 26 résumés sur 309 au plafond (run 20261114-212415-a203f7)
       summary_model: "claude-haiku-5-5"
       select_model: "claude-haiku-5-5"
       generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
@@ -37,7 +37,7 @@ configurations:
     params:
       compile_model: "claude-haiku-5-5"
       fidelity_model: "granite4.2:3b"
-      compile_max_tokens: 8192  # 1024 tronquait la compilation (run 20261114-201549-5ade82) ; ~2100 attendus
+      compile_max_tokens: 32768  # 8192 tronquait les gros Documents (19 923 tokens en entrée, jusqu'à 0,73 en sortie ; run 20261114-212415-a203f7)
       generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
   - id: bm25
     architecture: bm25_only

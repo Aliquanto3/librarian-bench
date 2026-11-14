@@ -132,3 +132,6 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 22:17 · 10.6 · décision · spec écrite puis relue (Opus) : 4 high corrigés (écart apparié par bootstrap, non-infériorité à 10 points, coût hors cache du Poste update, fuites vérifiées sur tout ce qui sera poussé) ; règle de verdict commitée avant les Exécutions du doc-projet · 1fa9c51
 - 2026-11-14 22:24 · 10.5 · fusion · rebasée ; suite complète 1497 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · 3b11f87
 - 2026-11-14 22:24 · 10.5 · Exécution · maintenance-doc-projet-petite lancée · 3b11f87
+- 2026-11-14 22:32 · 10.6 · dev · temps 1 fini (Opus) : scripts/ecart_apparie.py, colonnes hors cache de maintenance.csv (update_cost_uncached, per_doc_cost_uncached, update_cache_hits, indexing_cost_uncached, en EUR), test de publication, version 0.4.0 ; page au temps 2 · fb2f83f
+- 2026-11-14 22:35 · 10.6 · second-avis · temps 1 : calcul de l'écart et colonnes hors cache vérifiés ; 1 high (contrôles de publication sautés si les copies manquent), 2 medium, 4 low ; review Opus lancée · fb2f83f
+- 2026-11-14 22:42 · 10.6 · review · temps 1, passe 1 : 7 constats corrigés (contrôles de publication en échec si copies absentes, comparaison par run_id de section, motifs de dépense élargis, confiance de l'Expérience) ; temps 1 acceptable · e3aa388
