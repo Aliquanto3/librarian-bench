@@ -33,6 +33,7 @@ configurations:
     params:
       compile_model: "claude-haiku-5-5"
       fidelity_model: "granite4.2:3b"
+      compile_max_tokens: 4096  # 1024 tronquait la compilation (run 20261114-201549-5ade82)
       generator: {name: llm, params: {model: "qwen3.5:4b"}}
   - id: bm25
     architecture: bm25_only
@@ -41,5 +42,6 @@ configurations:
   - id: agentic
     architecture: agentic
     params:
+      max_cost_per_question: {amount: "0.05", currency: EUR}  # agent local : coût de possession en EUR
       agent_model: "qwen3.5:4b"
       generator: {name: llm, params: {model: "qwen3.5:4b"}}
