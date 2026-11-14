@@ -146,8 +146,8 @@ development_status:
   10-2-jeu-d-évaluation-du-doc-projet: done
   10-3-section-maintenance-du-rapport: done
   10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: done
-  10-5-mesure-réelle-sur-le-doc-projet: in-progress
-  10-6-mesure-publiée-et-recette-v0-4-0-mixte: backlog
+  10-5-mesure-réelle-sur-le-doc-projet: done  # variante nemotron du lot reportée (budget : 2,79 USD restants, 4 exigés)
+  10-6-mesure-publiée-et-recette-v0-4-0-mixte: in-progress
   epic-10-retrospective: optional
 action_items:
   - id: "epic-7-retro-item-1-trancher-les-points-p1-à-p9-et-reporter"

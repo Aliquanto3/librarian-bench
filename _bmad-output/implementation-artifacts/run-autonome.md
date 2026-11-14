@@ -147,3 +147,6 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-15 00:00 · 10.5 · Exécution · maintenance-doc-projet-lot 20261114-222113-f48045 : completed en 39 min, 272 Réponses ok, phase base servie par le cache d'index (4 hits), aucun plafond atteint ; dépense 4,63 USD (Opus 4,43, Haiku 0,20) · 9578b1b
 - 2026-11-15 00:00 · 10.5 · report · maintenance-doc-projet-lot-nemotron reportée : 2,79 USD restants au plafond du lot, sous les 4 USD exigés par le critère · 9578b1b
 - 2026-11-15 00:00 · 10.6 · fusion · temps 1 : suite complète lancée · e3aa388
+- 2026-11-15 00:13 · 10.6 · fusion · temps 1 intégré ; suite complète 1593 passés ; ruff (une ligne trop longue de 9578b1b, corrigée), pyright, contrôle rapide verts · 99cbbb2
+- 2026-11-15 00:13 · 10.5 · clôture · compte rendu, Rapports régénérés, copies versionnées dans docs/resultats-maintenance/ ; verdict selon la règle : non tranchée · b90b350
+- 2026-11-15 00:13 · 10.6 · dev · temps 2 lancé (Opus : page, README, CHANGELOG, recette) · b90b350
