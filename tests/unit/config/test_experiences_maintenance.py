@@ -90,8 +90,8 @@ def test_experience_doc_projet_valide(nom: str, bench_home: Path) -> None:
     assert {p for c in r.configurations for p in c.answer_producers} == {generator}
     assert tuple(r.judges.pool or ()) == ("claude-opus-5-5",)
     params = {c.id: c.params for c in r.configurations}
-    assert params["llm-wiki"]["compile_max_tokens"] == 8192
-    assert params["pageindex"]["summary_max_tokens"] == 512
+    assert params["llm-wiki"]["compile_max_tokens"] == 32768  # doc-projet : gros Documents (run 20261114-212415-a203f7)
+    assert params["pageindex"]["summary_max_tokens"] == 1024
     assert params["agentic"]["max_cost_per_question"]["currency"] == "EUR"
 
 
