@@ -112,12 +112,14 @@ def test_jeu_gele_et_scenario_coherents(nom: str, bench_home: Path) -> None:
 
 
 def test_petite_et_lot_partagent_les_parametres_d_index(bench_home: Path) -> None:
-    """Même Corpus de base et mêmes params, donc mêmes clés d'index : la phase `base` du lot
-    est servie par les caches de la petite. Seul le Generator distingue la variante nemotron."""
+    """Même Corpus de base et mêmes params, donc mêmes clés d'index : la phase `base` du lot est
+    servie par les caches de la petite. `index_key` exige une Architecture instanciée (hors de
+    cette validation statique) : on compare ses entrées. Seul le Generator distingue nemotron."""
     exp = {n: validate_file(EXPERIENCES / f"{n}.yaml", bench_home).resolved for n in DOC_PROJET}
     petite = exp["maintenance-doc-projet-petite"]
     lot = exp["maintenance-doc-projet-lot"]
     assert petite.corpus == lot.corpus and petite.seed == lot.seed
+    assert petite.profile == lot.profile
     assert [c.params for c in petite.configurations] == [c.params for c in lot.configurations]
     nemotron = exp["maintenance-doc-projet-lot-nemotron"]
     assert [c.params for c in nemotron.configurations] != [c.params for c in lot.configurations]

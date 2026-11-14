@@ -6,6 +6,11 @@
 # Calibration du Juge : celle du Mini-corpus est réutilisée (décision 10.5, limite à publier).
 # Ordre de lancement, même LIBRARIAN_BENCH_HOME que 10.4 : maintenance-doc-projet-petite, puis -lot (sa phase `base`
 # vient des caches de la première : même Corpus de base, mêmes paramètres, clés d'index identiques), puis -lot-nemotron.
+# Tous les lancements (ceux-ci et ceux de 10.4) partagent le même LIBRARIAN_BENCH_HOME (défaut : `.librarian-bench` du dépôt).
+# Fenêtre de pageindex (corps directs des ancrages, pas les H2 entiers) : pire cas mesuré ≈ 24 400 tokens pour 8 nœuds,
+# sous 32 768. Limite : `MAX_CONTEXT_TOKENS` (8000, ports/arch_answer.py) tronque `context_texts` au-delà ; seul le Critère
+# `faithfulness` lit `context_texts` (correctness et abstention_correctness n'en dépendent pas) : fidélité de pageindex
+# potentiellement sous-estimée sur les gros contextes.
 # Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull qwen3.5:4b`.
 experiment_id: maintenance-doc-projet-lot
 seed: 42

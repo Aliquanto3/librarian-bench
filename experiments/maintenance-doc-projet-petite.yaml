@@ -6,6 +6,7 @@
 # Calibration du Juge : celle du Mini-corpus est réutilisée (décision 10.5, limite à publier).
 # Ordre de lancement, même LIBRARIAN_BENCH_HOME que 10.4 : maintenance-doc-projet-petite, puis -lot (sa phase `base`
 # vient des caches de la première : même Corpus de base, mêmes paramètres, clés d'index identiques), puis -lot-nemotron.
+# Tous les lancements (ceux-ci et ceux de 10.4) partagent le même LIBRARIAN_BENCH_HOME (défaut : `.librarian-bench` du dépôt).
 # Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull qwen3.5:4b`.
 experiment_id: maintenance-doc-projet-petite
 seed: 42

@@ -8,6 +8,7 @@
 # vient des caches de la première : même Corpus de base, mêmes paramètres, clés d'index identiques), puis -lot-nemotron.
 # Écart connu : cette variante reconstruit ses index (la clé d'index inclut le Generator) ; ses appels de maintenance
 # Haiku/granite sont servis par le Cache de réponses. À lancer après -lot s'il reste au moins 4 USD au plafond du lot.
+# Tous les lancements (ceux-ci et ceux de 10.4) partagent le même LIBRARIAN_BENCH_HOME (défaut : `.librarian-bench` du dépôt).
 # Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull nemotron-3-nano:4b`.
 experiment_id: maintenance-doc-projet-lot-nemotron
 seed: 42
