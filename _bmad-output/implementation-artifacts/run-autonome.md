@@ -53,7 +53,7 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 - **Intention courante** : V0 intégrée (10.1, 10.3) ; V1 en dev (10.2 temps 1, 10.4 temps 1). Ensuite : validation Opus des Questions (10.2 temps 2), Exécutions réelles de 10.4.
 - **Plan des vagues restantes** : V0 à V3 ci-dessous, puis recette.
 - **Artefacts utiles** : `corpus/scenario.py` (2.6), phase `after_update` du runner (4.7), `report/couts.py` (`POSTES_CONFIGURATION`), `report/fraicheur.py`, `architectures/pageindex.py` et `llm_wiki.py` (`update`), `experiments/mini-cpu.yaml` (modèle d'Expérience), `corpus/declare.py` (liste blanche SPDX).
-- **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`. ; Ollama garde un modèle chargé quelques minutes après une commande (`ollama stop` avant une Exécution) ; extras `local` et `energy` à installer dans le dépôt principal (`uv sync --extra local --extra energy`) ; console Windows : `PYTHONUTF8=1`.
+- **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`. ; Ollama garde un modèle chargé quelques minutes après une commande (`ollama stop` avant une Exécution) ; extras `local` et `energy` à installer dans le dépôt principal (`uv sync --extra local --extra energy`) ; console Windows : `PYTHONUTF8=1`. ; les `*_max_tokens` par défaut tronquent sur des Documents réels (compilation 1024, résumés 128 coupés sans erreur) : vérifier les `output_tokens` égaux au plafond dans `traces.jsonl` après chaque Exécution.
 
 ## Sprint 1 — Epic 10 (v0.4.0)
 
@@ -112,3 +112,6 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 21:26 · 10.4 · Exécution · maintenance-mini 20261114-201549-5ade82 : completed_with_errors en 9 min ; pageindex et bm25 ok, llm-wiki 100 % erreurs (compilation Haiku tronquée à compile_max_tokens 1024), agentic 100 % erreurs (borne max_cost_per_question en USD, coût local en EUR) ; dépense 0,78 USD (Opus 0,75, Haiku 0,03) · 6394692
 - 2026-11-14 21:26 · 10.4 · décision · correctif de configuration (compile_max_tokens 4096, 2048 en local ; borne d'agentic en EUR) ; reprise impossible (paramètres changés) : nouvelle Exécution, appels déjà faits servis par le Cache de réponses ; second avis lancé, revue Opus omise (deux paramètres) · 2e9a95d
 - 2026-11-14 21:26 · 10.2 · fusion · suite complète lancée · 8a75ee0
+- 2026-11-14 21:29 · 10.4 · second-avis · correctif : résumés pageindex coupés à 128 tokens sans erreur (48 sur 94), marge de compilation faible, borne d'agentic inopérante (coût local nul) ; corrigé (summary_max_tokens 512, compile_max_tokens 8192 et 4096 en local) · e480976
+- 2026-11-14 21:40 · 10.2 · fusion · rebasée ; suite complète 1487 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · e7c192a
+- 2026-11-14 21:40 · 10.5 · dev · lancé (Sonnet, sans appel réel) · e7c192a
