@@ -86,4 +86,4 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 19:39 · 10.3 · review · passe 1 : test octet pour octet sur fixture produite par main, règle tokens et durée écrite (hits comptés en appels et tokens, exclus de la durée), corpus_change.json illisible → ConfigError ; prête · c63f891
 - 2026-11-14 19:51 · 10.1 · fusion · suite complète 1459 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · ae951b9
 - 2026-11-14 19:51 · 10.3 · fusion · rebasée ; suite complète 1470 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · cba6d9d
-- 2026-11-14 19:51 · lot · décision · contrat partagé :  ajouté au Catalogue par l'orchestrateur (fenêtre 32768, sortie 2048, comme qwen3.5:4b), avant 10.2 et 10.4 qui l'utilisent · —
+- 2026-11-14 19:51 · lot · décision · contrat partagé : `nemotron-3-nano:4b` ajouté au Catalogue par l'orchestrateur (fenêtre 32768, sortie 2048, comme `qwen3.5:4b`), avant 10.2 et 10.4 qui l'utilisent · ad7b967
