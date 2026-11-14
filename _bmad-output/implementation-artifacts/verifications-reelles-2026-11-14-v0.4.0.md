@@ -79,7 +79,7 @@ Coûts de `maintenance.csv` en EUR (devise du Rapport, conversion de `costs.yaml
 
 ### Exécution 7 : `20261114-222113-f48045`, `maj-lot` (`completed`)
 
-- 34 Questions (21 liées au Scénario), 33 Documents changés (12 ajouts, 21 modifications). 272 Réponses `ok`. 39 min. **4,63 USD** (Opus 4,43, Haiku 0,20), sous le plafond de 5 USD. Phase `base` servie par le cache d'index de l'Exécution 6 (`wl.index_cache_hit=true` pour les 4 Configurations) ; le coût d'indexation de référence est donc celui de l'Exécution 6.
+- 34 Questions (21 liées au Scénario), 33 Documents changés (12 ajouts, 21 modifications). 272 Réponses `ok`. 39 min. **4,63 USD** (Opus 4,43, Haiku 0,20), sous le plafond de 5 USD. Sorties maximales (relevées dans `traces.jsonl` à la revue de 10.6 temps 2) : compilation 16 419 / 32 768, résumés 822 / 1 024 : aucun plafond atteint. Phase `base` servie par le cache d'index de l'Exécution 6 (`wl.index_cache_hit=true` pour les 4 Configurations) ; le coût d'indexation de référence est donc celui de l'Exécution 6.
 
 ### Coût de maintenance par Document changé (Poste `update`)
 

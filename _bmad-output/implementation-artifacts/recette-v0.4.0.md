@@ -33,7 +33,7 @@ Ids tirés : q-003, q-010, q-017, q-018, q-019, q-041, q-045, q-052, q-059, q-06
 | q-059 | Pour le rejugement réel du run mini-cpu par Opus, quelle commande a été lancée, et quelle Story prépare le fichier de calibration qu'elle utilise ? | La commande est librarian-bench rejuger 20261018-115941-a2a512 experiments/mini-cpu.yaml ; le fichier de calibration opus.json est produit par la Story 9.9. | `9-10-rejugement-réel-du-run-mini-cpu-par-opus.md` › Story 9.10 : rejugement réel du run mini-cpu par Opus › Réalisé ; `9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md` › Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées › Bascule après 9.9 (deux ajouts de `maj-lot`) | |
 | q-068 | Quel rôle joue VerdictLu dans la Story 9.3 ? | VerdictLu relit un booléen ancien en yes / no, pour que les verdicts.jsonl et panel.jsonl antérieurs restent lisibles. | `9-3-modalité-sans-objet.md` (ajout de `maj-lot`) › Story 9.3 : Modalité « sans objet » › Réalisé | |
 
-Points à regarder : q-052 n'a pas été soumise au Filtre closed-book de `nemotron-3-nano:4b` (limite écrite dans `validation.md`) ; q-059 est l'une des 2 Questions `multi_hop` validées (critère 3 : les deux Ancrages sont-ils nécessaires ?).
+Points à regarder : q-052 n'a pas été soumise au Filtre closed-book de `nemotron-3-nano:4b` (limite écrite dans `corpora/doc-projet/validation.md`) ; q-059 est l'une des 2 Questions `multi_hop` validées (critère 3 : les deux Ancrages sont-ils nécessaires ?).
 
 - [ ] Acceptée · [ ] Refusée — motif (ids en cause) :
 
@@ -61,6 +61,8 @@ Depuis les seuls chiffres de la page et la règle de sa section 5 (commit `1fa9c
 - bornes de l'écart : basse −0,22 et −0,29 (au moins −0,10 ?), haute +0,33 et +0,06 (sous −0,10 ?).
 
 Attendu : ni confirmée, ni infirmée, donc **non tranchée**.
+
+Vérifier aussi la chronologie de la règle (paragraphe *Une révision de la règle* de la section 5) : `git show -s --format=%cI 1f75a4f 1fa9c51` (attendu 22:15:44 et 22:17:25, +01:00, soit 21:15:44 et 21:17:25 UTC) et `started_at` de `.librarian-bench/runs/20261114-212415-a203f7/manifest.json` (attendu 21:24:17 UTC). Juger si la révision, faite après les résultats du Mini-corpus et qui fait passer le verdict de « confirmée » (première version) à « non tranchée », est acceptable telle que la page l'expose.
 
 - [ ] Acceptée · [ ] Refusée — motif :
 

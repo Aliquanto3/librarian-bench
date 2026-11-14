@@ -6,7 +6,7 @@ Hypothèse testée : « la navigation d'index (`pageindex`) coûte bien moins à
 
 - Coût hors cache par Document changé : `pageindex` à 0,60 fois celui de `llm_wiki` (Scénario `maj-petite`) et à 0,79 fois (Scénario `maj-lot`), soit de 21 à 40 % de moins, pas « bien moins » (la règle demandait au plus la moitié).
 - Écart de Qualité apparié après mise à jour : +0,06 [−0,22 ; +0,33] (n = 18) et −0,12 [−0,29 ; +0,06] (n = 34) : ni non-infériorité à 10 points, ni infériorité.
-- Constat annexe : la recherche lexicale `bm25`, sans coût de maintenance, a la meilleure Qualité après mise à jour sur les deux Scénarios.
+- Constat annexe : la recherche lexicale `bm25`, sans coût de maintenance, a le meilleur point estimé de Qualité après mise à jour sur les deux Scénarios (écarts non significatifs).
 
 Protocole, tableaux, limites et commandes pour rejouer : `docs/resultats-maintenance.md` ; copies versionnées des chiffres : `docs/resultats-maintenance/`.
 

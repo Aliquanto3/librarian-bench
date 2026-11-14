@@ -18,7 +18,7 @@ Résultats (détail dans `docs/resultats-maintenance.md`)
 - Verdict sur l'hypothèse « `pageindex` coûte bien moins à maintenir que `llm_wiki`, à qualité égale », selon la règle fixée avant les Exécutions (commit `1fa9c51`) : **non tranchée**.
 - Coût hors cache par Document changé : `pageindex` à 0,60 fois celui de `llm_wiki` sur `maj-petite` et à 0,79 fois sur `maj-lot` (de 21 à 40 % de moins, au-dessus de la moitié exigée).
 - Écart de Qualité apparié `pageindex` − `llm_wiki` après mise à jour : +0,06 [−0,22 ; +0,33] (n = 18) sur `maj-petite`, −0,12 [−0,29 ; +0,06] (n = 34) sur `maj-lot` : ni non-infériorité à 10 points, ni infériorité.
-- Constat annexe : `bm25`, sans coût de maintenance, a la meilleure Qualité après mise à jour sur les deux Scénarios.
+- Constat annexe : `bm25`, sans coût de maintenance, a le meilleur point estimé de Qualité après mise à jour sur les deux Scénarios (écarts non significatifs).
 - Copies versionnées des chiffres : `docs/resultats-maintenance/` (`maintenance.csv`, `pairs.csv` et écart apparié de chaque Exécution citée).
 - Variante `nemotron-3-nano:4b` du `doc-projet` non lancée (plafond de dépense du lot) ; l'effet du Generator n'est mesuré que sur le Mini-corpus.
 

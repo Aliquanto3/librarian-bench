@@ -78,3 +78,23 @@ Branche à jour de `main` (5f3e119), pas de CI de branche (`.github/workflows` a
 - Nit · low · second avis 6 · corrigé : `ValueError` sort aussi avec le code 2.
 - Nit · low · second avis 7 · corrigé : l'oracle de `test_ecart_egal_au_bootstrap_apparie…` est rebâti depuis `scores.qualite` et `verdicts_oui_non`, sans passer par `qualite_par_question`.
 - Complexité : 0 constat. `_traces` ne fait qu'un passage sur `traces.jsonl` ; les copies sont lues une fois par section.
+
+### Temps 2, passe 1 (2026-11-15, SHA revu b1b2665, CI absente : branche non poussée, consigne de la story)
+
+Branche déjà sur `main` (9ea5b51), pas de rebase nécessaire. Chiffres recoupés sur les copies, `traces.jsonl`, les manifestes et `experiment.resolved.yaml` des Exécutions.
+
+- Important · high · second avis 1 · rejeté sur le fond (horodatages UTC : `1fa9c51` à 21:17:25, première Exécution du `doc-projet` à 21:24:17), corrigé sur la forme : paragraphe « Une révision de la règle » (horodatages, commandes de vérification, révision faite après les résultats du Mini-corpus, dernière Exécution finie à 21:14:25 UTC ; la première version aurait conclu « confirmée », avec ses deux défauts) ; contrôle ajouté à l'étape 4 de la recette.
+- Important · medium · second avis 2 · corrigé : « hors cache » dans l'en-bref et le README, coût réel cité (−57 % et −90 %), motif du choix du hors cache.
+- Important · medium · second avis 3 et 10 · corrigé : 80 Questions de Haiku et 5 (q-081 à q-085) de l'agent de développement, `origin: claude-code-dev-agent` expliqué ; `questions.yaml` inchangé.
+- Important · medium · second avis 4 · corrigé : maxima vérifiés dans les traces (16 419 / 32 768 et 822 / 1 024 pour `maj-lot`, 15 290 et 880 pour `maj-petite`), ajoutés à la page et au compte rendu.
+- Important · medium · second avis 5 · corrigé : « meilleur point estimé », p de McNemar donnés (0,125 et 0,51 contre `llm_wiki`, 0,51 et 0,12 contre `pageindex`), aussi dans README, CHANGELOG et notes.
+- Important · medium · second avis 6 · corrigé : « désavantage estimé, non établi ».
+- Important · medium · second avis 7 · corrigé : limite « Generator local de 4B » ajoutée, puce « Choix de méthode à confirmer » retirée (les décisions sont à l'étape 6 de la recette).
+- Nit · low · second avis 8 · corrigé : 1 USD = 0,8938 EUR (BCE, 13 octobre 2026), lu dans `experiment.resolved.yaml`.
+- Nit · low · second avis 9 · corrigé : chemin `corpora/doc-projet/validation.md` ; tirage relancé, mêmes 10 ids.
+- Important · medium · reviewer · corrigé : la Qualité était définie comme « justes et complètes » ; elle ne compte que la justesse (ou l'abstention correcte d'une Question sans réponse), `scores.qualite`.
+- Important · medium · reviewer · corrigé : le coût réel comprend la possession du PC local (électricité, amortissement), ce qui explique pourquoi le coût réel de `llm_wiki` dépasse son coût hors cache ; la page ne le disait pas.
+- Important · medium · reviewer · corrigé : « [l'effet du Generator] ne modifie pas le verdict » n'était pas mesuré sur le `doc-projet` ; remplacé par ce que dit la règle et ce qu'on ignore.
+- Nit · low · reviewer · corrigé : calibration avec un seul annotateur humain, kappa de justesse sur 12 items seulement.
+- Nit · low · reviewer · corrigé : le `run_id` de l'Exécution écartée n'est pas cité dans la page (le test exige des copies pour tout `run_id` cité) ; il figure dans la recette.
+- Complexité : 0 constat (documentation seule, aucun code modifié).
