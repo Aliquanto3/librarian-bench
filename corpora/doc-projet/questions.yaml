@@ -15,7 +15,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -37,7 +37,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -59,7 +59,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -81,7 +81,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -104,7 +104,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -125,7 +125,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Acceptance Criteria
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -151,7 +151,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Revue
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -173,7 +173,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Revue
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -195,7 +195,7 @@ questions:
     headings:
     - 'Story 8.6 : Énergie CPU mesurée sous Windows'
     - Conclusion
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -218,7 +218,7 @@ questions:
     headings:
     - 'Story 8.6 : Énergie CPU mesurée sous Windows'
     - Conclusion
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -239,7 +239,7 @@ questions:
     headings:
     - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -260,7 +260,7 @@ questions:
     headings:
     - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -287,7 +287,7 @@ questions:
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -308,7 +308,7 @@ questions:
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -329,7 +329,7 @@ questions:
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -350,7 +350,7 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by:
   - qwen3.5:4b
@@ -372,7 +372,7 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -396,7 +396,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -420,7 +420,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -446,7 +446,7 @@ questions:
     - 4. Fonctionnalités
     - 4.6 Juges et métriques
     - 'FR-36 : Métriques de réponse'
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -474,7 +474,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-9 : Argent, dépense et source de vérité des coûts'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -496,7 +496,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-21 : Profils d''exécution'
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -520,7 +520,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-19 : Secrets et données hors dépôt'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -543,7 +543,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -566,7 +566,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -595,7 +595,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-3 : Passerelle mesurée, point d''étranglement unique'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -623,7 +623,7 @@ questions:
     headings:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Paradigme
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -652,7 +652,7 @@ questions:
     headings:
     - 'Epic 1 Context: Un banc configurable, mesuré et testable sans réseau'
     - Goal
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -675,7 +675,7 @@ questions:
     headings:
     - 'Epic 3 Context: Construire et geler un Jeu d''évaluation'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by:
   - qwen3.5:4b
@@ -701,7 +701,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -723,7 +723,7 @@ questions:
     headings:
     - 'Story 8.9 : Paquet d''annotation et kappas par Juge au Rapport'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -751,7 +751,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Reports et points à arbitrer
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -779,7 +779,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Acceptance Criteria
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -803,7 +803,7 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -821,7 +821,7 @@ questions:
   reference_answer: Le corpus ne contient pas cette information.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -838,7 +838,7 @@ questions:
   reference_answer: Le corpus ne contient pas cette information.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -855,7 +855,7 @@ questions:
   reference_answer: Le corpus ne donne pas de valeur de kappa mesurée.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -873,7 +873,7 @@ questions:
   reference_answer: Le corpus ne fournit pas cette mesure.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -890,7 +890,7 @@ questions:
   reference_answer: Le corpus ne contient pas cette date.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -907,7 +907,7 @@ questions:
   reference_answer: Le corpus ne précise pas ce nombre final.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -928,7 +928,7 @@ questions:
     headings:
     - 'Story 9.6 : commande librarian-bench rejuger'
     - Commande de vérification
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -950,7 +950,7 @@ questions:
   - doc: 9-6-commande-wl-rejuger.md
     headings:
     - 'story: "9.6" title: "Commande librarian-bench rejuger" status: review'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -974,7 +974,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -997,7 +997,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1021,7 +1021,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1044,7 +1044,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1068,7 +1068,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1091,7 +1091,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1114,7 +1114,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1139,7 +1139,7 @@ questions:
     headings:
     - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
     - Bascule après 9.9
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1162,7 +1162,7 @@ questions:
     headings:
     - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
     - Bascule après 9.9
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1186,7 +1186,7 @@ questions:
     headings:
     - 'Story 9.10 : rejugement réel du run mini-cpu par Opus'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1211,7 +1211,7 @@ questions:
     - 4. Fonctionnalités
     - 4.3 Jeu d'évaluation
     - 'FR-11 : Validation humaine'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1237,7 +1237,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-5 : Déclaration d''un corpus'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1262,7 +1262,7 @@ questions:
     headings:
     - 'Story 9.4 : Paquet et page d''annotation dans le code'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1286,7 +1286,7 @@ questions:
     headings:
     - 'Story 9.2 : Justification courte des Juges'
     - Commande de vérification
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1313,7 +1313,7 @@ questions:
     - 'Story 9.1 : librarian-bench calibrer écrit ses verdicts au fil de l''eau'
     - Revue
     - Passe 1 (2026-10-26, SHA revu 15d2d1c)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1335,7 +1335,7 @@ questions:
   - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
     headings:
     - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1364,7 +1364,7 @@ questions:
     headings:
     - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
     - Bascule après 9.9
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1390,7 +1390,7 @@ questions:
     headings:
     - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
     - Bascule après 9.9
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1420,7 +1420,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1448,7 +1448,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1478,7 +1478,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1509,7 +1509,7 @@ questions:
     headings:
     - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
     - Contrats partagés (décidés au départ, à respecter mot pour mot)
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1531,7 +1531,7 @@ questions:
   - doc: 9-6-commande-wl-rejuger.md
     headings:
     - 'Story 9.6 : commande librarian-bench rejuger'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1554,7 +1554,7 @@ questions:
   - doc: 9-6-commande-wl-rejuger.md
     headings:
     - 'Story 9.6 : commande librarian-bench rejuger'
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1577,7 +1577,7 @@ questions:
     headings:
     - 'Story 9.3 : Modalité « sans objet »'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1601,7 +1601,7 @@ questions:
     headings:
     - 'Story 9.3 : Modalité « sans objet »'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1626,7 +1626,7 @@ questions:
     headings:
     - 'Story 9.3 : Modalité « sans objet »'
     - Réalisé
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1651,7 +1651,7 @@ questions:
     - Contrats LibrarianBench (MVP)
     - 4. Schémas YAML
     - 4.2 Catalogue de modèles — defaults/models.yaml
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1676,7 +1676,7 @@ questions:
     - Contrats LibrarianBench (MVP)
     - 4. Schémas YAML
     - 4.2 Catalogue de modèles — defaults/models.yaml
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1702,7 +1702,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-5 : Déclaration d''un corpus'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1727,7 +1727,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-5 : Déclaration d''un corpus'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1754,7 +1754,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-7 : Profilage du corpus'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1780,7 +1780,7 @@ questions:
     - 4. Fonctionnalités
     - 4.3 Jeu d'évaluation
     - 'FR-13 : Gel et séparation développement / test'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1804,7 +1804,7 @@ questions:
     headings:
     - 'PRD : LibrarianBench'
     - 5. Exigences transverses
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1830,7 +1830,7 @@ questions:
     headings:
     - 'Story 9.3 : Modalité « sans objet »'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1862,7 +1862,7 @@ questions:
     headings:
     - 'Story 9.3 : Modalité « sans objet »'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1895,7 +1895,7 @@ questions:
     headings:
     - 'PRD : LibrarianBench'
     - 5. Exigences transverses
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1931,7 +1931,7 @@ questions:
     - 'PRD : LibrarianBench'
     - 7. Périmètre MVP (premier run autonome)
     - 7.1 Inclus
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -1955,7 +1955,7 @@ questions:
     headings:
     - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
     - Hypothèses à tester
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -1979,7 +1979,7 @@ questions:
     headings:
     - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -2008,7 +2008,7 @@ questions:
     headings:
     - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -2032,7 +2032,7 @@ questions:
     headings:
     - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
@@ -2056,7 +2056,7 @@ questions:
     headings:
     - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
+  status: validated
   split: null
   contaminated_by: []
   history: []
