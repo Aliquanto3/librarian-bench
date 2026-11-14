@@ -6,7 +6,11 @@
 # 2. `llm_wiki` : compile_model claude-haiku-5-5 ; fidelity_model granite4.2:3b, d'une autre Famille (AD-14).
 # 3. `pageindex` : summary_model et select_model sur claude-haiku-5-5 (select_model n'est pas un answer_producer).
 # 4. Generator nemotron-3-nano:4b ; chaque modèle est nommé, car le profil `gpu` met Haiku en tête de `generator_models`.
-# Variante de maintenance-mini : Generator (et agent_model d'agentic) sur nemotron-3-nano:4b.
+# Variante de maintenance-mini : Generator (et agent_model d'agentic) sur nemotron-3-nano:4b (remplace qwen3.5:4b des choix 1 et 4).
+# Cache : la clé d'index inclut le Generator (wl.index_cache_hit=false, decisions-a-confirmer.md), mais les appels
+# Haiku/granite de maintenance et de sélection sont servis par le Cache de réponses, à coût nul : leur clé (modèle,
+# params, seed 42, system, messages, pass_id 0) ne contient ni le Generator ni l'Expérience, et `isoler_configurations` (9.7)
+# est désactivé ici (et ne s'applique qu'au Poste query). À lancer après maintenance-mini, dans le même bench_home.
 # Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull nemotron-3-nano:4b`.
 experiment_id: maintenance-mini-nemotron
 seed: 42
