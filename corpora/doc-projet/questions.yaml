@@ -1,0 +1,2068 @@
+corpus_id: doc-projet
+target_count: 85
+freeze: null
+questions:
+- id: q-001
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la valeur par défaut de max_error_rate dans une Expérience WaveLibrarian ?
+  lang: fr
+  reference_answer: '0,2 (max_error_rate: float = 0.2)'
+  answer_form: short
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-002
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel code de sortie la CLI renvoie-t-elle lorsqu'une Exécution se termine en completed_with_errors
+    sans l'option --tolerer-erreurs ?
+  lang: fr
+  reference_answer: Le code 1 ; avec --tolerer-erreurs, le code est 0 (après le Rapport).
+  answer_form: short
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-003
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles sont les trois causes possibles listées dans le champ causes du manifest.json pour un
+    statut completed_with_errors ?
+  lang: fr
+  reference_answer: no_ok_answer, error_rate et unjudged
+  answer_form: short
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-004
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Dans une Exécution atteignant le Plafond de dépense, quel statut prime et quel code de sortie
+    est renvoyé ?
+  lang: fr
+  reference_answer: budget_exceeded prime ; aucune cause n'est calculée et le code de sortie est 3.
+  answer_form: short
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-005
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Pourquoi la fonction causes_execution est-elle placée dans core/bilan.py plutôt que dans runner
+    ou report ?
+  lang: fr
+  reference_answer: Parce que runner et report sont indépendants (AD-1, contrat import-linter) et que
+    core est la couche partagée.
+  answer_form: free
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-006
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le contenu de l'AC Test 1.4 pour le modèle claude-haiku-5-5 ?
+  lang: fr
+  reference_answer: Decimal("3.00") et Decimal("0.03") pour claude-haiku-5-5.
+  answer_form: short
+  reference_anchors:
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Acceptance Criteria
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-007
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Après 0,90 + 0,90 dépensés, quel solde reste-t-il sur la période après l'acceptation de 0,10,
+    selon le test 1.8 ?
+  lang: fr
+  reference_answer: 0,10 (period_remaining vérifié à 0,10 après l'acceptation de 0,10)
+  answer_form: short
+  reference_anchors:
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Acceptance Criteria
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Revue
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-008
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le solde de la période après l'acceptation de 0,30 le 1er novembre, selon la revue de
+    la story 8.5 ?
+  lang: fr
+  reference_answer: 1,70
+  answer_form: short
+  reference_anchors:
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Revue
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-009
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel mode de mesure d'énergie est utilisé sous Windows et quelle source est écrite dans les spans
+    et le Rapport ?
+  lang: fr
+  reference_answer: Le mode measured, avec wl.energy_source=windows_emi (windows_emi ajouté à _MODES_MATERIELS).
+  answer_form: short
+  reference_anchors:
+  - doc: 8-6-énergie-cpu-mesurée-sous-windows.md
+    headings:
+    - 'Story 8.6 : Énergie CPU mesurée sous Windows'
+    - Conclusion
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-010
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Sur quelle machine l'étude de la story 8.6 sur la mesure d'énergie sous Windows a-t-elle été menée,
+    et quelle est sa limite principale ?
+  lang: fr
+  reference_answer: Une seule machine (Ryzen 5 7600) ; un autre matériel Windows sans EMI donnerait un
+    autre mode (cpu_load, tdp_constant), resté estimated.
+  answer_form: free
+  reference_anchors:
+  - doc: 8-6-énergie-cpu-mesurée-sous-windows.md
+    headings:
+    - 'Story 8.6 : Énergie CPU mesurée sous Windows'
+    - Conclusion
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-011
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le repeat_penalty retenu pour le profil cpu dans la story 8.7 pour PageIndex ?
+  lang: fr
+  reference_answer: '1.15 (repeat_penalty: 1.15 dans ollama.options du profil cpu)'
+  answer_form: short
+  reference_anchors:
+  - doc: 8-7-modèle-cpu-de-sélection-pour-pageindex.md
+    headings:
+    - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-012
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quels modèles Juges ont servi à l'étude de la story 8.7 et sur combien de Questions ?
+  lang: fr
+  reference_answer: Juges granite4.2:3b et qwen3.5:4b, sur 4 Questions (q-002, q-004, q-011, q-013).
+  answer_form: free
+  reference_anchors:
+  - doc: 8-7-modèle-cpu-de-sélection-pour-pageindex.md
+    headings:
+    - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-013
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le nombre maximal de nœuds lus par Question dans PageIndex par défaut ?
+  lang: fr
+  reference_answer: 8 nœuds (max_nodes_read = 8)
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.4 Architectures
+    - 'FR-24 : PageIndex'
+  - doc: epic-7-context.md
+    headings:
+    - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-014
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quels sont les paramètres de regroupement de RAPTOR (group_min, group_max, max_depth) ?
+  lang: fr
+  reference_answer: group_min = 5, group_max = 10, max_depth = 3
+  answer_form: short
+  reference_anchors:
+  - doc: epic-7-context.md
+    headings:
+    - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-015
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Comment RAPTOR gère-t-il la mise à jour de l'index après modification des Documents ?
+  lang: fr
+  reference_answer: 'Pas de mise à jour incrémentale : l''arbre est reconstruit au poste update.'
+  answer_form: free
+  reference_anchors:
+  - doc: epic-7-context.md
+    headings:
+    - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-016
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle valeur de rrf_k est utilisée pour la fusion RRF de l'architecture hybride ?
+  lang: fr
+  reference_answer: '60'
+  answer_form: short
+  reference_anchors:
+  - doc: epic-6-context.md
+    headings:
+    - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by:
+  - qwen3.5:4b
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-017
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la valeur de weight_dense utilisée dans la pondération min-max de l'hybride ?
+  lang: fr
+  reference_answer: 0,5
+  answer_form: short
+  reference_anchors:
+  - doc: epic-6-context.md
+    headings:
+    - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-018
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Combien de Questions au minimum le Jeu d'évaluation de référence du Mini-corpus fictif doit-il
+    contenir ?
+  lang: fr
+  reference_answer: Au moins 40 Questions.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-8 : Mini-corpus fictif'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-019
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la taille maximale du Corpus de base du Mini-corpus fictif et pourquoi ?
+  lang: fr
+  reference_answer: Moins de 60 000 tokens, pour que la Baseline contexte long et le CAG s'exécutent sous
+    la règle des 100 000 tokens (FR-16).
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-8 : Mini-corpus fictif'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-020
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la règle de la correspondance exacte pour une Réponse de référence « courte » selon
+    FR-36 ?
+  lang: fr
+  reference_answer: Une réponse courte est un nombre, une date ou une expression d'au plus 5 mots ; la
+    comparaison normalise casse, accents, ponctuation et format des nombres, puis cherche la référence
+    dans la Réponse.
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.6 Juges et métriques
+    - 'FR-36 : Métriques de réponse'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-021
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la règle de la passerelle pour le calcul du coût d'un appel LLM ?
+  lang: fr
+  reference_answer: Coût = Usage fournisseur × pricing du Catalogue, calculé en Decimal ; seule la passerelle
+    calcule un coût d'appel.
+  answer_form: free
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-3 : Passerelle mesurée, point d''étranglement unique'
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-9 : Argent, dépense et source de vérité des coûts'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-022
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quels sont les trois profils d'exécution livrés et lequel est utilisé par défaut ?
+  lang: fr
+  reference_answer: cpu, gpu et test ; cpu est le défaut si l'Expérience n'en nomme pas.
+  answer_form: short
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-21 : Profils d''exécution'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-023
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles sont les clés d'API lues par python-dotenv et l'environnement, et comment sont-elles gardées
+    en mémoire ?
+  lang: fr
+  reference_answer: Elles sont lues par python-dotenv (.env) puis par l'environnement, uniquement dans
+    llm/providers/, et gardées en SecretStr.
+  answer_form: free
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-19 : Secrets et données hors dépôt'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-024
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le nombre minimal de Documents du Mini-corpus fictif ?
+  lang: fr
+  reference_answer: Environ 20 Documents inventés.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-8 : Mini-corpus fictif'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-025
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Une Exécution atteint à la fois le Plafond de dépense et a des erreurs. Quel statut est retenu,
+    quel code de sortie est renvoyé, et que devient le champ causes du manifeste ?
+  lang: fr
+  reference_answer: Le statut budget_exceeded prime, le code est 3 et aucune cause n'est calculée (causes
+    vide).
+  answer_form: free
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-026
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pourquoi le plafond de dépense peut-il être contourné si les Traces servaient de source du plafond,
+    et quelle source fait autorité pour le plafond d'après AD-9 ?
+  lang: fr
+  reference_answer: 'Ce n''est pas le cas : ledger.sqlite est l''unique source du plafond (cycle réserver
+    puis régler ou libérer), tandis que traces.jsonl est l''unique source des coûts du Rapport.'
+  answer_form: free
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-9 : Argent, dépense et source de vérité des coûts'
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-3 : Passerelle mesurée, point d''étranglement unique'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-027
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Une Architecture est-elle autorisée à importer les providers de modèles, et qu'est-ce qui le garantit
+    ?
+  lang: fr
+  reference_answer: 'Non : seuls llm/gateway.py et llm/preflight.py importent llm/providers/, imposé par
+    un contrat forbidden d''import-linter ; les appels passent par ctx.gateway.'
+  answer_form: free
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-3 : Passerelle mesurée, point d''étranglement unique'
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Paradigme
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-028
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Comment un Composant doit-il être enregistré et construit pour qu'un Composant ajouté soit trouvé
+    par le registre sans modifier le code d'orchestration ?
+  lang: fr
+  reference_answer: Il porte @register(kind, name), déclare un Params pydantic (extra="forbid", frozen=True)
+    avec docstring, se construit par cls(params, ctx) ; ajouter le module suffit car registry.discover()
+    l'importe par pkgutil.
+  answer_form: free
+  reference_anchors:
+  - doc: architecture-spine.md
+    headings:
+    - 'Spine d''architecture : WaveLibrarian MVP'
+    - Invariants et règles
+    - 'AD-2 : Registre et construction uniforme'
+  - doc: epic-1-context.md
+    headings:
+    - 'Epic 1 Context: Un banc configurable, mesuré et testable sans réseau'
+    - Goal
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-029
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Quelles sont les règles de vérification d'une Question validée avec un Ancrage introuvable et
+    d'une réponse courte de plus de 5 mots dans le Jeu d'évaluation ?
+  lang: fr
+  reference_answer: Une Question validée dont un Ancrage est introuvable fait échouer le contrôle (code
+    2) ; une réponse short dépassant 5 mots n'est pas admise (au plus 5 mots, ou nombre, date).
+  answer_form: free
+  reference_anchors:
+  - doc: epic-3-context.md
+    headings:
+    - 'Epic 3 Context: Construire et geler un Jeu d''évaluation'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by:
+  - qwen3.5:4b
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-030
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pourquoi le mini-corpus et son Jeu d'évaluation doivent-ils être gelés, et quelle contrainte s'applique
+    au Corpus de base pour les Baselines ?
+  lang: fr
+  reference_answer: Ils sont gelés pour servir aux tests de bout en bout ; le Corpus de base doit rester
+    sous 60 000 tokens pour que la Baseline contexte long et le CAG tiennent sous 100 000 tokens (FR-16).
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : WaveLibrarian'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-8 : Mini-corpus fictif'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-031
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pour l'annotation humaine, quel est le nombre de Réponses doubles annotées sur un tirage de 30
+    Réponses avec une part double de 0,2 ?
+  lang: fr
+  reference_answer: 6 Réponses (30 × 0,2 = 6) vont à tous les annotateurs.
+  answer_form: short
+  reference_anchors:
+  - doc: 8-9-paquet-d-annotation-et-kappas-par-juge-au-rapport.md
+    headings:
+    - 'Story 8.9 : Paquet d''annotation et kappas par Juge au Rapport'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-032
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Dans la story 8.3, quel est le lien entre le résumé français sur stderr, la commande de reprise
+    et le Rapport en cas de completed_with_errors ?
+  lang: fr
+  reference_answer: Le résumé sur stderr affiche une ligne par cause puis la commande de reprise ; le
+    code de sortie est fixé après le Rapport, et le bandeau du Rapport liste une puce par Configuration
+    et cause.
+  answer_form: free
+  reference_anchors:
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Réalisé
+  - doc: 8-3-statut-completed-with-errors-de-wl-run.md
+    headings:
+    - 'Story 8.3 : Statut completed_with_errors de wl run'
+    - Reports et points à arbitrer
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-033
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Dans la story 8.5, quel est le lien entre le test 1.8 et la vérification de period_remaining,
+    et pourquoi l'ancien test à plafond 3,00 USD a-t-il été supprimé ?
+  lang: fr
+  reference_answer: Le test 1.8 (0,90 + 0,90, accepte 0,10, refuse 0,30, accepte 0,30 au mois suivant)
+    porte la vérification du solde (0,10, inchangé après refus, 1,70 le 1er novembre) ; l'ancien test
+    à 3,00 USD a été supprimé car sa couverture est reportée dans le nouveau test.
+  answer_form: free
+  reference_anchors:
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Revue
+  - doc: 8-5-alignements-de-spec-du-catalogue-et-du-registre-de-dépense.md
+    headings:
+    - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
+    - Acceptance Criteria
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-034
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pour l'architecture hybride et le RAG naïf, quels sont les comportements de mise à jour et de
+    fusion ?
+  lang: fr
+  reference_answer: 'RAG naïf : seuls les Documents ajoutés ou modifiés sont réencodés, les supprimés
+    quittent le store ; hybride : BM25 et dense fusionnés par RRF (rrf_k = 60) ou pondération min-max
+    (weight_dense = 0,5).'
+  answer_form: free
+  reference_anchors:
+  - doc: epic-6-context.md
+    headings:
+    - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
+    - Requirements & Constraints
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-035
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le prix par million de tokens de sortie du modèle Claude Opus 5.5 au 1er janvier 2027
+    ?
+  lang: fr
+  reference_answer: Le corpus ne contient pas cette information.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-036
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le nom du développeur qui a écrit la fonction causes_execution ?
+  lang: fr
+  reference_answer: Le corpus ne contient pas cette information.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-037
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le score de kappa mesuré pour le juge Claude Haiku 5.5 sur le Mini-corpus fictif ?
+  lang: fr
+  reference_answer: Le corpus ne donne pas de valeur de kappa mesurée.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-038
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la consommation électrique mesurée du GPU lors de l'indexation sur la machine de référence
+    de la story 8.6 ?
+  lang: fr
+  reference_answer: Le corpus ne fournit pas cette mesure.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-039
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la date de sortie prévue de la plateforme pédagogique WaveStack ?
+  lang: fr
+  reference_answer: Le corpus ne contient pas cette date.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-040
+  type: unanswerable
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le nombre de Questions du Jeu d'évaluation effectivement gelé dans le dépôt final ?
+  lang: fr
+  reference_answer: Le corpus ne précise pas ce nombre final.
+  answer_form: short
+  reference_anchors: []
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target: null
+- id: q-041
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle commande lance les tests unitaires de la Story 9.6 (commande librarian-bench rejuger) ?
+  lang: fr
+  reference_answer: uv run pytest -q --tb=short tests/unit/runner/test_story_9_6.py
+  answer_form: short
+  reference_anchors:
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'Story 9.6 : commande librarian-bench rejuger'
+    - Commande de vérification
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-6-commande-wl-rejuger
+    state: after
+- id: q-042
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le statut de la Story 9.6 « Commande librarian-bench rejuger » ?
+  lang: fr
+  reference_answer: review
+  answer_form: short
+  reference_anchors:
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'story: "9.6" title: "Commande librarian-bench rejuger" status: review'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-6-commande-wl-rejuger
+    state: after
+- id: q-043
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la syntaxe de la commande de rejugement définie dans les contrats partagés ?
+  lang: fr
+  reference_answer: 'librarian-bench rejuger <run_id> <experience.yaml> ; le manifeste porte rejudged_from:
+    <run_id>.'
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-044
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles sont les valeurs possibles du type Verdict dans les contrats partagés ?
+  lang: fr
+  reference_answer: Literal["yes", "no", "na"], où na signifie sans objet.
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-045
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la valeur de la constante JUSTIFICATION_MAX et dans quel fichier est-elle définie ?
+  lang: fr
+  reference_answer: JUSTIFICATION_MAX = 200 caractères, dans llm/roles.py (Story 9.2) ; la troncature
+    se fait avec « … ».
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-046
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles options permettent de reprendre ou d'écraser une calibration au fil de l'eau ?
+  lang: fr
+  reference_answer: librarian-bench calibrer --reprendre et --ecraser.
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-047
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le défaut du champ llm_cache et quel est son paramètre ?
+  lang: fr
+  reference_answer: 'llm_cache: {isoler_configurations: bool}, valeur par défaut false, les clés restant
+    inchangées (Story 9.7).'
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-048
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles sont les valeurs possibles du type EnergyMethod ?
+  lang: fr
+  reference_answer: Literal["measured", "mixed", "estimated", "unknown"].
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-049
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le fichier de calibration versionné utilisé par le Juge unique Opus ?
+  lang: fr
+  reference_answer: corpora/minicorpus/calibration/opus.json, produit par la Story 9.9.
+  answer_form: short
+  reference_anchors:
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-epic-9-context
+    state: after
+- id: q-050
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle valeur de kappa_threshold minimale doit atteindre opus.json sur chaque Critère pour que
+    librarian-bench validate accepte l'Expérience ?
+  lang: fr
+  reference_answer: kappa ≥ 0,6 sur les trois Critères ; sinon librarian-bench validate refuse avec le
+    code 2.
+  answer_form: short
+  reference_anchors:
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+    - Bascule après 9.9
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l
+    state: after
+- id: q-051
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la valeur de per_run du budget Anthropic pour mini-cpu après la bascule vers Opus ?
+  lang: fr
+  reference_answer: 3.00 USD pour mini-cpu (2.00 pour lazy-seuil-cpu).
+  answer_form: short
+  reference_anchors:
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+    - Bascule après 9.9
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l
+    state: after
+- id: q-052
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Combien de verdicts ont été servis par le Cache de la calibration 9.9 lors du rejugement réel
+    du run mini-cpu, et quel en était le coût ?
+  lang: fr
+  reference_answer: 47 verdicts sur 72 ont été servis par le Cache ; le coût était de 0,43 USD.
+  answer_form: short
+  reference_anchors:
+  - doc: 9-10-rejugement-réel-du-run-mini-cpu-par-opus.md
+    headings:
+    - 'Story 9.10 : rejugement réel du run mini-cpu par Opus'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-10-rejugement-réel-du-run-mini-cpu-par-opus
+    state: after
+- id: q-053
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le nombre de Questions visé par Corpus (D1) selon le PRD ?
+  lang: fr
+  reference_answer: 150 Questions par Corpus.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.3 Jeu d'évaluation
+    - 'FR-11 : Validation humaine'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-054
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quels formats de documents sont acceptés au MVP selon FR-6 et FR-5 ?
+  lang: fr
+  reference_answer: Markdown, texte, HTML et PDF ; un autre format est signalé et ignoré sans arrêter
+    l'ingestion.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-5 : Déclaration d''un corpus'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-055
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Combien de réponses le paquet d'annotation de la Story 9.4 contient-il pour le jeu de vérification
+    de la passe 2 de revue ?
+  lang: fr
+  reference_answer: Le passage ne donne pas ce nombre ; il mentionne seulement un test de 92 verdicts
+    sur anael.yaml (ancien format).
+  answer_form: short
+  reference_anchors:
+  - doc: 9-4-paquet-et-page-d-annotation-dans-le-code.md
+    headings:
+    - 'Story 9.4 : Paquet et page d''annotation dans le code'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-4-paquet-et-page-d-annotation-dans-le-code
+    state: after
+- id: q-056
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la commande de vérification de la Story 9.2 ?
+  lang: fr
+  reference_answer: uv run pytest -q --tb=short tests/unit/components/test_llm_judge.py tests/unit/llm
+    tests/unit/scoring tests/unit/runner/test_story_8_11.py tests/unit/runner/test_story_5_2.py
+  answer_form: short
+  reference_anchors:
+  - doc: 9-2-justification-courte-des-juges.md
+    headings:
+    - 'Story 9.2 : Justification courte des Juges'
+    - Commande de vérification
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-2-justification-courte-des-juges
+    state: after
+- id: q-057
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la ligne de la passe 1 de la Story 9.1 concernant l'empreinte qui ignorait le prompt
+    des Juges, et comment a-t-elle été corrigée ?
+  lang: fr
+  reference_answer: L'empreinte ignorait le prompt, le budget de sortie, le Catalogue et le contenu des
+    Réponses ; corrigée par LLMJudge.requete et une empreinte couvrant la requête de chaque (Juge, Réponse),
+    avec un test (prompt modifié → code 2, aucun appel).
+  answer_form: free
+  reference_anchors:
+  - doc: 9-1-wl-calibrer-écrit-ses-verdicts-au-fil-de-l-eau.md
+    headings:
+    - 'Story 9.1 : librarian-bench calibrer écrit ses verdicts au fil de l''eau'
+    - Revue
+    - Passe 1 (2026-10-26, SHA revu 15d2d1c)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-1-wl-calibrer-écrit-ses-verdicts-au-fil-de-l-eau
+    state: after
+- id: q-058
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est l'exigence de la Story 9.5 et quel est son arbitrage ?
+  lang: fr
+  reference_answer: Exigences FR-37, FR-33 ; AD-14 (amendé) ; contracts.md §4.4 ; arbitrages A1 et A2.
+  answer_form: short
+  reference_anchors:
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l
+    state: after
+- id: q-059
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pour le rejugement réel du run mini-cpu par Opus, quelle commande a été lancée, et quelle Story
+    prépare le fichier de calibration qu'elle utilise ?
+  lang: fr
+  reference_answer: La commande est librarian-bench rejuger 20261018-115941-a2a512 experiments/mini-cpu.yaml
+    ; le fichier de calibration opus.json est produit par la Story 9.9.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-10-rejugement-réel-du-run-mini-cpu-par-opus.md
+    headings:
+    - 'Story 9.10 : rejugement réel du run mini-cpu par Opus'
+    - Réalisé
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+    - Bascule après 9.9
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-10-rejugement-réel-du-run-mini-cpu-par-opus
+    state: after
+- id: q-060
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Dans la bascule après 9.9, quelles modifications touchent le bloc judges de mini-cpu.yaml, et
+    quel fichier de calibration le champ excluded_from référence-t-il, relativement à quel dossier ?
+  lang: fr
+  reference_answer: 'Le pool passe de [granite4.2:3b, qwen3.5:4b] à [claude-opus-5-5], panel_size passe
+    de 2 à 1, et excluded_from: ../corpora/minicorpus/calibration/opus.json est ajouté ; le chemin est
+    relatif au fichier d''Expérience, résolu depuis experiments/.'
+  answer_form: free
+  reference_anchors:
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+    - Bascule après 9.9
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l
+    state: after
+- id: q-061
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Le champ excluded_from du Juge unique Opus est lié à la Story 9.5 et au fichier de calibration.
+    Quel est le seuil kappa exigé et quelle en est la conséquence si opus.json ne satisfait pas ce seuil
+    ?
+  lang: fr
+  reference_answer: Le seuil est kappa ≥ 0,6 sur les trois Critères ; sinon librarian-bench validate refuse
+    avec le code 2.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md
+    headings:
+    - 'Story 9.5 : Juge unique calibré et Opus Juge principal des Expériences livrées'
+    - Bascule après 9.9
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l
+    state: after
+- id: q-062
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Quelle Story pose la commande rejuger et quel est le lien entre son manifeste et le run d'origine
+    ?
+  lang: fr
+  reference_answer: 'La Story 9.6 pose librarian-bench rejuger <run_id> <experience.yaml> ; le manifeste
+    porte rejudged_from: <run_id>, qui renvoie au run d''origine.'
+  answer_form: free
+  reference_anchors:
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'story: "9.6" title: "Commande librarian-bench rejuger" status: review'
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-6-commande-wl-rejuger
+    state: after
+- id: q-063
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Le rejugement réel de mini-cpu a utilisé le Cache de la calibration 9.9. Quel est le lien entre
+    ce Cache et le champ llm_cache de la Story 9.7, et quelle est la valeur par défaut de ce champ ?
+  lang: fr
+  reference_answer: 'Le rejugement a réutilisé 47 verdicts de la calibration 9.9 via le Cache ; la Story
+    9.7 ajoute le champ llm_cache: {isoler_configurations: bool}, de valeur par défaut false, les clés
+    restant inchangées.'
+  answer_form: free
+  reference_anchors:
+  - doc: 9-10-rejugement-réel-du-run-mini-cpu-par-opus.md
+    headings:
+    - 'Story 9.10 : rejugement réel du run mini-cpu par Opus'
+    - Réalisé
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-10-rejugement-réel-du-run-mini-cpu-par-opus
+    state: after
+- id: q-064
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pour l'écriture des verdicts de calibration, quelle règle de la Story 9.1 garantit qu'une ligne
+    incomplète n'est pas acceptée, et quel mécanisme de reprise lui est associé ?
+  lang: fr
+  reference_answer: Seule une ligne terminée par un saut de ligne compte ; la dernière ligne sans saut
+    est retirée et son triplet rappelé. La reprise avec --reprendre s'appuie sur le calibration_id porté
+    par chaque ligne.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-1-wl-calibrer-écrit-ses-verdicts-au-fil-de-l-eau.md
+    headings:
+    - 'Story 9.1 : librarian-bench calibrer écrit ses verdicts au fil de l''eau'
+    - Revue
+    - Passe 1 (2026-10-26, SHA revu 15d2d1c)
+  - doc: epic-9-context.md
+    headings:
+    - 'Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0)'
+    - Contrats partagés (décidés au départ, à respecter mot pour mot)
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-1-wl-calibrer-écrit-ses-verdicts-au-fil-de-l-eau
+    state: after
+- id: q-065
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle commande permet de rejuger un run dans LibrarianBench selon la Story 9.6 ?
+  lang: fr
+  reference_answer: La commande librarian-bench rejuger (Story 9.6).
+  answer_form: short
+  reference_anchors:
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'Story 9.6 : commande librarian-bench rejuger'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-6-commande-wl-rejuger
+    state: after
+- id: q-066
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles exigences fonctionnelles sont rattachées à la Story 9.6 ?
+  lang: fr
+  reference_answer: FR-1, FR-37 et FR-40 ; ainsi que AD-11, contracts.md §5 et §8, et les limites (iii)
+    et (iv) de fix-arbitrages-8-3-8-8.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'Story 9.6 : commande librarian-bench rejuger'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-6-commande-wl-rejuger
+    state: after
+- id: q-067
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelles valeurs peut prendre VerdictValue selon la Story 9.3 ?
+  lang: fr
+  reference_answer: VerdictValue = Literal["yes", "no", "na"].
+  answer_form: short
+  reference_anchors:
+  - doc: 9-3-modalité-sans-objet.md
+    headings:
+    - 'Story 9.3 : Modalité « sans objet »'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-3-modalité-sans-objet
+    state: after
+- id: q-068
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel rôle joue VerdictLu dans la Story 9.3 ?
+  lang: fr
+  reference_answer: VerdictLu relit un booléen ancien en yes / no, pour que les verdicts.jsonl et panel.jsonl
+    antérieurs restent lisibles.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-3-modalité-sans-objet.md
+    headings:
+    - 'Story 9.3 : Modalité « sans objet »'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-3-modalité-sans-objet
+    state: after
+- id: q-069
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle valeur de verdict est permise pour faithfulness mais refusée pour les autres critères,
+    selon la Story 9.3 ?
+  lang: fr
+  reference_answer: 'La valeur na : elle n''est permise que pour faithfulness ; ailleurs elle échoue à
+    la validation.'
+  answer_form: short
+  reference_anchors:
+  - doc: 9-3-modalité-sans-objet.md
+    headings:
+    - 'Story 9.3 : Modalité « sans objet »'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-3-modalité-sans-objet
+    state: after
+- id: q-070
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le tokenizer et le token_factor déclarés pour claude-haiku-5-5 dans le catalogue de modèles
+    ?
+  lang: fr
+  reference_answer: 'tokenizer: reference et token_factor "1.5".'
+  answer_form: short
+  reference_anchors:
+  - doc: contracts.md
+    headings:
+    - Contrats LibrarianBench (MVP)
+    - 4. Schémas YAML
+    - 4.2 Catalogue de modèles — defaults/models.yaml
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-contracts
+    state: after
+- id: q-071
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: À partir de quel seuil de tokens du prompt le palier tarifaire de claude-haiku-5-5 s'applique-t-il,
+    et avec quel multiplicateur ?
+  lang: fr
+  reference_answer: Au-delà de 100 000 tokens de prompt, avec un multiplicateur de 5.
+  answer_form: short
+  reference_anchors:
+  - doc: contracts.md
+    headings:
+    - Contrats LibrarianBench (MVP)
+    - 4. Schémas YAML
+    - 4.2 Catalogue de modèles — defaults/models.yaml
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-contracts
+    state: after
+- id: q-072
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quels formats de documents sont acceptés au MVP selon FR-5 ?
+  lang: fr
+  reference_answer: Markdown, texte, HTML et PDF ; un autre format est signalé et ignoré sans arrêter
+    l'ingestion.
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-5 : Déclaration d''un corpus'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-073
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Un Corpus sous licence restrictive peut-il être placé dans le dépôt ?
+  lang: fr
+  reference_answer: 'Non : son chemin doit être hors du dépôt ou dans un dossier ignoré par git.'
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-5 : Déclaration d''un corpus'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-074
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel tokenizer est utilisé pour compter les tokens du profil de corpus selon FR-7, et quelle majoration
+    s'applique à défaut pour la comparaison à une fenêtre de modèle ?
+  lang: fr
+  reference_answer: Un tokenizer de référence unique, indiqué dans le profil ; à défaut de tokenizer déclaré
+    pour le modèle, le tokenizer de référence majoré de 20 %.
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-7 : Profilage du corpus'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-075
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle est la proportion par défaut entre partie développement et partie test lors du Gel d'un
+    Jeu d'évaluation (FR-13) ?
+  lang: fr
+  reference_answer: 40 % développement et 60 % test, configurable.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.3 Jeu d'évaluation
+    - 'FR-13 : Gel et séparation développement / test'
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-076
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel modèle Anthropic sert de référence pour les tests réels bornés selon les exigences transverses
+    ?
+  lang: fr
+  reference_answer: Claude Haiku 5.5, sous le Plafond de dépense et sur quelques Questions.
+  answer_form: short
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 5. Exigences transverses
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-077
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Pourquoi la Story 9.3 modifie-t-elle les clés de Cache des Juges et l'empreinte des requêtes de
+    calibration, et quelle conséquence en découle pour un fichier _verdicts.jsonl de la Story 9.1 ?
+  lang: fr
+  reference_answer: Le prompt et le schéma des juges changent (na permis seulement pour faithfulness,
+    verdicts en chaînes), donc les clés de Cache et l'empreinte changent ; un fichier _verdicts.jsonl
+    de la 9.1 est donc refusé par --reprendre.
+  answer_form: free
+  reference_anchors:
+  - doc: 9-3-modalité-sans-objet.md
+    headings:
+    - 'Story 9.3 : Modalité « sans objet »'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-3-modalité-sans-objet
+    state: after
+- id: q-078
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Comment s'articulent la Story 9.3 (verdict na) et la Story 9.10 concernant le rejugement du run
+    mini-cpu par Opus ?
+  lang: fr
+  reference_answer: La Story 9.10 mène le rejugement réel du run mini-cpu par Opus après les Stories 9.5,
+    9.6 et 9.9 ; la 9.6 introduit la commande rejuger, et la 9.3 définit la modalité na, sans objet, que
+    ce rejugement doit respecter (na seulement pour faithfulness).
+  answer_form: free
+  reference_anchors:
+  - doc: 9-10-rejugement-réel-du-run-mini-cpu-par-opus.md
+    headings:
+    - 'Story 9.10 : rejugement réel du run mini-cpu par Opus'
+  - doc: 9-6-commande-wl-rejuger.md
+    headings:
+    - 'Story 9.6 : commande librarian-bench rejuger'
+  - doc: 9-3-modalité-sans-objet.md
+    headings:
+    - 'Story 9.3 : Modalité « sans objet »'
+    - Réalisé
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: add-9-10-rejugement-réel-du-run-mini-cpu-par-opus
+    state: after
+- id: q-079
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Quelles contraintes du PRD sur les corpus et les données s'appliquent à la fois à la déclaration
+    d'un corpus (FR-5) et aux exigences transverses de secrets et de dépôt public ?
+  lang: fr
+  reference_answer: Un corpus sous licence restrictive ne va pas dans le dépôt (FR-5), et le dépôt public
+    ne contient aucun corpus restrictif, aucune donnée client ni Rapport issu d'un corpus non publiable
+    ; les dossiers de données sont ignorés par git par défaut, et les clés sont lues depuis un .env ignoré
+    par git ou l'environnement, sans apparaître dans Traces, Rapports ou journaux.
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - 4.2 Corpus, ingestion et profilage
+    - 'FR-5 : Déclaration d''un corpus'
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 5. Exigences transverses
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-080
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Comment le périmètre MVP (7.1) et la mesure FinOps (4.5) se rejoignent-ils pour le contrôle des
+    coûts des tests réels ?
+  lang: fr
+  reference_answer: Les tests contre l'API Anthropic s'exécutent sous le Plafond de dépense (exigences
+    transverses), et la section 4.5 précise qu'un Plafond de dépense bloque tout dépassement, les coûts
+    venant d'une Grille tarifaire datée ; le MVP inclut les fournisseurs Anthropic et Ollama.
+  answer_form: free
+  reference_anchors:
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 5. Exigences transverses
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 4. Fonctionnalités
+    - '4.5 Mesure : traces, FinOps, GreenOps'
+  - doc: prd.md
+    headings:
+    - 'PRD : LibrarianBench'
+    - 7. Périmètre MVP (premier run autonome)
+    - 7.1 Inclus
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-haiku-5-5
+  scenario_target:
+    operation: modify-prd
+    state: after
+- id: q-081
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel parser le cadrage cite-t-il parmi les parsers candidats pour croiser format, parser et type
+    d'élément (hypothèse H8) ?
+  lang: fr
+  reference_answer: MinerU
+  answer_form: short
+  reference_anchors:
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Hypothèses à tester
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-code-dev-agent
+  scenario_target:
+    operation: modify-cadrage
+    state: after
+- id: q-082
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quel outil de graphe multimodal, bâti sur LightRAG, le cadrage range-t-il parmi les extensions
+    du niveau 5 du plan d'expérience ?
+  lang: fr
+  reference_answer: RAG-Anything
+  answer_form: short
+  reference_anchors:
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Plan d'expérience
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-code-dev-agent
+  scenario_target:
+    operation: modify-cadrage
+    state: after
+- id: q-083
+  type: multi_hop
+  follow_up: false
+  cross_lingual: false
+  text: Quel est le lien entre le parser candidat cité pour l'hypothèse H8 et l'outil de graphe multimodal
+    des extensions du niveau 5 ?
+  lang: fr
+  reference_answer: MinerU est le parser de RAG-Anything, l'outil de graphe multimodal bâti sur LightRAG
+    cité au niveau 5.
+  answer_form: free
+  reference_anchors:
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Hypothèses à tester
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Plan d'expérience
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-code-dev-agent
+  scenario_target:
+    operation: modify-cadrage
+    state: after
+- id: q-084
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Quelle base vectorielle, qui recalcule les embeddings à la requête au lieu de les stocker, le
+    cadrage ajoute-t-il à la liste des bases étudiées ?
+  lang: fr
+  reference_answer: LEANN
+  answer_form: short
+  reference_anchors:
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Plan d'expérience
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-code-dev-agent
+  scenario_target:
+    operation: modify-cadrage
+    state: after
+- id: q-085
+  type: factual
+  follow_up: false
+  cross_lingual: false
+  text: Que prévoit de mesurer le cadrage pour LEANN en contrepartie du stockage qu'elle évite ?
+  lang: fr
+  reference_answer: Le stockage contre la latence et l'énergie par requête, avec la suppression d'un document
+    à vérifier.
+  answer_form: free
+  reference_anchors:
+  - doc: cadrage.md
+    headings:
+    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Plan d'expérience
+  status: generated
+  split: null
+  contaminated_by: []
+  history: []
+  origin:
+    kind: model
+    name: claude-code-dev-agent
+  scenario_target:
+    operation: modify-cadrage
+    state: after

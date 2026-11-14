@@ -100,11 +100,15 @@ def _produire(cg: ModuleType, depot: Path, sortie: Path, scenario: str = "s1", *
     return cg.produire(depot, "base", "cible", scenario, sortie, make_tokenizer("approx"), **kw)
 
 
+# Fichiers du Jeu d'évaluation (story 10.2) : écrits à côté du corpus, pas par le script.
+JEU_EVALUATION = frozenset({"questions.yaml", "questions-maj-petite.yaml", "validation.md"})
+
+
 def _arbre(dossier: Path) -> dict[str, bytes]:
     return {
         p.relative_to(dossier).as_posix(): p.read_bytes()
         for p in sorted(dossier.rglob("*"))
-        if p.is_file()
+        if p.is_file() and p.relative_to(dossier).as_posix() not in JEU_EVALUATION
     }
 
 
