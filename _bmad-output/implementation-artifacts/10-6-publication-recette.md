@@ -1,6 +1,6 @@
 # Story 10.6 : Mesure publiée et recette, `v0.4.0` (mixte)
 
-Statut : review pour le temps 1 (outils et garde-fous, ci-dessous) ; temps 2 (page, copies, recette) ready-for-dev après 10.5 (Exécutions réelles et compte rendu). **À risque (publication)** : spec relue par un agent Opus indépendant avant la rédaction. Epic 10 (FR-60). La page est rédigée et commitée en local ; **push, tag `v0.4.0`, release et toute diffusion attendent la recette d'Anaël** (`attente humaine`).
+Statut : review pour le temps 1 (outils et garde-fous, ci-dessous) ; temps 2 (page, copies, recette) en review (section « Temps 2 » ci-dessous). **À risque (publication)** : spec relue par un agent Opus indépendant avant la rédaction. Epic 10 (FR-60). La page est rédigée et commitée en local ; **push, tag `v0.4.0`, release et toute diffusion attendent la recette d'Anaël** (`attente humaine`).
 
 ## Rédacteur
 
@@ -52,6 +52,17 @@ status: review
 - Tests : `tests/unit/report/test_story_10_6.py` (Faux LLM, Mini-corpus, `minicorpus-maj-1`), `tests/unit/test_publication_v040.py` (version, fuites, chiffres de la page dans `docs/resultats-maintenance/` ; saute tant que la page et les copies manquent).
 - Version `0.4.0` (`pyproject.toml`, `uv.lock`), entrée `0.4.0` provisoire du `CHANGELOG.md`.
 - Report au temps 2 : la page affiche en USD ; `maintenance.csv` donne l'EUR converti (taux de l'Expérience) : la page cite l'EUR ou documente la conversion, et le test des chiffres compare aux valeurs versionnées.
+
+## Temps 2 (page, README, CHANGELOG, recette, notes de release)
+
+status: review
+
+- `docs/resultats-maintenance.md` : sections 1 à 7 (question, protocole, résultats `maj-petite` puis `maj-lot`, verdict, limites, rejouer). Chaque section à tableau chiffré cite un seul `run_id` (`20261114-215408-0aa50d`, `20261114-222113-f48045`) ; aucun `run_id` du Mini-corpus (pas de copies versionnées). Coûts par Document en EUR (devise de `maintenance.csv`) ; dépense d'API en USD (1,92 et 4,63 ; lot 12,21) en prose, sourcée par les traces du compte rendu, hors tableau. Ratios `pageindex` / `llm_wiki` (0,60, 0,79) et largeurs d'IC (0,56, 0,35) calculés, en prose seulement. Séparateur de milliers des tableaux : espace fine insécable (U+202F), retirée par le test.
+- Verdict : **non tranchée**, règle reprise du commit `1fa9c51` ; constat annexe `bm25` ; variante nemotron du `doc-projet` non lancée (budget), effet du Generator vu sur le Mini-corpus seulement.
+- `README.md` (section « Coût de maintenance d'un index (v0.4.0) »), `CHANGELOG.md` (résultats de l'entrée `0.4.0` ; la date provisoire reste, à remplacer à la recette, étape 8).
+- `recette-v0.4.0.md` : 8 étapes, environ 45 min ; 10 Questions tirées par `random.Random(20261115).sample` sur les 40 `validated` (q-003, q-010, q-017, q-018, q-019, q-041, q-045, q-052, q-059, q-068) ; 9 décisions `proposée` avec conséquence d'un refus ; commandes de publication préparées, non lancées.
+- `notes-release-v0.4.0.md` : notes de la release, contrôlées par `tests/unit/test_publication_v040.py` (fuites, et verdict identique à celui du titre `## 5. Verdict : …` de la page, nouveau test `test_notes_de_release_et_recette_existent_avec_la_page`).
+- Rien n'est poussé, tagué ni publié (`attente humaine`).
 
 ## Revue
 

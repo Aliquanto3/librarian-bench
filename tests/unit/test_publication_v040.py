@@ -22,6 +22,7 @@ RACINE = Path(__file__).resolve().parents[2]
 PAGE = RACINE / "docs" / "resultats-maintenance.md"
 COPIES = RACINE / "docs" / "resultats-maintenance"
 RECETTE = RACINE / "_bmad-output" / "implementation-artifacts" / "recette-v0.4.0.md"
+NOTES_RELEASE = RACINE / "_bmad-output" / "implementation-artifacts" / "notes-release-v0.4.0.md"
 VERSION = "0.4.0"
 MOTIF_RUN_ID = re.compile(r"\b\d{8}-\d{6}-[0-9a-f]{6}\b")
 _MOT_DEV = r"\b(?:sessions?|agents? de développement|Claude Code)\b"
@@ -54,9 +55,9 @@ cg = _module()
 
 
 def _publies() -> list[Path]:
-    """Ce qui sera publié : page, README, CHANGELOG, notes de release préparées (dans la
-    recette), copies versionnées et `corpora/doc-projet/`."""
-    fichiers = [RACINE / "README.md", RACINE / "CHANGELOG.md", PAGE, RECETTE]
+    """Ce qui sera publié : page, README, CHANGELOG, recette, notes de release préparées,
+    copies versionnées et `corpora/doc-projet/`."""
+    fichiers = [RACINE / "README.md", RACINE / "CHANGELOG.md", PAGE, RECETTE, NOTES_RELEASE]
     if COPIES.is_dir():
         fichiers += sorted(p for p in COPIES.rglob("*") if p.is_file())
     fichiers += sorted(
@@ -247,6 +248,20 @@ def test_chaque_run_id_cite_a_ses_copies() -> None:
     for run_id in sorted(cites):
         for suffixe in ("maintenance", "pairs"):
             assert (COPIES / f"{run_id}-{suffixe}.csv").is_file(), f"{run_id}-{suffixe}.csv"
+
+
+def test_notes_de_release_et_recette_existent_avec_la_page() -> None:
+    """Une fois la page écrite, la recette et les notes de release préparées existent : le
+    contrôle des fuites ne saute pas faute de fichier, et les notes portent le verdict de la
+    page."""
+    md = _page()
+    assert RECETTE.is_file(), "recette-v0.4.0.md manquante"
+    assert NOTES_RELEASE.is_file(), "notes-release-v0.4.0.md manquante"
+    notes = NOTES_RELEASE.read_text(encoding="utf-8")
+    verdict = re.search(r"^## 5\. Verdict : (confirmée|infirmée|non tranchée)$", md, re.MULTILINE)
+    assert verdict, "titre « ## 5. Verdict : … » absent de la page"
+    assert f"**{verdict.group(1)}**" in notes, "verdict des notes différent de celui de la page"
+    assert "resultats-maintenance.md" in notes
 
 
 def test_verdict_et_hypothese_sans_nom() -> None:
