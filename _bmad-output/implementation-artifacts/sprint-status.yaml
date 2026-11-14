@@ -145,7 +145,7 @@ development_status:
   10-1-corpus-doc-projet-tiré-de-l-historique-git: done
   10-2-jeu-d-évaluation-du-doc-projet: done
   10-3-section-maintenance-du-rapport: done
-  10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: in-progress  # intégrée ; Exécutions réelles à faire
+  10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: done
   10-5-mesure-réelle-sur-le-doc-projet: in-progress
   10-6-mesure-publiée-et-recette-v0-4-0-mixte: backlog
   epic-10-retrospective: optional

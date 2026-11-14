@@ -45,7 +45,10 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 | --- | --- |
 | 10.2 génération (Haiku, 4 appels) | 0,01 $ |
 | 10.4 maintenance-mini 20261114-201549-5ade82 (Opus 0,75, Haiku 0,03) | 0,78 $ |
-| Total | 0,79 $ / 15 $ |
+| 10.4 maintenance-mini 20261114-204050-a9f2f0 (Opus 0,97, Haiku 0,04) | 1,01 $ |
+| 10.4 maintenance-mini-nemotron 20261114-205316-5e2e1f (Opus) | 1,41 $ |
+| 10.4 maintenance-mini-local 20261114-210302-a1090f (Opus) | 0,49 $ |
+| Total | 3,70 $ / 15 $ |
 
 ## Brief
 
@@ -115,3 +118,14 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 21:29 · 10.4 · second-avis · correctif : résumés pageindex coupés à 128 tokens sans erreur (48 sur 94), marge de compilation faible, borne d'agentic inopérante (coût local nul) ; corrigé (summary_max_tokens 512, compile_max_tokens 8192 et 4096 en local) · e480976
 - 2026-11-14 21:40 · 10.2 · fusion · rebasée ; suite complète 1487 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · e7c192a
 - 2026-11-14 21:40 · 10.5 · dev · lancé (Sonnet, sans appel réel) · e7c192a
+- 2026-11-14 21:46 · 10.5 · dev · fini : 3 Expériences, clés d'index petite = lot, compile ~5000 tokens pour contracts.md (sous 8192), au plus 688 Réponses à juger · 7224885
+- 2026-11-14 21:46 · 10.5 · second-avis · lancé · 7224885
+- 2026-11-14 21:48 · 10.5 · second-avis · 0 high ; 1 medium (context_texts tronqués à 8000 tokens pour pageindex, effet sur les Juges à vérifier), 3 low ; review Sonnet lancée · 7224885
+- 2026-11-14 21:50 · 10.5 · review · passe 1 (Sonnet) : context_texts tronqués ne touchent que faithfulness, pas la Qualité (limite en en-tête) ; profil affirmé au test ; prête · cbe76d3
+- 2026-11-14 21:53 · 10.4 · Exécution · maintenance-mini 20261114-204050-a9f2f0 : completed en 12 min, 144 Réponses ok, aucun plafond de sortie atteint ; dépense 1,01 USD (Opus 0,97, Haiku 0,04) · e480976
+- 2026-11-14 21:53 · 10.4 · Exécution · maintenance-mini-nemotron lancée · e859005
+- 2026-11-14 22:02 · 10.4 · Exécution · maintenance-mini-nemotron 20261114-205316-5e2e1f : completed en 9 min ; maintenance Haiku entièrement servie par le Cache (172 hits, 0 USD) ; agentic 4 Réponses en erreur sur 36 (nemotron tronqué à agent_max_tokens 512) ; dépense 1,41 USD (Opus) · e859005
+- 2026-11-14 22:02 · 10.4 · Exécution · maintenance-mini-local lancée · e859005
+- 2026-11-14 22:14 · 10.4 · Exécution · maintenance-mini-local 20261114-210302-a1090f : completed en 12 min, aucun appel d'API hors du Juge ; dépense 0,49 USD (Opus) · e859005
+- 2026-11-14 22:14 · 10.4 · clôture · Exécutions réelles faites, compte rendu verifications-reelles-2026-11-14-v0.4.0.md ; 3,69 USD au total pour 10.4 · e859005
+- 2026-11-14 22:14 · 10.5 · fusion · suite complète lancée · cbe76d3
