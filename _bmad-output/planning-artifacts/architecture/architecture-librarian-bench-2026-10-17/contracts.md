@@ -696,6 +696,8 @@ configurations:
 
 Ordre de priorité (AD-12) : valeurs par défaut du code, puis profil, puis Expérience. `config/resolve.py` parcourt récursivement les `Params` (les `ComponentSpec` imbriqués sont résolus par le registre). Il remplace chaque champ `ModelRef` resté `None` par la valeur de profil désignée par `role_default`, puis collecte la liste des modèles de la Configuration et ses modèles `answer_producer`. Un `embedder` omis prend `profile.defaults.embedder`, avec le Composant `sentence_transformers` ou `fake` selon le fournisseur au Catalogue. Le fichier `experiment.resolved.yaml` contient toutes les valeurs résolues.
 
+Expériences de maintenance livrées (story 10.4, profil `gpu`, Scénario du Mini-corpus, Juge unique `claude-opus-5-5`, plafond Anthropic 5,00 USD) : `maintenance-mini` (Generator `qwen3.5:4b`), `maintenance-mini-nemotron` (Generator et `agent_model` d'`agentic` sur `nemotron-3-nano:4b`, entrée du Catalogue ajoutée par la 10.4) et `maintenance-mini-local` (aucun appel d'API hors du Juge). `agent_model` d'`agentic` est un `answer_producer` : local. La clé d'index inclut le Generator (`generator` n'est pas dans `query_params`).
+
 ### 4.5 Questions — `questions.yaml` (un fichier par Corpus)
 
 ```yaml

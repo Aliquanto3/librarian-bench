@@ -1,0 +1,46 @@
+# Expérience de maintenance réelle (story 10.4, FR-59) : Scénario de mise à jour du Mini-corpus,
+# profil `gpu`, Configurations pageindex, llm-wiki, bm25, agentic. Le Rapport expose la section Maintenance.
+# Choix de méthode (spec 10.4) :
+# 1. `agentic` : `agent_model` est un answer_producer (règle de Famille FR-37), donc local
+#    (qwen3.5:4b, comme le Generator) ; son index BM25 n'appelle aucun modèle (réindexation complète).
+# 2. `llm_wiki` : compile_model claude-haiku-5-5 ; fidelity_model granite4.2:3b, d'une autre Famille (AD-14).
+# 3. `pageindex` : summary_model et select_model sur claude-haiku-5-5 (select_model n'est pas un answer_producer).
+# 4. Generator nemotron-3-nano:4b ; chaque modèle est nommé, car le profil `gpu` met Haiku en tête de `generator_models`.
+# Variante de maintenance-mini : Generator (et agent_model d'agentic) sur nemotron-3-nano:4b.
+# Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull nemotron-3-nano:4b`.
+experiment_id: maintenance-mini-nemotron
+seed: 42
+profile: gpu
+corpus: ../corpora/minicorpus/corpus.yaml
+questions: ../corpora/minicorpus/questions.yaml
+split: dev
+scenario: ../corpora/minicorpus/scenario/scenario.yaml
+conditions: [standard]
+judges:
+  pool: [claude-opus-5-5]
+  panel_size: 1
+  excluded_from: ../corpora/minicorpus/calibration/opus.json
+budget:
+  per_run: {anthropic: {amount: "5.00", currency: USD}}
+configurations:
+  - id: pageindex
+    architecture: pageindex
+    params:
+      summary_model: "claude-haiku-5-5"
+      select_model: "claude-haiku-5-5"
+      generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
+  - id: llm-wiki
+    architecture: llm_wiki
+    params:
+      compile_model: "claude-haiku-5-5"
+      fidelity_model: "granite4.2:3b"
+      generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
+  - id: bm25
+    architecture: bm25_only
+    params:
+      generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
+  - id: agentic
+    architecture: agentic
+    params:
+      agent_model: "nemotron-3-nano:4b"
+      generator: {name: llm, params: {model: "nemotron-3-nano:4b"}}
