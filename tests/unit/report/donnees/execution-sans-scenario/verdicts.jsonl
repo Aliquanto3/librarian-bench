@@ -1,0 +1,63 @@
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/bm25/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/rag-naif/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-002","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/1 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"completeness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-004","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"0/4 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"citation_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"abstention_correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"yes"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"correctness","judge_model":"auto","justification":"","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-c","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"completeness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}
+{"answer_id":"20261114-182630-9f59a5/raptor/standard/20/base/q-011","criterion":"faithfulness","judge_model":"fake-llm-b","justification":"1/3 mots de la référence présents","pass_id":0,"verdict":"no"}

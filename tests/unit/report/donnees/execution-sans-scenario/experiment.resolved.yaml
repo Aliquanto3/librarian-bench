@@ -1,0 +1,201 @@
+experiment_id: exp-10-3
+seed: 42
+profile: test
+profile_settings:
+  profile: test
+  ollama:
+    base_url: http://localhost:11434
+    keep_alive: 5m
+    options: {}
+  embedder_device: cpu
+  tokenizer: approx
+  energy:
+    local: fake
+    api: fake
+    country_iso_code: FRA
+    gpu: false
+  defaults:
+    generator_models:
+    - fake-llm-a
+    - fake-llm-b
+    embedder: fake-embedder
+    judge_pool:
+    - fake-llm-c
+    - fake-llm-b
+    - fake-llm-a
+    panel_size: 2
+    closed_book_models:
+    - fake-llm-a
+    - fake-llm-b
+    - fake-llm-c
+    question_gen_model: fake-llm-a
+    call_timeout_s: 30
+corpus: @RACINE@/corpora/minicorpus/corpus.yaml
+questions: @RACINE@/corpora/minicorpus/questions.yaml
+split: dev
+tier: 20
+scenario: null
+conditions:
+- standard
+catalog: null
+catalog_date: '2026-10-26'
+costs:
+  fx:
+    date: '2026-10-13'
+    source: BCE, 1 EUR = 1,1188 USD
+    rates_to_eur:
+      USD: '0.8938'
+  owned_costs:
+    date: '2026-10-17'
+    kwh_price_eur: '0.2001'
+    hardware_name: PC de référence (RTX 3050 8 Go)
+    hardware_price_eur: '1200'
+    hardware_life_hours: 20000
+    storage_eur_per_gb_month: '0.02'
+  carbon:
+    region: FR
+    date: '2026-10-17'
+    gco2e_per_kwh: '19.6'
+    note: ≈ 29 g en analyse de cycle de vie
+models_frozen_at: '2026-10-26'
+max_questions: 3
+max_error_rate: 0.2
+budget:
+  per_run:
+    anthropic:
+      amount: '5.00'
+      currency: USD
+  period: {}
+judges:
+  pool:
+  - fake-llm-c
+  - fake-llm-b
+  - fake-llm-a
+  panel_size: 2
+  passes: 1
+  calibration_passes: 5
+  kappa_threshold: 0.6
+  calibration_judge: null
+  excluded_from: null
+stats:
+  resamples: 2000
+  confidence: 0.95
+  alpha: 0.05
+retries:
+  max_attempts: 1
+  backoff_s: 0.0
+  max_backoff_s: 0.0
+configurations:
+- id: bm25
+  architecture: bm25_only
+  parser:
+    name: markdown+pdf_text
+    params: {}
+  reuse_index: null
+  params:
+    chunker:
+      name: fixed_tokens
+      params:
+        size: 300
+        overlap: 50
+    lexical_index:
+      name: bm25
+      params: {}
+    retriever:
+      name: lexical
+      params: {}
+    context_builder:
+      name: labeled
+      params: {}
+    generator:
+      name: llm
+      params:
+        model: fake-llm-a
+        max_tokens: 1024
+        cache_system: false
+    k: 5
+  models:
+  - fake-llm-a
+  answer_producers:
+  - fake-llm-a
+- id: rag-naif
+  architecture: naive_rag
+  parser:
+    name: markdown+pdf_text
+    params: {}
+  reuse_index: null
+  params:
+    chunker:
+      name: fixed_tokens
+      params:
+        size: 300
+        overlap: 50
+    embedder:
+      name: fake
+      params:
+        model: fake-embedder
+    store:
+      name: numpy_exact
+      params:
+        dim: null
+    retriever:
+      name: dense
+      params: {}
+    context_builder:
+      name: labeled
+      params: {}
+    generator:
+      name: llm
+      params:
+        model: fake-llm-a
+        max_tokens: 1024
+        cache_system: false
+    k: 5
+  models:
+  - fake-embedder
+  - fake-llm-a
+  answer_producers:
+  - fake-llm-a
+- id: raptor
+  architecture: raptor
+  parser:
+    name: markdown+pdf_text
+    params: {}
+  reuse_index: null
+  params:
+    chunker:
+      name: fixed_tokens
+      params:
+        size: 300
+        overlap: 50
+    embedder:
+      name: fake
+      params:
+        model: fake-embedder
+    store:
+      name: numpy_exact
+      params:
+        dim: null
+    retriever:
+      name: dense
+      params: {}
+    context_builder:
+      name: labeled
+      params: {}
+    generator:
+      name: llm
+      params:
+        model: fake-llm-a
+        max_tokens: 1024
+        cache_system: false
+    k: 5
+    group_min: 5
+    group_max: 10
+    max_depth: 3
+    summary_model: fake-llm-a
+    summary_max_tokens: 256
+  models:
+  - fake-embedder
+  - fake-llm-a
+  answer_producers:
+  - fake-llm-a

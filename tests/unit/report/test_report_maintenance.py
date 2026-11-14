@@ -224,6 +224,25 @@ def test_repli_sur_le_scenario_sans_corpus_change(run_dir: Path, tmp_path: Path)
     assert {m["docs_changed"] for m in lignes.values()} == {"3"}
     assert {m["docs_changed_source"] for m in lignes.values()} == {SOURCE_SCENARIO}
     assert "3 (compté sur le Scénario)" in _md(copie)
+    assert "le même pour chaque Palier" in _md(copie)
+    assert "le même pour chaque Palier" not in _md(run_dir)
+
+
+def test_corpus_change_corrompu_leve_une_erreur_explicite(tmp_path: Path) -> None:
+    """Le fichier est écrit de façon atomique : illisible, il a été altéré ; le runner ne
+    l'écrase pas en silence (les entrées des autres Paliers seraient perdues)."""
+    from librarian_bench.core.errors import ConfigError
+    from librarian_bench.core.types import ParsedCorpus
+    from librarian_bench.ports.architecture import CorpusChange
+    from librarian_bench.runner.execute import _Runner
+
+    (tmp_path / "corpus_change.json").write_text("[{", encoding="utf-8")
+    runner = object.__new__(_Runner)
+    runner.dossier = tmp_path
+    base = ParsedCorpus(corpus_id="c", fingerprint="f", documents=())
+    with pytest.raises(ConfigError, match="corpus_change.json"):
+        runner.ecrire_changement("p", None, CorpusChange(), base)
+    assert (tmp_path / "corpus_change.json").read_text(encoding="utf-8") == "[{"
 
 
 def test_ratio_vide_quand_indexing_nul(run_dir: Path) -> None:
@@ -249,24 +268,19 @@ def test_sans_scenario_ni_section_ni_fichier(run_sans_scenario: Path, tmp_path: 
     assert "## Maintenance" not in _md(run_sans_scenario)
 
 
-def test_report_md_identique_octet_pour_octet_sans_scenario(
-    run_sans_scenario: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Sans Scénario, `report.md` est celui d'avant la story : même rendu sans le paramètre
-    `maintenance` qu'avec celui que passe `generer_rapport`."""
-    from librarian_bench.report import generer
+DONNEES_FIGEES = Path(__file__).parent / "donnees"
 
-    appels: list[tuple[Any, ...]] = []
-    reel = generer.construire_markdown
 
-    def espion(*args: Any, **kw: Any) -> str:
-        appels.append((args, kw))
-        return reel(*args, **kw)
-
-    monkeypatch.setattr(generer, "construire_markdown", espion)
-    generer.generer_rapport(run_sans_scenario)
-    ((args, kw),) = appels
-    assert kw["maintenance"] == [] if "maintenance" in kw else args[5] == []
-    sans = reel(*args[:5])  # appel d'avant la story : aucun paramètre `maintenance`
-    ecrit = (run_sans_scenario / "report" / "report.md").read_bytes()
-    assert sans.encode("utf-8") == ecrit
+def test_report_md_identique_octet_pour_octet_sans_scenario(tmp_path: Path) -> None:
+    """Sans Scénario, `report.md` est celui d'avant la story : l'attendu a été produit par le code
+    de `main` avant la story 10.3, sur une Exécution figée au Faux LLM (`donnees/`)."""
+    run = tmp_path / "execution"
+    shutil.copytree(DONNEES_FIGEES / "execution-sans-scenario", run)
+    resolue = run / "experiment.resolved.yaml"
+    racine = RACINE.parents[1].as_posix()
+    texte = resolue.read_text(encoding="utf-8").replace("@RACINE@", racine)
+    resolue.write_text(texte, encoding="utf-8", newline="\n")
+    generer_rapport(run)
+    assert not (run / "report" / "maintenance.csv").exists()
+    attendu = (DONNEES_FIGEES / "report-sans-scenario-avant-10-3.md").read_bytes()
+    assert (run / "report" / "report.md").read_bytes() == attendu

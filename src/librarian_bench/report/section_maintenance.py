@@ -373,13 +373,25 @@ def section_maintenance(lignes: list[LigneMaintenance]) -> list[str]:
         "Coût du Poste `update` par Configuration (Condition standard, phase `after_update`) : "
         "appels, tokens (`gen_ai.usage.*`), coût réel (possession comprise ; le fictif, à part, "
         "ne s'additionne jamais), énergie d'une seule méthode (mesurée, sinon mixte, sinon "
-        "estimée ; « + » : d'autres méthodes existent, non additionnées), durée = somme des "
-        "latences (`wl.latency_s`) des spans du Poste, hors appels servis par le Cache ou "
-        "repris. « Par Document » divise par le nombre de Documents changés (ajoutés + modifiés "
-        "+ supprimés) ; ratio = `update` / `indexing` (« — » si `indexing` vaut 0). "
-        "Une Configuration non incrémentale réindexe tout : son coût `update` est celui de la "
-        "réindexation.",
+        "estimée ; « + » : d'autres méthodes existent, non additionnées). Appels et tokens "
+        "comptent aussi les appels servis par le Cache (tokens demandés, comme les appels de la "
+        "section Coûts), jamais les appels repris. Durée = somme des latences d'appel "
+        "(`wl.latency_s`) des spans du Poste, hors appels servis par le Cache (ils portent la "
+        "latence d'origine) et repris ; ce n'est pas un temps mur. « Par Document » divise par "
+        "le nombre de Documents changés (ajoutés + modifiés + supprimés) ; ratio = `update` / "
+        "`indexing` (« — » si `indexing` vaut 0). Une Configuration non incrémentale réindexe "
+        "tout : son coût `update` est celui de la réindexation.",
         "",
+        *(
+            [
+                "« Compté sur le Scénario » : Exécution sans `corpus_change.json` ; le nombre "
+                "est celui des opérations du Scénario, le même pour chaque Palier, même si un "
+                "Palier ne contient pas tous les Documents touchés.",
+                "",
+            ]
+            if any(x.docs_source == SOURCE_SCENARIO for x in lignes)
+            else []
+        ),
         *_table(
             [
                 "Configuration",

@@ -1,0 +1,28 @@
+{
+  "run_id": "20261114-182630-9f59a5",
+  "experiment_id": "exp-10-3",
+  "status": "completed",
+  "profile": "test",
+  "models_frozen_at": "2026-10-26",
+  "models": [
+    "fake-llm-a",
+    "fake-embedder",
+    "fake-llm-c",
+    "fake-llm-b"
+  ],
+  "experiment_sha256": "720cbd1dacc9d9e4cd92a72db5a17b39df7dcf1f6a5b5497f84d875f4843c1bc",
+  "freeze_sha256": "39c22fdf6583229a3758dbb3830c40c5ffed48737fdb0e4e1e21447b7daa24e2",
+  "inputs": {
+    "corpus_fingerprint": "0687c3cc057269a8",
+    "catalog_fingerprint": "e4d02016ad3dfa1e"
+  },
+  "started_at": "2026-11-14T18:26:32+00:00",
+  "answers": {
+    "ok": 9,
+    "error": 0,
+    "inapplicable": 0
+  },
+  "unjudged": 0,
+  "causes": [],
+  "finished_at": "2026-11-14T18:26:33+00:00"
+}

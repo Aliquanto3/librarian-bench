@@ -520,10 +520,15 @@ class _Runner:
         """`corpus_change.json` (contracts.md §7) : le changement net par (parser, Palier), listes
         triées de `source_path`. Les entrées déjà écrites (reprise) sont conservées."""
         chemin = self.dossier / "corpus_change.json"
-        try:
-            existant = json.loads(chemin.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            existant = []
+        existant: Any = []
+        if chemin.is_file():
+            try:
+                existant = json.loads(chemin.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise ConfigError(
+                    "corpus_change",
+                    f"{chemin} illisible ({exc}) : supprimez-le pour que le runner le réécrive",
+                ) from exc
         chemins = {d.doc_id: d.source_path for d in base.documents}
         entree = {
             "parser": parser,

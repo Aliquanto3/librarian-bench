@@ -1,0 +1,24 @@
+{
+  "corpus_id": "minicorpus",
+  "fingerprint": "0687c3cc057269a8",
+  "parser": "markdown+pdf_text",
+  "tokenizer": "approx",
+  "n_documents": 20,
+  "n_tokens": 4247,
+  "mean_tokens_per_document": 212.35,
+  "heading_depth_max": 3,
+  "heading_depth_mean": 1.6,
+  "link_density": 1.0,
+  "table_share": 0.052272192135625145,
+  "images_per_document": 0.0,
+  "dominant_lang": "fr",
+  "langs": {
+    "en": 2,
+    "fr": 18
+  },
+  "formats": {
+    "markdown": 16,
+    "pdf": 4
+  },
+  "volatility": "low"
+}
