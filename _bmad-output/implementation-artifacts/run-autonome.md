@@ -44,7 +44,8 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 | Étape | Dépense |
 | --- | --- |
 | 10.2 génération (Haiku, 4 appels) | 0,01 $ |
-| Total | 0,01 $ / 15 $ |
+| 10.4 maintenance-mini 20261114-201549-5ade82 (Opus 0,75, Haiku 0,03) | 0,78 $ |
+| Total | 0,79 $ / 15 $ |
 
 ## Brief
 
@@ -52,7 +53,7 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 - **Intention courante** : V0 intégrée (10.1, 10.3) ; V1 en dev (10.2 temps 1, 10.4 temps 1). Ensuite : validation Opus des Questions (10.2 temps 2), Exécutions réelles de 10.4.
 - **Plan des vagues restantes** : V0 à V3 ci-dessous, puis recette.
 - **Artefacts utiles** : `corpus/scenario.py` (2.6), phase `after_update` du runner (4.7), `report/couts.py` (`POSTES_CONFIGURATION`), `report/fraicheur.py`, `architectures/pageindex.py` et `llm_wiki.py` (`update`), `experiments/mini-cpu.yaml` (modèle d'Expérience), `corpus/declare.py` (liste blanche SPDX).
-- **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`.
+- **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`. ; Ollama garde un modèle chargé quelques minutes après une commande (`ollama stop` avant une Exécution) ; extras `local` et `energy` à installer dans le dépôt principal (`uv sync --extra local --extra energy`) ; console Windows : `PYTHONUTF8=1`.
 
 ## Sprint 1 — Epic 10 (v0.4.0)
 
@@ -101,3 +102,13 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 20:53 · 10.2 · validation · agent Opus : 42 validées (21 base, 16 maj-lot, 5 modify-cadrage), 43 écartées avec motif ; cibles atteintes, marge faible sur maj-lot · (non commité, worktree)
 - 2026-11-14 20:53 · 10.2 · décision · 20 Questions validées étiquetées answer_form short avec une réponse longue : correctness y serait notée par exact_match (Qualité quasi nulle) et le closed-book les a filtrées par exact_match ; passées en free selon la règle du contrôle, closed-book relancé sur les validées · —
 - 2026-11-14 20:53 · 10.4 · fusion · rebasée ; suite complète 1478 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · 6394692
+- 2026-11-14 21:14 · 10.2 · décision · closed-book relancé (qwen : q-002, q-014 contaminées, écartées ; nemotron : 0, q-052 et q-071 non posées, Ollama token repeat limit) ; 40 validées ; Gel graine 42 (test 34 dont 21 liées au Scénario, dev 6) ; Jeu de maj-petite dérivé (24 validées, 6 ré-ancrages), déterministe ; closed-book 0 USD (Juge local) · 26e5cc7
+- 2026-11-14 21:14 · 10.2 · second-avis · lancé · 26e5cc7
+- 2026-11-14 21:14 · 10.4 · Exécution · maintenance-mini lancée (ollama ps vide) · 6394692
+- 2026-11-14 21:15 · 10.4 · blocked · maintenance-mini arrêtée avant tout appel : extra energy absent (ecologits) ; uv sync --extra local --extra energy ; ollama ps n'était pas vide (qwen3.5:4b gardé par le closed-book) : contrôle strict et ollama stop avant chaque lancement · —
+- 2026-11-14 21:15 · 10.4 · Exécution · maintenance-mini relancée · 6394692
+- 2026-11-14 21:17 · 10.2 · second-avis · 0 high, 0 medium, 6 low (q-081 réponse non unique, ids de fusion, limites de validation.md) ; review Opus lancée · 26e5cc7
+- 2026-11-14 21:23 · 10.2 · review · passe 1 : 5 low corrigés (q-081 reformulée, regel sans changement de partition, empreinte 55282cfe…, Jeu de maj-petite redérivé, critères complétés), 1 écarté ; prête ; intégration après l'Exécution en cours · 7c2fbe0
+- 2026-11-14 21:26 · 10.4 · Exécution · maintenance-mini 20261114-201549-5ade82 : completed_with_errors en 9 min ; pageindex et bm25 ok, llm-wiki 100 % erreurs (compilation Haiku tronquée à compile_max_tokens 1024), agentic 100 % erreurs (borne max_cost_per_question en USD, coût local en EUR) ; dépense 0,78 USD (Opus 0,75, Haiku 0,03) · 6394692
+- 2026-11-14 21:26 · 10.4 · décision · correctif de configuration (compile_max_tokens 4096, 2048 en local ; borne d'agentic en EUR) ; reprise impossible (paramètres changés) : nouvelle Exécution, appels déjà faits servis par le Cache de réponses ; second avis lancé, revue Opus omise (deux paramètres) · 2e9a95d
+- 2026-11-14 21:26 · 10.2 · fusion · suite complète lancée · 8a75ee0
