@@ -100,7 +100,7 @@ def _produire(cg: ModuleType, depot: Path, sortie: Path, scenario: str = "s1", *
     return cg.produire(depot, "base", "cible", scenario, sortie, make_tokenizer("approx"), **kw)
 
 
-# Fichiers du Jeu d'évaluation (story 10.2) : écrits à côté du corpus, pas par le script.
+# Fichiers du Jeu d'évaluation (story 10.2) : livrés à côté du corpus, jamais écrits par le script.
 JEU_EVALUATION = frozenset({"questions.yaml", "questions-maj-petite.yaml", "validation.md"})
 
 
@@ -108,7 +108,7 @@ def _arbre(dossier: Path) -> dict[str, bytes]:
     return {
         p.relative_to(dossier).as_posix(): p.read_bytes()
         for p in sorted(dossier.rglob("*"))
-        if p.is_file() and p.relative_to(dossier).as_posix() not in JEU_EVALUATION
+        if p.is_file()
     }
 
 
@@ -473,7 +473,10 @@ def test_corpus_livre_regenere_a_l_identique(cg: ModuleType, tmp_path: Path):
     sortie = tmp_path / "doc-projet"
     for cible, nom in (("v0.3.0", "maj-lot"), ("d800ca1", "maj-petite")):
         cg.produire(RACINE, "v0.2.0", cible, nom, sortie, make_tokenizer("approx"))
-    assert _arbre(sortie) == _arbre(LIVRE)
+    produit = _arbre(sortie)
+    assert JEU_EVALUATION.isdisjoint(produit)
+    livre = {k: v for k, v in _arbre(LIVRE).items() if k not in JEU_EVALUATION}
+    assert produit == livre
 
 
 def test_corpus_livre_profile(tmp_path: Path, bench_home: Path):

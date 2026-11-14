@@ -1,8 +1,8 @@
 corpus_id: doc-projet
 target_count: 85
 freeze:
-  sha256: f6146cf88787afd5a148702bd08acfa2a851bcef5d8b780dcd3b4c6c128785b2
-  at: '2026-11-14T20:13:19Z'
+  sha256: 55282cfee1ca931927811b21d6ce669f04a85b3095de104a187ef8270a0d5cf4
+  at: '2026-11-14T20:18:58Z'
   seed: 42
   dev_ratio: 0.4
 questions:
@@ -1951,8 +1951,8 @@ questions:
   type: factual
   follow_up: false
   cross_lingual: false
-  text: Quel parser le cadrage cite-t-il parmi les parsers candidats pour croiser format, parser et type
-    d'élément (hypothèse H8) ?
+  text: Quel est le seul parser nommé parmi les parsers candidats que le cadrage prévoit pour croiser
+    format, parser et type d'élément (hypothèse H8) ?
   lang: fr
   reference_answer: MinerU
   answer_form: short

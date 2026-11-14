@@ -40,3 +40,19 @@ Au moins 40 `validated` au total, dont au moins 15 `scenario_target` sur les Doc
 ## Dépense
 
 Consignée par le dev depuis le Registre (USD par commande), reportée par l'orchestrateur dans `run-autonome.md`.
+
+## Revue
+
+### Passe 1 (2026-11-14, SHA revu 6c9eb99, CI absente)
+
+Branche rebasée sur `main` (8e3d148) avant la revue ; le projet n'a pas de CI de branche.
+
+- Nit, low, second avis 1 (`fusionner_questions.py`, ids réutilisables si la plus haute est retirée) : corrigé (docstring exacte ; les écartées restent dans le fichier en `rejected`, donc aucun retrait en pratique).
+- Nit, low, second avis 2 (q-081, réponse non unique « parsers candidats dont MinerU ») : réel (la question laisse croire à plusieurs parsers nommés) ; corrigé, texte reformulé (« le seul parser nommé ») sans changer Réponse ni Ancrages ; regel graine 42 sans `--forcer` (partition inchangée), empreinte 55282cfe…, `questions-maj-petite.yaml` redérivé, `questions controler` réussi sur les deux Jeux ; noté dans `validation.md`.
+- Nit, low, second avis 3 (q-052 non posée à nemotron) : corrigé, limite écrite dans `validation.md` (contamination par ce modèle non mesurée).
+- Nit, low, second avis 4 (règles 5 bis et closed-book absentes des critères publiés) : corrigé ; la section « Filtre closed-book » disait aussi qu'une Question contaminée reste dans le Jeu, à l'inverse de ce qui a été appliqué : réalignée.
+- Nit, low, second avis 5 (normaliser les `heading_path` dans `jeu_du_scenario.py`) : rejeté, `ParsedCorpus.resolve` ne normalise que les titres voulus, pas les `heading_path` ; normaliser ici créerait des Ancrages que `resolve` refuserait.
+- Nit, low, second avis 6 (test du corpus livré qui exclut les fichiers du Jeu) : corrigé, `_arbre` ne filtre plus rien ; le test de régénération prouve que le script n'écrit aucun fichier du Jeu et compare le reste octet pour octet.
+- Pre-existing, low, reviewer : `resolve` compare les `heading_path` bruts aux titres normalisés : un titre à espaces multiples ne se résout jamais (aucun cas dans le `doc-projet`).
+- Pre-existing, low, reviewer : le Gel tire la part dev sur toutes les Questions d'un Type puis force en test celles de mise à jour : dev ne garde que 6 Questions (factual 4 sur 15 de base), comportement documenté de `geler` (story 4.x), à garder en tête pour les Expériences dev.
+- Complexité : 0 constat (scripts ponctuels, Jeu de 85 Questions).

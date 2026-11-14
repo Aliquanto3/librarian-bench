@@ -2,9 +2,10 @@
 
 `librarian-bench questions generer` ne sait pas ajouter à un fichier depuis un autre Corpus :
 les candidates de mise à jour sont générées sur un Corpus temporaire (hors dépôt), puis versées ici.
-Les Questions ajoutées gardent leur ordre, reçoivent les identifiants suivants (continus, jamais
-réutilisés) et, si elles n'en ont pas, un `scenario_target` (`state: after`) déduit du premier
-Ancrage qui désigne la cible d'une opération du Scénario.
+Les Questions ajoutées gardent leur ordre, reçoivent les identifiants qui suivent le plus haut de
+la base (continus ; un id n'est jamais réutilisé tant qu'aucune Question n'est retirée du fichier,
+d'où les écartées gardées en `rejected`) et, si elles n'en ont pas, un `scenario_target`
+(`state: after`) déduit du premier Ancrage qui désigne la cible d'une opération du Scénario.
 
     uv run python scripts/fusionner_questions.py corpora/doc-projet/questions.yaml \
         <ajout.yaml> --scenario corpora/doc-projet/scenario/maj-lot.yaml
