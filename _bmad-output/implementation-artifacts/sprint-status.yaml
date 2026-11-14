@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-17-2026 20:53
-last_updated: 10-26-2026 08:45
+last_updated: 11-14-2026 18:47
 project: librarian-bench
 project_key: NOKEY
 tracking_system: file-system
@@ -140,6 +140,15 @@ development_status:
   9-11-balayage-réel-de-relevance_threshold: done  # balayage réel fait le 2026-10-26 (run 20261026-132701-5609d1) ; seuils équivalents, 0,1 conservé sauf décision d’Anaël
   9-12-double-annotation-partielle-humaine-hors-run: ready-for-dev  # humaine, préparée (corpora/minicorpus/annotations-a-faire)
   epic-9-retrospective: optional
+
+  epic-10: backlog
+  10-1-corpus-doc-projet-tiré-de-l-historique-git: backlog
+  10-2-jeu-d-évaluation-du-doc-projet: backlog
+  10-3-section-maintenance-du-rapport: backlog
+  10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: backlog
+  10-5-mesure-réelle-sur-le-doc-projet: backlog
+  10-6-mesure-publiée-et-recette-v0-4-0-mixte: backlog
+  epic-10-retrospective: optional
 action_items:
   - id: "epic-7-retro-item-1-trancher-les-points-p1-à-p9-et-reporter"
     epic: 7

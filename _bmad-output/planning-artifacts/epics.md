@@ -63,6 +63,11 @@ FR-52 : Composants factices. Faux embedder (dimension 64, hachage de sacs de mot
 FR-53 : Scénario de mise à jour et Fraîcheur. Fichier d'opérations ordonnées (ajout, modification, suppression). Après application, un Document supprimé n'apparaît plus dans les Passages ni les Citations. Coût, énergie et durée au poste « mise à jour » ; Fraîcheur calculée sur les Questions liées.
 FR-54 : Paliers de volume emboîtés et déterministes. Les Documents des Ancrages de référence sont dans tous les Paliers. Résultats par Palier ; testé sur le Mini-corpus (5 ⊂ 10 ⊂ 20).
 FR-55 : Catalogue de modèles versionné : identifiant, fournisseur, Famille, fenêtre, tokenizer, prix et paliers, cache de prompt, local ou API. Un modèle absent est refusé à la validation.
+FR-56 : Corpus `doc-projet` : documentation de LibrarianBench figée au tag `v0.2.0`, tirée de l'historique git par un script reproductible, Apache-2.0, publiable ; Scénarios de mise à jour tirés de commits réels (epic 10).
+FR-57 : Jeu d'évaluation du `doc-projet` validé par un agent selon des critères publiés, au moins 40 Questions dont 15 à `scenario_target`, gelé (epic 10).
+FR-58 : Section Maintenance du Rapport : coût, appels, tokens, énergie et durée du poste `update` par Document changé ; qualité par phase avec taux juste, faux et abstention (epic 10).
+FR-59 : Expériences de maintenance réelles sur le Mini-corpus et le `doc-projet` : `pageindex`, `llm_wiki`, `bm25_only`, `agentic` (epic 10).
+FR-60 : Mesure publiée (`docs/resultats-maintenance.md`, README) avec verdict sur l'hypothèse et limites ; `v0.4.0` après recette (epic 10).
 
 Hors MVP : FR-42 à FR-51 (phases 3 à 8).
 
@@ -179,6 +184,11 @@ Une FR qui court sur plusieurs epics est rattachée à l'epic qui la livre en en
 | FR-53 | 2 (fichier et application au Corpus), 4 (phase `after_update`, Fraîcheur) | Scénario de mise à jour |
 | FR-54 | 2 (tirage), 4 (exécution et Rapport par Palier) | Paliers de volume |
 | FR-55 | 1 | Catalogue de modèles |
+| FR-56 | 10 | Corpus `doc-projet` |
+| FR-57 | 10 | Jeu du `doc-projet` |
+| FR-58 | 10 | Section Maintenance |
+| FR-59 | 10 | Expériences de maintenance réelles |
+| FR-60 | 10 | Mesure publiée |
 
 Couverture : les 45 FR du MVP sont rattachées à un epic.
 
@@ -228,6 +238,11 @@ Anaël obtient d'un run réel un statut, des coûts et une calibration auxquels 
 Anaël lit des scores de qualité jugés par un Juge calibré (Opus 5.5), sur des annotations qui distinguent « sans objet », avec une calibration qui ne perd plus rien de payé et un paquet d'annotation court, produit par le code. Source : reports du lot v0.2.0 (`implementation-artifacts/RUN-STATUS-v0.2.0.md`, `verifications-reelles-2026-10-26-v0.2.0.md`, `fix-arbitrages-8-3-8-8.md`, `8-11-juges-claude-calibration.md`) ; proposition `planning-artifacts/sprint-change-proposal-2026-10-26.md`.
 **FR couvertes :** FR-36 et FR-37 (Panel, sans objet, justification), FR-38 et SM-5 (calibration), FR-32 (énergie), FR-27 (LazyGraphRAG), FR-1 et FR-40 (rejugement, Rapport).
 **Notes :** 9.9, 9.10 et 9.11 sont des stories réelles (API Anthropic ; 9.11 aussi Ollama CPU, sur accord d'Anaël). 9.12 est humaine, hors run.
+
+### Epic 10 : Coût de maintenance d'un index, mesuré et publié (lot v0.4.0)
+Anaël lit, sur une documentation de projet réelle et sur le Mini-corpus, ce que coûte la mise à jour de chaque Architecture par Document changé et ce qu'elle fait à la qualité, et publie le verdict sur l'hypothèse « la navigation d'index coûte bien moins à maintenir qu'un LLM Wiki, à qualité égale ». Source : plan `veille-agents-code/synthese/plan-memoire-agents-2026-11-14.md`, étape 5.
+**FR couvertes :** FR-56 à FR-60 ; FR-53, FR-31 (poste `update`), FR-37 (règle de Famille).
+**Notes :** 10.4 et 10.5 sont des stories réelles (API, Ollama et GPU autorisés le 2026-11-14) ; 10.6 est mixte (recette de l'utilisateur avant push et release).
 
 ## Epic 1 : Un banc configurable, mesuré et testable sans réseau
 
@@ -2576,3 +2591,201 @@ So that le kappa inter-annotateurs prévu par FR-38 soit enfin mesuré.
 **Given** le paquet rempli et importé
 **When** on relance `librarian-bench calibrer`
 **Then** le kappa inter-annotateurs figure dans `calibration.json` et au Rapport
+
+## Epic 10 : Coût de maintenance d'un index, mesuré et publié (lot v0.4.0)
+
+Ajouté le 2026-11-14 d'après le plan `veille-agents-code/synthese/plan-memoire-agents-2026-11-14.md`, étape 5. Hypothèse à tester (venue d'un collègue, non nommé) : **la navigation d'index (`pageindex`) coûte bien moins à maintenir qu'un LLM Wiki (`llm_wiki`), à qualité égale.** Références : `bm25_only` et `agentic`. Le banc a déjà le Scénario de mise à jour (2.6), la phase `after_update` (4.7), la Fraîcheur (4.13) et l'`update` incrémental de `pageindex` et `llm_wiki` (7.2, 7.3). Il manque un corpus de documentation de projet avec de vraies mises à jour, la lecture du coût par Document changé, et la mesure réelle publiée.
+
+Règles communes aux stories de l'epic 10 :
+- Dépense API du lot plafonnée à 15 USD au total et à 5 USD par Exécution (Registre et `budget.per_run`) ; dépense tenue dans `run-autonome.md`.
+- Modèles : rôles de maintenance (`summarize`, `select_nodes`, `wiki_compile`, `wiki_fidelity`, appels de l'index agentique) sur `claude-haiku-5-5`, pour un coût en dollars réel ; Juge unique `claude-opus-5-5` (story 9.5). Règle de Famille (FR-37) : le Generator ne peut pas être de la Famille du Juge ; il est donc local, `qwen3.5:4b` au profil `gpu` (Ollama, GPU autorisé le 2026-11-14 ; campagne `full-20261018` de slm-quality-bench : RAG 65,1 %, abstention 85,5 %, 58 tok/s et 4,2 Go sur la RTX 3050 ; `granite4.2:8b` y est hors usage et hors catalogue), le même pour toutes les Configurations. Variante de Generator : `nemotron-3-nano:4b` (Famille nemotron), pour mesurer la sensibilité du verdict au modèle qui répond. Variante entièrement locale en appoint. Toute dérogation passe par `decisions-a-confirmer.md`.
+- Ollama et GPU autorisés pendant le run ; `ollama ps` vide avant chaque Exécution réelle, et jamais pendant la suite complète locale.
+- Toute story qui écrit un test `real_*` l'exécute au moins une fois avant `done`, ou le marque en attente dans le sprint status.
+- Chaque story met à jour les sections de `contracts.md` qu'elle touche.
+
+**Exigences ajoutées :**
+FR-56 : Corpus `doc-projet` : la documentation de LibrarianBench (PRD, addendum, spine, contrats, `docs/`, contextes d'epic et specs de stories) figée au tag `v0.2.0`, tirée de l'historique git par un script reproductible, sous licence Apache-2.0, publiable, sans chemin local absolu ni adresse électronique ; ses Scénarios de mise à jour viennent de commits réels postérieurs (un petit, une seule modification réelle ; un lot, `v0.2.0` → `v0.3.0`).
+FR-57 : Jeu d'évaluation du `doc-projet` : Questions générées, passées au filtre closed-book, validées par un agent selon des critères écrits et publiés, au moins 40 au total dont au moins 15 liées aux Documents changés (`scenario_target`), gelées en dev et test.
+FR-58 : Rapport, section Maintenance : par Configuration, appels de modèle, tokens, coût, énergie et durée du poste `update`, rapportés au nombre de Documents changés et au poste `indexing` ; qualité en phase `base` et `after_update` (Qualité avec IC, Fraîcheur, taux juste, faux et abstention), comparaison appariée entre phases.
+FR-59 : Expériences de maintenance livrées et exécutées en réel sur le Mini-corpus et sur le `doc-projet` (deux Scénarios, cache d'index de base partagé) : `pageindex`, `llm_wiki`, `bm25_only`, `agentic`.
+FR-60 : Mesure publiée : `docs/resultats-maintenance.md` et résumé au README, verdict sur l'hypothèse (confirmée, infirmée ou non tranchée, avec IC) et ses limites ; version `0.4.0`, release après la recette de l'utilisateur.
+
+**Dépendances :** 10.2 ← 10.1 ; 10.4 ← 10.3 ; 10.5 ← 10.1, 10.2, 10.3, 10.4 ; 10.6 ← 10.5. 10.1 (`corpora/`, `scripts/`) et 10.3 (`src/librarian_bench/report/`) ne partagent aucun fichier.
+
+### Story 10.1 : Corpus `doc-projet` tiré de l'historique git
+
+As a Anaël,
+I want un corpus de documentation de projet réel, versionné, et ses mises à jour tirées de vrais commits,
+So that le coût de maintenance se mesure sur des changements qui ressemblent à la vie d'un projet.
+
+**Risque :** à risque (licence et publication d'un corpus) — relire la spec avant le code.
+
+**Exigences :** FR-56 ; FR-5 (licences SPDX, story 8.1), FR-53 ; AD-5, AD-10 ; `contracts.md` §4.1, §4.7.
+
+**Noms à créer :** `scripts/corpus_depuis_git.py` (`--base <rev> --cible <rev> --scenario <id>`), `corpora/doc-projet/corpus.yaml`, `corpora/doc-projet/docs/`, `corpora/doc-projet/scenario/maj-petite.yaml` et `maj-lot.yaml` avec leurs `updates/`, `tests/test_corpus_depuis_git.py`.
+
+**À trancher dans la spec :** liste exacte des chemins retenus (proposé : PRD et addendum, spine et contrats, `docs/*.md`, `README.md`, `epic-*-context.md`, specs des stories 8.x et 9.x), bornée à 60 Documents et 400 000 tokens au tokenizer du catalogue ; commit du Scénario `maj-petite`.
+
+**Acceptance Criteria:**
+
+**Given** le dépôt et ses tags
+**When** on lance `scripts/corpus_depuis_git.py --base v0.2.0 --cible v0.3.0 --scenario maj-lot`
+**Then** `corpora/doc-projet/docs/` reçoit les fichiers retenus tels qu'au tag `v0.2.0` (lus par `git show`, sans checkout) et le Scénario porte un `add`, `modify` ou `delete` par fichier changé jusqu'à `v0.3.0`, avec ses `updates/`
+**And** deux exécutions rendent des fichiers identiques octet pour octet, et le script ne modifie ni l'arbre de travail ni l'index git
+
+**Given** les textes extraits
+**When** on les contrôle
+**Then** aucun chemin local absolu ni adresse électronique n'y reste (remplacés par un jeton fixe, compté dans le journal du script) ; `corpus.yaml` déclare `license: Apache-2.0` et `publishable: true`, acceptés par la liste blanche de la story 8.1
+
+**Given** `corpus.yaml` et les deux Scénarios
+**When** on lance `librarian-bench corpus profiler` puis l'application des Scénarios (story 2.6)
+**Then** l'ingestion passe sans erreur, le profil est écrit, et chaque `CorpusChange` a le nombre d'opérations annoncé par le script
+
+**Given** les bornes de la spec
+**When** le corpus est produit
+**Then** il respecte 60 Documents et 400 000 tokens au plus ; au-delà, le script échoue avec un message qui donne les deux comptes
+
+### Story 10.2 : Jeu d'évaluation du `doc-projet`
+
+As a Anaël,
+I want un Jeu d'évaluation gelé sur le `doc-projet`, avec des Questions qui portent sur les Documents changés,
+So that la Qualité et la Fraîcheur après mise à jour se lisent sur des Questions que les modèles ne savent pas déjà.
+
+**Risque :** non à risque au sens du kit ; question de méthode : les critères de validation sont publiés avec la mesure.
+
+**Exigences :** FR-57 ; FR-53 (`scenario_target`) ; stories 3.3 à 3.6 ; décision du 2026-11-14 : validation par un agent Opus selon des critères écrits, contrôle d'un échantillon par l'utilisateur à la recette.
+
+**Noms à créer :** `corpora/doc-projet/questions.yaml`, `docs/criteres-validation-questions.md`, `corpora/doc-projet/validation.md` (verdict et motif court par Question écartée).
+
+**Acceptance Criteria:**
+
+**Given** le `doc-projet` (story 10.1)
+**When** on lance `librarian-bench questions generer` puis `questions closed-book`
+**Then** les candidates portent leurs Ancrages, celles que le modèle closed-book sait déjà sont écartées, et la dépense est au Registre
+
+**Given** les critères écrits de `docs/criteres-validation-questions.md` (réponse unique et vérifiable dans les Ancrages, pas de réponse lisible dans la seule question, Type déclaré juste, Ancrages minimaux)
+**When** l'agent valide les candidates
+**Then** chaque Question passe à `validated` ou est écartée avec un motif dans `validation.md` ; au moins 40 Questions sont `validated`, dont au moins 15 à `scenario_target` sur les Documents du Scénario `maj-lot` et au moins 3 sur celui de `maj-petite`
+
+**Given** le Jeu validé
+**When** on lance `questions controler` puis `questions geler`
+**Then** le contrôle passe, la séparation dev / test est faite à la graine de l'Expérience, et l'empreinte est écrite
+
+### Story 10.3 : Section Maintenance du Rapport
+
+As a Anaël,
+I want lire, par Configuration, ce que coûte une mise à jour par Document changé et ce qu'elle fait à la qualité,
+So that je compare le coût de maintenance des Architectures à qualité égale.
+
+**Risque :** non à risque.
+
+**Exigences :** FR-58 ; FR-31 (poste `update`), FR-40, FR-53 ; `contracts.md` §7 ; piste de la veille (abstention comptée à part, `docs/pistes-veille.md`).
+
+**Noms à créer :** `src/librarian_bench/report/section_maintenance.py`, sa section dans `report/generer.py`, `maintenance.csv` dans le dossier du Rapport, `tests/test_report_maintenance.py`. Tests à réaligner : ceux qui figent l'ordre des sections de `report.md`.
+
+**Acceptance Criteria:**
+
+**Given** une Exécution avec Scénario sur le Mini-corpus (Faux LLM)
+**When** on produit le Rapport
+**Then** la section Maintenance donne par Configuration : appels de modèle, tokens d'entrée et de sortie, coût, énergie et durée du poste `update` ; ces grandeurs divisées par le nombre de Documents changés (`added` + `modified` + `removed` du `CorpusChange`) ; le rapport `update` / `indexing`
+**And** `maintenance.csv` porte les mêmes valeurs, une ligne par Configuration
+
+**Given** les Réponses des phases `base` et `after_update`
+**When** on produit la section
+**Then** elle donne par phase la Qualité avec son IC, les taux juste, faux et abstention (somme 100 %), la Fraîcheur, et la comparaison appariée entre phases (McNemar, story 4.10) sur les Questions communes
+
+**Given** une Architecture `incremental_update: false`
+**When** on lit la section
+**Then** elle est marquée « réindexation complète » et son coût `update` est celui de la réindexation
+
+**Given** une Exécution sans Scénario
+**When** on produit le Rapport
+**Then** la section est absente et le reste du Rapport est inchangé (octets identiques à avant la story sur l'Exécution de référence)
+
+### Story 10.4 : Expérience de maintenance réelle sur le Mini-corpus
+
+As a Anaël,
+I want une première mesure réelle du coût de maintenance sur le Mini-corpus, dont le Jeu est déjà gelé et calibré,
+So that je vérifie le protocole, les modèles et la dépense avant le `doc-projet`.
+
+**Risque :** non à risque (Exécution réelle : API, Ollama et GPU autorisés).
+
+**Exigences :** FR-59 ; FR-37 (règle de Famille) ; règles communes de l'epic 10.
+
+**Noms à créer :** entrée `nemotron-3-nano:4b` de `src/librarian_bench/defaults/models.yaml` (Famille `nemotron`, local, fenêtre et sortie lues dans la fiche Ollama), `experiments/maintenance-mini.yaml`, `experiments/maintenance-mini-nemotron.yaml` (Generator `nemotron-3-nano:4b`), `experiments/maintenance-mini-local.yaml` (tous les rôles sur Ollama GPU), `tests/test_experiences_maintenance.py` (validation statique des Expériences livrées), compte rendu dans `_bmad-output/implementation-artifacts/verifications-reelles-<date>-v0.4.0.md`.
+
+**Acceptance Criteria:**
+
+**Given** `maintenance-mini.yaml` : Configurations `pageindex`, `llm_wiki`, `bm25_only`, `agentic` ; rôles de maintenance sur `claude-haiku-5-5` ; Generator `qwen3.5:4b` au profil `gpu` ; Juge `claude-opus-5-5` ; Scénario du Mini-corpus ; `budget.per_run` à 5 USD
+**When** on lance `librarian-bench valider`
+**Then** l'Expérience passe la validation statique, règle de Famille comprise
+
+**Given** `ollama ps` vide et le GPU libre
+**When** on lance `librarian-bench run` sur le split dev
+**Then** l'Exécution finit `completed` ou `completed_with_errors` avec moins de 10 % de Réponses en erreur, sous le plafond, et le Rapport porte la section Maintenance
+**And** la dépense, la durée et les erreurs sont consignées dans le compte rendu et dans `run-autonome.md`
+
+**Given** la variante `maintenance-mini-nemotron.yaml`, identique sauf le Generator
+**When** on la lance après `maintenance-mini.yaml`
+**Then** les index et les appels de maintenance sont servis par le cache (`wl.index_cache_hit=true`), seuls le Generator et le Juge sont rejoués, et le compte rendu compare la Qualité des deux Generators par Configuration
+
+**Given** la variante `maintenance-mini-local.yaml`
+**When** on la lance
+**Then** elle tourne sans aucun appel d'API hors du Juge, et son compte rendu donne énergie et durée du poste `update` par Configuration
+
+### Story 10.5 : Mesure réelle sur le `doc-projet`
+
+As a Anaël,
+I want la mesure du coût de maintenance sur le `doc-projet`, pour une petite mise à jour et pour un lot,
+So that je tranche l'hypothèse sur une documentation de projet réelle.
+
+**Risque :** non à risque (Exécution réelle).
+
+**Exigences :** FR-59 ; FR-28 (cache), AD-10 (cache d'index) ; règles communes de l'epic 10.
+
+**Noms à créer :** `experiments/maintenance-doc-projet-petite.yaml`, `experiments/maintenance-doc-projet-lot.yaml`, `experiments/maintenance-doc-projet-lot-nemotron.yaml` (variante de Generator), suite du compte rendu `verifications-reelles-<date>-v0.4.0.md`.
+
+**Acceptance Criteria:**
+
+**Given** les deux Expériences, mêmes Configurations et modèles que 10.4, split test
+**When** on les lance l'une après l'autre
+**Then** la seconde sert la phase `base` depuis les caches d'index et de réponses de la première (`wl.index_cache_hit=true`), et chacune reste sous 5 USD, le lot sous 15 USD
+
+**Given** les deux Rapports
+**When** on lit la section Maintenance
+**Then** le compte rendu donne, pour `pageindex` et `llm_wiki`, le coût par Document changé de chaque Scénario, l'écart de Qualité après mise à jour avec son IC, et la comparaison avec `bm25_only` et `agentic`
+
+**Given** la variante `maintenance-doc-projet-lot-nemotron.yaml` et au moins 4 USD restants au plafond du lot
+**When** on la lance après le lot
+**Then** seuls le Generator et le Juge sont rejoués, et le compte rendu dit si le verdict sur l'hypothèse change avec le Generator ; sans budget suffisant, la variante est reportée avec sa cause
+
+**Given** une Exécution arrêtée au plafond ou en erreur
+**When** elle s'arrête
+**Then** elle est reprise (story 4.8) sans repayer les appels en cache, ou le report est consigné avec sa cause
+
+### Story 10.6 : Mesure publiée et recette, `v0.4.0` (mixte)
+
+As a Anaël,
+I want une page de résultats lisible par un client et un résumé au README,
+So that la mesure serve à la note client sans que j'aie à la réécrire.
+
+**Risque :** à risque (publication) — la page est rédigée sans être poussée ; push, release et toute diffusion attendent la recette de l'utilisateur.
+
+**Exigences :** FR-60 ; FR-39 du portfolio (SemVer, tag annoté, release) ; décision du 2026-11-14 : le collègue n'est pas nommé.
+
+**Noms à créer :** `docs/resultats-maintenance.md`, section du README, entrée `0.4.0` du `CHANGELOG.md`, `version = "0.4.0"` dans `pyproject.toml`, `_bmad-output/implementation-artifacts/recette-v0.4.0.md`.
+
+**Acceptance Criteria:**
+
+**Given** les comptes rendus de 10.4 et 10.5
+**When** la page est rédigée
+**Then** elle donne : la question et l'hypothèse, le protocole (corpus, Scénarios, modèles, Juge et sa calibration, validation des Questions par un agent), le tableau coût par Document changé × Qualité après mise à jour par Architecture, le verdict (confirmée, infirmée ou non tranchée) avec ses IC, et les limites (Juge calibré sur le Mini-corpus seulement, Questions validées par un agent, un seul PC, taille du corpus)
+**And** chaque chiffre renvoie à un `run_id` et se retrouve dans `maintenance.csv`
+
+**Given** la page
+**When** on la relit
+**Then** aucun nom de personne hors des auteurs, aucun chemin local, aucun coût de développement n'y figure
+
+**Given** `recette-v0.4.0.md` (étapes courtes : relire la page, contrôler 10 Questions tirées au hasard du `doc-projet`, rejouer le Rapport d'un `run_id`)
+**When** l'utilisateur a fait la recette et l'accepte
+**Then** `main` est poussé, le tag annoté `v0.4.0` et la release avec notes sont publiés ; avant son accord, rien de cela n'est fait (`attente humaine`)
