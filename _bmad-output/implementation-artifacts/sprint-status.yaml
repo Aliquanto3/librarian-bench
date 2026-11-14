@@ -141,11 +141,11 @@ development_status:
   9-12-double-annotation-partielle-humaine-hors-run: ready-for-dev  # humaine, préparée (corpora/minicorpus/annotations-a-faire)
   epic-9-retrospective: optional
 
-  epic-10: backlog
-  10-1-corpus-doc-projet-tiré-de-l-historique-git: backlog
-  10-2-jeu-d-évaluation-du-doc-projet: backlog
-  10-3-section-maintenance-du-rapport: backlog
-  10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: backlog
+  epic-10: in-progress
+  10-1-corpus-doc-projet-tiré-de-l-historique-git: done
+  10-2-jeu-d-évaluation-du-doc-projet: ready-for-dev
+  10-3-section-maintenance-du-rapport: done
+  10-4-expérience-de-maintenance-réelle-sur-le-mini-corpus: ready-for-dev
   10-5-mesure-réelle-sur-le-doc-projet: backlog
   10-6-mesure-publiée-et-recette-v0-4-0-mixte: backlog
   epic-10-retrospective: optional

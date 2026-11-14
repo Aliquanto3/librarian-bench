@@ -52,6 +52,10 @@ models:
      context_window: 32768, max_output_tokens: 2048, tokenizer: reference, prompt_cache: false}
   - {id: "qwen3.5:4b", provider: ollama, family: qwen, kind: local, modality: llm,
      context_window: 32768, max_output_tokens: 2048, tokenizer: reference, prompt_cache: false}
+  # Story 10.4 (contrat partagé de l'orchestrateur) : variante de Generator du lot v0.4.0. Fiche Ollama :
+  # contexte 262144, thinking actif par défaut ; fenêtre et sortie alignées sur qwen3.5:4b.
+  - {id: "nemotron-3-nano:4b", provider: ollama, family: nemotron, kind: local, modality: llm,
+     context_window: 32768, max_output_tokens: 2048, tokenizer: reference, prompt_cache: false}
   - {id: "ministral-3:8b", provider: ollama, family: mistral, kind: local, modality: llm,
      context_window: 32768, max_output_tokens: 2048, tokenizer: reference, prompt_cache: false}
   - {id: multilingual-e5-small, provider: sentence_transformers, hf_repo: intfloat/multilingual-e5-small,

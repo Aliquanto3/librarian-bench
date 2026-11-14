@@ -17,7 +17,7 @@ Statut : ready-for-dev après intégration de 10.3. Non à risque (Exécutions r
 
 ## Fichiers
 
-- `src/librarian_bench/defaults/models.yaml` : `nemotron-3-nano:4b` (provider `ollama`, Famille `nemotron`, local, `context_window` et `max_output_tokens` lus par `ollama show nemotron-3-nano:4b`, valeur prudente si la fiche donne plus que 32768 ; `think` selon la règle de la story 8.4, à vérifier dans la fiche). Si 10.2 l'a déjà ajoutée, la reprendre.
+- `src/librarian_bench/defaults/models.yaml` : entrée `nemotron-3-nano:4b` **déjà ajoutée par l'orchestrateur** (contrat partagé, alignée sur `qwen3.5:4b`) ; ne pas la modifier sans le signaler.
 - `experiments/maintenance-mini.yaml` : `profile: gpu`, `corpus` et `questions` du Mini-corpus, `split: dev`, `scenario: ../corpora/minicorpus/scenario/scenario.yaml`, `conditions: [standard]`, Juge unique `claude-opus-5-5` (`panel_size: 1`, `excluded_from: ../corpora/minicorpus/calibration/opus.json`, comme `mini-cpu.yaml`), `budget.per_run: {anthropic: {amount: "5.00", currency: USD}}`, Configurations `pageindex`, `llm-wiki`, `bm25`, `agentic` (ids courts), chaque modèle nommé (le profil `gpu` met Haiku en tête de `generator_models`). En-tête de commentaires : but, choix 1 à 4, prérequis (`uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull nemotron-3-nano:4b`).
 - `experiments/maintenance-mini-nemotron.yaml` : identique sauf Generator (et `agent_model` d'`agentic`, qui produit les Réponses) sur `nemotron-3-nano:4b`, `experiment_id` propre. Les clés de cache d'index ne doivent pas dépendre du Generator : le vérifier dans `runner/index_cache.py` et le dire au rapport (sinon le signaler, sans changer le cache).
 - `experiments/maintenance-mini-local.yaml` : choix 5.

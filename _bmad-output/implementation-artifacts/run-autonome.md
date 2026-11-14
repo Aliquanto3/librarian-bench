@@ -48,10 +48,10 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 ## Brief
 
 - **Tâche du run** : étape 5 du plan mémoire du 2026-11-14 : mesurer et publier le coût de maintenance par Document changé de `pageindex`, `llm_wiki`, `bm25_only` et `agentic`, et la qualité après mise à jour, sur le Mini-corpus et sur un corpus de documentation de projet (`doc-projet`, la doc de LibrarianBench tirée de son historique git).
-- **Intention courante** : démarrage ; commiter la planification sur `main`, poser le topic, lancer V0.
+- **Intention courante** : V0 en cours (10.1 et 10.3 en dev).
 - **Plan des vagues restantes** : V0 à V3 ci-dessous, puis recette.
 - **Artefacts utiles** : `corpus/scenario.py` (2.6), phase `after_update` du runner (4.7), `report/couts.py` (`POSTES_CONFIGURATION`), `report/fraicheur.py`, `architectures/pageindex.py` et `llm_wiki.py` (`update`), `experiments/mini-cpu.yaml` (modèle d'Expérience), `corpus/declare.py` (liste blanche SPDX).
-- **Pièges rencontrés** : (aucun pour l'instant)
+- **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`.
 
 ## Sprint 1 — Epic 10 (v0.4.0)
 
@@ -70,3 +70,20 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 
 - 2026-11-14 18:47 · lot · décision · cadrage du lot v0.4.0 (epic 10) ; autorisations d'Anaël du 2026-11-14 (plafond 15 $, Haiku et Opus, GPU, validation des Questions par un agent, release après recette) · —
 - 2026-11-14 18:58 · lot · décision · Generator `qwen3.5:4b`, variante `nemotron-3-nano:4b` (Anaël) ; `granite4.2:8b` écarté : dominé sur la campagne full-20261018 de slm-quality-bench, hors usage et hors catalogue · —
+- 2026-11-14 19:02 · lot · décision · planification commitée sur `main`, `.gitattributes` complété (`merge=union`), topic `status-bench` posé (remplace `status-test`) · de7dee4
+- 2026-11-14 19:04 · 10.1 · décision · spec écrite (`10-1-corpus-doc-projet.md`) ; `maj-petite` = `v0.2.0` → `d800ca1` (seule modification de `docs/cadrage.md`) ; relecture Opus lancée · d377dbd
+- 2026-11-14 19:05 · 10.3 · dev · lancé (Sonnet, `../_worktrees/lb-10.3`) · d377dbd
+- 2026-11-14 19:05 · lot · décision · décisions 10.1 (publication) et 10.5 (Juge sur le `doc-projet`) encore proposées : Anaël notifié ; intégration locale sur `main` sans attendre (rien n'est poussé avant la recette), à confirmer à la recette, avant tout push · —
+- 2026-11-14 19:07 · 10.1 · décision · relecture Opus de la spec : 3 high (URL abîmées par le motif lecteur, noms accentués perdus sans `ls-tree -z`, `docs/` vidable par `--sortie`), 3 medium ; tous corrigés dans la spec · 0dc3cd4
+- 2026-11-14 19:07 · 10.1 · dev · lancé (Opus, `../_worktrees/lb-10.1`) · 0dc3cd4
+- 2026-11-14 19:18 · 10.1 · dev · fini : 25 Documents, 91 482 tokens ; maj-lot 12 add + 21 modify, maj-petite 1 modify ; 3 chemins locaux remplacés ; ruff exclut désormais corpora/ · dede742
+- 2026-11-14 19:18 · 10.1 · second-avis · lancé · dede742
+- 2026-11-14 19:20 · 10.3 · dev · fini : section Maintenance, maintenance.csv, corpus_change.json ; durée = somme de wl.latency_s du Poste update · 784bdf2
+- 2026-11-14 19:20 · 10.3 · second-avis · lancé · 784bdf2
+- 2026-11-14 19:22 · 10.3 · second-avis · 2 medium (test octet pour octet tautologique, tokens des hits du Cache comptés), 3 low ; review Opus lancée · 784bdf2
+- 2026-11-14 19:22 · 10.1 · second-avis · 0 high, 4 medium (chemins à espaces, URL, test \r vacueux, profiler non testé), 4 low ; review Opus lancée · dede742
+- 2026-11-14 19:39 · 10.1 · review · passe 1 : 4 Important corrigés (chemins à espaces, URL protégées, test des octets, test du profiler), 3 écartés ; corpus inchangé ; prête · ae951b9
+- 2026-11-14 19:39 · 10.3 · review · passe 1 : test octet pour octet sur fixture produite par main, règle tokens et durée écrite (hits comptés en appels et tokens, exclus de la durée), corpus_change.json illisible → ConfigError ; prête · c63f891
+- 2026-11-14 19:51 · 10.1 · fusion · suite complète 1459 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · ae951b9
+- 2026-11-14 19:51 · 10.3 · fusion · rebasée ; suite complète 1470 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · cba6d9d
+- 2026-11-14 19:51 · lot · décision · contrat partagé :  ajouté au Catalogue par l'orchestrateur (fenêtre 32768, sortie 2048, comme qwen3.5:4b), avant 10.2 et 10.4 qui l'utilisent · —
