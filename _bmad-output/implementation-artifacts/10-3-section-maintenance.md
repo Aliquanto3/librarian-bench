@@ -1,6 +1,6 @@
 # Story 10.3 : Section Maintenance du Rapport
 
-Statut : ready-for-dev. Non à risque. Epic 10, `planning-artifacts/epics.md` (FR-58). Spec courte de l'orchestrateur, sans relecture séparée.
+Statut : review. Non à risque. Epic 10, `planning-artifacts/epics.md` (FR-58). Spec courte de l'orchestrateur, sans relecture séparée.
 
 ## But
 

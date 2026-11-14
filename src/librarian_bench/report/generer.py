@@ -36,6 +36,13 @@ from librarian_bench.report.scores import (
 )
 from librarian_bench.report.section_couts import section_couts
 from librarian_bench.report.section_fronts import section_fraicheur, section_paliers, section_pareto
+from librarian_bench.report.section_maintenance import (
+    ENTETE_MAINTENANCE,
+    LigneMaintenance,
+    calculer_maintenance,
+    lignes_csv,
+    section_maintenance,
+)
 from librarian_bench.report.wiki import section_fidelite
 
 log = logging.getLogger(__name__)
@@ -688,6 +695,7 @@ def construire_markdown(
     couts: Couts | None = None,
     fronts: list[Front] | None = None,
     fraicheur: list[LigneFraicheur] | None = None,
+    maintenance: list[LigneMaintenance] | None = None,
 ) -> str:
     sections = [
         *_entete(ex),
@@ -715,6 +723,7 @@ def construire_markdown(
         ),
         *section_paliers(res, couts),
         *(section_fraicheur(ex, fraicheur) if fraicheur is not None else []),
+        *(section_maintenance(maintenance) if maintenance else []),
         *_contaminees(ex, res),
         *_recherche(res),
         *_paires(res),
@@ -747,8 +756,12 @@ def generer_rapport(
     couts = calculer_couts(ex, res)
     fronts = construire_fronts(ex, res, couts)
     ecrire_csv(sortie, res, couts, fronts)
+    fraicheur = calculer_fraicheur(ex)
+    maintenance = calculer_maintenance(ex, couts, fraicheur)
+    if maintenance:
+        _ecrire_csv(sortie / "maintenance.csv", ENTETE_MAINTENANCE, lignes_csv(maintenance))
     (sortie / "report.md").write_text(
-        construire_markdown(ex, res, couts, fronts, calculer_fraicheur(ex)),
+        construire_markdown(ex, res, couts, fronts, fraicheur, maintenance),
         encoding="utf-8",
         newline="\n",
     )

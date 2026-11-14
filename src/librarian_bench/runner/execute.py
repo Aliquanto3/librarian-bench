@@ -511,7 +511,37 @@ class _Runner:
                 volatility=self.corpus.spec.volatility,
             )
             self._apres[(parser, taille)] = (change, apres, profil)
+            self.ecrire_changement(parser, taille, change, parse)
         return self._apres[(parser, taille)]
+
+    def ecrire_changement(
+        self, parser: str, taille: int | None, change: CorpusChange, base: ParsedCorpus
+    ) -> None:
+        """`corpus_change.json` (contracts.md §7) : le changement net par (parser, Palier), listes
+        triées de `source_path`. Les entrées déjà écrites (reprise) sont conservées."""
+        chemin = self.dossier / "corpus_change.json"
+        try:
+            existant = json.loads(chemin.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            existant = []
+        chemins = {d.doc_id: d.source_path for d in base.documents}
+        entree = {
+            "parser": parser,
+            "tier": taille,
+            "added": sorted(d.source_path for d in change.added),
+            "modified": sorted(d.source_path for _, d in change.modified),
+            "removed": sorted(chemins.get(i, i) for i in change.removed),
+        }
+        gardees = [
+            e
+            for e in existant
+            if isinstance(e, dict) and (e.get("parser"), e.get("tier")) != (parser, taille)
+        ]
+        gardees.append(entree)
+        gardees.sort(
+            key=lambda e: (str(e.get("parser")), -1 if e.get("tier") is None else e["tier"])
+        )
+        _ecrire_json(chemin, gardees)
 
     def ecrire_profil(self, profil: CorpusProfile) -> None:
         _ecrire_json(self.dossier / "corpus_profile.json", profil.model_dump(mode="json"))

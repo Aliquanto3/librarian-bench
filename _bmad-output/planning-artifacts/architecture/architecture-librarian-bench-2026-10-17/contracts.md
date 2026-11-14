@@ -774,7 +774,8 @@ Scénarios du `doc-projet` (story 10.1) : un fichier par Scénario, `scenario/<i
 | `verdicts.jsonl` | un `Verdict` par (answer_id, judge_model, criterion, pass_id) ; `verdict` : `yes`, `no` ou `na` (booléen avant la v0.3.0) | runner, via `scoring/panel.py` |
 | `traces.jsonl` | une ligne par span OpenTelemetry (§6) | `measure/tracing.py` |
 | `applicability.json` | Configurations inapplicables et leur raison | runner |
-| `report/report.md`, `scores.csv`, `pairs.csv`, `pareto.csv`, `costs.csv`, `retrieval.csv` | Rapport (FR-40) | `report/` |
+| `corpus_change.json` | (v0.4.0, story 10.3) avec Scénario seulement : liste triée d'entrées `{parser, tier (null ou Palier), added, modified, removed}`, listes triées de `source_path`, une par (parser, Palier), écrite quand le runner calcule le changement net ; conservée à la reprise | runner |
+| `report/report.md`, `scores.csv`, `pairs.csv`, `pareto.csv`, `costs.csv`, `retrieval.csv` (et `maintenance.csv` avec un Scénario) | Rapport (FR-40) | `report/` |
 
 À la reprise (`librarian-bench run --reprendre <run_id>`), le runner relit `answers.jsonl` et `verdicts.jsonl` et ne refait que les clés absentes (AD-11). `traces.jsonl` n'est jamais réécrit. Les appels refaits sortent du Cache de réponses et coûtent 0, donc la dépense n'est pas comptée deux fois.
 
@@ -824,6 +825,7 @@ Toutes les grandeurs se calculent à partir de `answers.jsonl`, `panel.jsonl`, `
 | Fraîcheur | Parmi les Questions dont `scenario_target` est défini, part des Questions correctes en phase `after_update` |
 | Énergie | kWh par poste, en colonnes séparées `measured`, `mixed` et `estimated` (légende de `mixed` au Rapport), jamais additionnées. L'énergie `judging` est affichée au poste `judging`. CO2e = kWh × intensité du Catalogue |
 | Fronts de Pareto | Non dominés sur (Qualité ↑, coût total ↓), (Qualité ↑, énergie ↓), (Qualité ↑, latence p95 ↓), plus un front (taux du Critère ↑, coût total ↓) par Critère. Coût total = indexation + mise à jour + requête |
+| Maintenance | (v0.4.0, story 10.3, FR-58) Section `## Maintenance` placée après `## Fraîcheur`, avec un Scénario seulement (sinon ni section ni fichier, `report.md` inchangé). Par Configuration (et par Palier), Condition standard : Poste `update` (appels, tokens `gen_ai.usage.*`, coût réel et fictif séparés, kWh d'une seule méthode, durée = somme des `wl.latency_s` des spans du Poste hors hits du Cache et reprises), divisé par le nombre de Documents changés (`added + modified + removed` de `corpus_change.json`, repli : opérations du Scénario, « compté sur le Scénario »), ratio `update` / `indexing` (coût réel, tokens ; vide si `indexing` vaut 0) ; Configuration `incremental_update: false` marquée « réindexation complète » ; Qualité (IC bootstrap, graine de `scores.csv`) et parts juste / faux / abstention des Réponses `ok` notées par phase `base` et `after_update`, Fraîcheur de la section Fraîcheur, McNemar exact sur les Questions communes aux deux phases |
 | Inapplicables | Reprises de `applicability.json`, avec leur raison |
 | Juges | Panel admissible par Configuration, Juges exclus par la calibration, nombre d'égalités signalées |
 
@@ -832,6 +834,7 @@ Fichiers produits :
 - `retrieval.csv` : config_id, …, metric, k, value, ci_low, ci_high, method.
 - `pairs.csv` : config_a, config_b, metric, diff, p_value, test, n_common.
 - `costs.csv` : config_id, post, cost_eur_real, cost_eur_uncached, kwh_measured, kwh_estimated, co2e_g, n_calls, … (colonnes `kwh_mixed` et `co2e_g_mixed` en fin de ligne).
+- `maintenance.csv` : config_id, tier, incremental, docs_changed, docs_changed_source (`runner` ou `scenario`), update_calls, update_input_tokens, update_output_tokens, update_cost_real, update_cost_fake, update_kwh, update_seconds, per_doc_cost_real, per_doc_input_tokens, per_doc_output_tokens, per_doc_kwh, per_doc_seconds, ratio_cost_update_indexing, ratio_tokens_update_indexing, {base,after}_{quality,ci_low,ci_high,correct,wrong,abstained}, freshness, mcnemar_{n,b,c,p}. Une ligne par Configuration et par Palier ; décimaux comme `costs.csv` ; cellule vide si la grandeur est indéfinie.
 - `pareto.csv` : front, config_id, x, y.
 - `export.py` écrit le front choisi sous forme de liste `configurations:` réutilisable dans une nouvelle Expérience (FR-41).
 
