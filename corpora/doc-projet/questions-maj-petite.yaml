@@ -1,6 +1,10 @@
 corpus_id: doc-projet
 target_count: 45
-freeze: null
+freeze:
+  sha256: 829614a78f4d8b43d53c4b7b504bc17ef9ba28ab168e7408b7fae861de6ba026
+  at: '2026-11-14T20:13:19Z'
+  seed: 42
+  dev_ratio: 0.4
 questions:
 - id: q-001
   type: factual
@@ -15,8 +19,8 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -31,15 +35,16 @@ questions:
     sans l'option --tolerer-erreurs ?
   lang: fr
   reference_answer: Le code 1 ; avec --tolerer-erreurs, le code est 0 (après le Rapport).
-  answer_form: short
+  answer_form: free
   reference_anchors:
   - doc: 8-3-statut-completed-with-errors-de-wl-run.md
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
-  contaminated_by: []
+  contaminated_by:
+  - qwen3.5:4b
   history: []
   origin:
     kind: model
@@ -59,8 +64,8 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -75,14 +80,14 @@ questions:
     est renvoyé ?
   lang: fr
   reference_answer: budget_exceeded prime ; aucune cause n'est calculée et le code de sortie est 3.
-  answer_form: short
+  answer_form: free
   reference_anchors:
   - doc: 8-3-statut-completed-with-errors-de-wl-run.md
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -104,8 +109,8 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -125,8 +130,8 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Acceptance Criteria
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -151,7 +156,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Revue
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -173,8 +178,8 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Revue
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -195,7 +200,7 @@ questions:
     headings:
     - 'Story 8.6 : Énergie CPU mesurée sous Windows'
     - Conclusion
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -218,8 +223,8 @@ questions:
     headings:
     - 'Story 8.6 : Énergie CPU mesurée sous Windows'
     - Conclusion
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -233,14 +238,14 @@ questions:
   text: Quel est le repeat_penalty retenu pour le profil cpu dans la story 8.7 pour PageIndex ?
   lang: fr
   reference_answer: '1.15 (repeat_penalty: 1.15 dans ollama.options du profil cpu)'
-  answer_form: short
+  answer_form: free
   reference_anchors:
   - doc: 8-7-modèle-cpu-de-sélection-pour-pageindex.md
     headings:
     - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -260,8 +265,8 @@ questions:
     headings:
     - 'Story 8.7 : Modèle CPU de sélection pour PageIndex'
     - Réalisé
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -287,7 +292,7 @@ questions:
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -302,15 +307,16 @@ questions:
   text: Quels sont les paramètres de regroupement de RAPTOR (group_min, group_max, max_depth) ?
   lang: fr
   reference_answer: group_min = 5, group_max = 10, max_depth = 3
-  answer_form: short
+  answer_form: free
   reference_anchors:
   - doc: epic-7-context.md
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
-  contaminated_by: []
+  contaminated_by:
+  - qwen3.5:4b
   history: []
   origin:
     kind: model
@@ -329,8 +335,8 @@ questions:
     headings:
     - 'Epic 7 Context: Architectures à structure dérivée, de RAPTOR à GraphRAG'
     - Requirements & Constraints
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -350,7 +356,7 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by:
   - qwen3.5:4b
@@ -372,8 +378,8 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -396,8 +402,8 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -420,8 +426,8 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -446,8 +452,8 @@ questions:
     - 4. Fonctionnalités
     - 4.6 Juges et métriques
     - 'FR-36 : Métriques de réponse'
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -474,7 +480,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-9 : Argent, dépense et source de vérité des coûts'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -489,15 +495,15 @@ questions:
   text: Quels sont les trois profils d'exécution livrés et lequel est utilisé par défaut ?
   lang: fr
   reference_answer: cpu, gpu et test ; cpu est le défaut si l'Expérience n'en nomme pas.
-  answer_form: short
+  answer_form: free
   reference_anchors:
   - doc: architecture-spine.md
     headings:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-21 : Profils d''exécution'
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -520,7 +526,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-19 : Secrets et données hors dépôt'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -543,7 +549,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -566,7 +572,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -595,7 +601,7 @@ questions:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Invariants et règles
     - 'AD-3 : Passerelle mesurée, point d''étranglement unique'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -623,7 +629,7 @@ questions:
     headings:
     - 'Spine d''architecture : WaveLibrarian MVP'
     - Paradigme
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -652,7 +658,7 @@ questions:
     headings:
     - 'Epic 1 Context: Un banc configurable, mesuré et testable sans réseau'
     - Goal
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -675,7 +681,7 @@ questions:
     headings:
     - 'Epic 3 Context: Construire et geler un Jeu d''évaluation'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by:
   - qwen3.5:4b
@@ -701,7 +707,7 @@ questions:
     - 4. Fonctionnalités
     - 4.2 Corpus, ingestion et profilage
     - 'FR-8 : Mini-corpus fictif'
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -723,7 +729,7 @@ questions:
     headings:
     - 'Story 8.9 : Paquet d''annotation et kappas par Juge au Rapport'
     - Réalisé
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -751,7 +757,7 @@ questions:
     headings:
     - 'Story 8.3 : Statut completed_with_errors de wl run'
     - Reports et points à arbitrer
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -779,7 +785,7 @@ questions:
     headings:
     - 'Story 8.5 : Alignements de spec du Catalogue et du Registre de dépense'
     - Acceptance Criteria
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -803,7 +809,7 @@ questions:
     headings:
     - 'Epic 6 Context: Architectures à recherche, du RAG naïf au CAG'
     - Requirements & Constraints
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -819,10 +825,10 @@ questions:
     ?
   lang: fr
   reference_answer: Le corpus ne contient pas cette information.
-  answer_form: short
+  answer_form: free
   reference_anchors: []
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -838,7 +844,7 @@ questions:
   reference_answer: Le corpus ne contient pas cette information.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -853,10 +859,10 @@ questions:
   text: Quel est le score de kappa mesuré pour le juge Claude Haiku 5.5 sur le Mini-corpus fictif ?
   lang: fr
   reference_answer: Le corpus ne donne pas de valeur de kappa mesurée.
-  answer_form: short
+  answer_form: free
   reference_anchors: []
-  status: generated
-  split: null
+  status: validated
+  split: dev
   contaminated_by: []
   history: []
   origin:
@@ -871,10 +877,10 @@ questions:
     de la story 8.6 ?
   lang: fr
   reference_answer: Le corpus ne fournit pas cette mesure.
-  answer_form: short
+  answer_form: free
   reference_anchors: []
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -888,10 +894,10 @@ questions:
   text: Quelle est la date de sortie prévue de la plateforme pédagogique WaveStack ?
   lang: fr
   reference_answer: Le corpus ne contient pas cette date.
-  answer_form: short
+  answer_form: free
   reference_anchors: []
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -907,7 +913,7 @@ questions:
   reference_answer: Le corpus ne précise pas ce nombre final.
   answer_form: short
   reference_anchors: []
-  status: generated
+  status: rejected
   split: null
   contaminated_by: []
   history: []
@@ -927,10 +933,10 @@ questions:
   reference_anchors:
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Hypothèses à tester
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -951,10 +957,10 @@ questions:
   reference_anchors:
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -976,14 +982,14 @@ questions:
   reference_anchors:
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Hypothèses à tester
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -1004,10 +1010,10 @@ questions:
   reference_anchors:
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:
@@ -1028,10 +1034,10 @@ questions:
   reference_anchors:
   - doc: cadrage.md
     headings:
-    - Cadrage — LibrarianBench, banc de comparaison de recherche documentaire IA
+    - Cadrage — WaveLibrarian, banc de comparaison de recherche documentaire IA
     - Plan d'expérience
-  status: generated
-  split: null
+  status: validated
+  split: test
   contaminated_by: []
   history: []
   origin:

@@ -11,7 +11,7 @@
 | id | verdict | critère | motif court |
 |---|---|---|---|
 | q-001 | validated | — | |
-| q-002 | validated | — | |
+| q-002 | rejected | closed-book | contaminée (qwen3.5:4b), au second passage (answer_form free, jugé par le Juge closed-book) |
 | q-003 | validated | — | |
 | q-004 | validated | — | |
 | q-005 | validated | — | |
@@ -23,7 +23,7 @@
 | q-011 | validated | — | |
 | q-012 | validated | — | |
 | q-013 | rejected | 4 | `max_nodes_read = 8` figure dans chacun des deux Ancrages : un superflu |
-| q-014 | validated | — | |
+| q-014 | rejected | closed-book | contaminée (qwen3.5:4b), au second passage (answer_form free, jugé par le Juge closed-book) |
 | q-015 | validated | — | |
 | q-016 | rejected | closed-book | contaminée (qwen3.5:4b) |
 | q-017 | validated | — | |
@@ -98,14 +98,15 @@
 
 ## Comptes
 
-- **42 `validated`**, 43 `rejected` sur 85.
-- Par origine : base 21 (17 factual, 4 unanswerable) ; maj-lot hors `modify-cadrage` 16 (15 factual, 1 multi_hop) ; `modify-cadrage` 5 (4 factual, 1 multi_hop).
-- Par Type : factual 36, multi_hop 2, unanswerable 4.
-- Écarts par critère : 1 : 5 ; 2 : 2 ; 3 : 15 ; 4 : 3 ; 5 : 11 ; 5 bis : 1 ; 6 : 2 ; 7 : 2 ; closed-book : 2.
-- Cibles : au moins 40 au total, atteinte (42) ; au moins 15 sur maj-lot, atteinte (16) ; au moins 3 sur `modify-cadrage`, atteinte (5).
+- **40 `validated`**, 45 `rejected` sur 85 (après le second passage closed-book de l'orchestrateur, voir plus bas).
+- Par origine : base 19 (15 factual, 4 unanswerable) ; maj-lot hors `modify-cadrage` 16 (15 factual, 1 multi_hop) ; `modify-cadrage` 5 (4 factual, 1 multi_hop).
+- Par Type : factual 34, multi_hop 2, unanswerable 4.
+- Écarts par critère : 1 : 5 ; 2 : 2 ; 3 : 15 ; 4 : 3 ; 5 : 11 ; 5 bis : 1 ; 6 : 2 ; 7 : 2 ; closed-book : 4.
+- Cibles : au moins 40 au total, atteinte (40, sans marge) ; au moins 15 sur maj-lot, atteinte (16) ; au moins 3 sur `modify-cadrage`, atteinte (5).
 
 ## Points signalés
 
 - q-081 à q-085 : leurs Ancrages portent le titre `Cadrage — LibrarianBench …` de l'état `maj-lot`. Dans `maj-petite`, `cadrage.md` garde `Cadrage — WaveLibrarian …` : `questions controler` les y signale introuvables. À régler avant de dériver `questions-maj-petite.yaml`.
-- Plusieurs Questions validées ont `answer_form: short` avec une Réponse de plus de 5 mots (signalé par `controler`) : la correspondance exacte échouera sur ces Questions.
+- 20 Questions validées avaient `answer_form: short` avec une Réponse de plus de 5 mots : l'orchestrateur les a passées en `free` (règle du contrôle, `decisions-a-confirmer.md`). Le closed-book (correspondance exacte pour `short`) a donc été relancé sur toutes les validées : `qwen3.5:4b` connaît q-002 et q-014, écartées ; `nemotron-3-nano:4b` aucune (q-052 et q-071 non posées : Ollama « token repeat limit reached »).
+- q-081 à q-085 : ré-ancrées au niveau 1 du titre par `scripts/jeu_du_scenario.py` pour `maj-petite`.
 - Peu de multi_hop validées (2) : la plupart des multi_hop générées n'avaient qu'un Ancrage utile.
