@@ -33,20 +33,35 @@ _ENTETE_BASE = "# Révision de base : "
 JETON_CHEMIN = "<chemin-local>"
 JETON_ADRESSE = "<adresse>"
 
-# Fin d'un chemin : blanc, guillemet, accent grave, parenthèse ou crochet fermant (ou fin de ligne).
-_SUITE_CHEMIN = r"[^\s\"'`«»)\]]*"
+# Caractère d'un segment de chemin : tout sauf blanc, guillemet, accent grave, parenthèse ou
+# crochet fermant, barre verticale (cellule de tableau) ; une virgule n'en fait partie que collée
+# à la suite (`a,b`), pas suivie d'un blanc (ponctuation).
+_CAR = r"(?:[^\s\"'`«»)\]|,]|,(?=\S))"
+# Suite d'un chemin : ses segments, puis tout mot qui suit une espace et contient un séparateur
+# (`Mes Documents\a.md`). Un dernier mot sans séparateur (`Mes Documents`) n'est pas couvert ; le
+# nom d'utilisateur l'est toujours.
+_SUITE_CHEMIN = rf"{_CAR}*(?: {_CAR}*[\\/]{_CAR}*)*"
+_NOM = r"[^\s/\"'`«»)\]|,]+"
 _AVANT_POSIX = r"(?<![A-Za-z0-9.:/])"
 # Une seule expression à alternatives, en une passe : `C:/Users/x` ne compte qu'une fois. Le
 # lookbehind et le refus de `//` après le lecteur protègent les URL (`https://` intact).
 MOTIF_CHEMIN_LOCAL = re.compile(
     r"(?:"
-    r"(?<![A-Za-z0-9])[A-Za-z]:[\\/](?![\\/])(?=[^\s\"'`«»)\]])"  # lecteur Windows + nom
+    rf"(?<![A-Za-z0-9])[A-Za-z]:[\\/](?![\\/])(?={_CAR})"  # lecteur Windows + nom
     rf"|{_AVANT_POSIX}/[a-z]/Users/"  # style /c/Users/
-    rf"|{_AVANT_POSIX}/home/[^\s/\"'`«»)\]]+/"  # /home/<nom>/
-    rf"|{_AVANT_POSIX}/Users/[^\s/\"'`«»)\]]+/"  # /Users/<nom>/
+    rf"|{_AVANT_POSIX}/home/{_NOM}/"  # /home/<nom>/
+    rf"|{_AVANT_POSIX}/Users/{_NOM}/"  # /Users/<nom>/
     rf"){_SUITE_CHEMIN}"
 )
 MOTIF_ADRESSE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# URL réseau (tout schéma sauf `file:`) : laissée intacte, aucun motif ne s'applique dedans
+# (`https://example.org/-/home/x`, `https://user@host.org`) ; `file:///C:/Users/…` est nettoyée.
+MOTIF_URL = re.compile(r"\b(?![Ff][Ii][Ll][Ee]:)[A-Za-z][A-Za-z0-9+.-]*://[^\s\"'`<>)\]]+")
+_MOTIF_NETTOYAGE = re.compile(
+    rf"(?P<url>{MOTIF_URL.pattern})"
+    rf"|(?P<chemin>{MOTIF_CHEMIN_LOCAL.pattern})"
+    rf"|(?P<adresse>{MOTIF_ADRESSE.pattern})"
+)
 
 _IMPL = "_bmad-output/implementation-artifacts"
 _PLAN = "_bmad-output/planning-artifacts"
@@ -100,16 +115,15 @@ def nettoyer(texte: str) -> tuple[str, Counter[str]]:
     """Texte nettoyé (chemins locaux, adresses, fins de ligne) et remplacements par jeton."""
     compte: Counter[str] = Counter()
 
-    def _jeton(nom: str):
-        def _remplacer(_m: re.Match[str]) -> str:
-            compte[nom] += 1
-            return nom
-
-        return _remplacer
+    def _remplacer(m: re.Match[str]) -> str:
+        if m.lastgroup == "url":
+            return m.group(0)
+        jeton = JETON_CHEMIN if m.lastgroup == "chemin" else JETON_ADRESSE
+        compte[jeton] += 1
+        return jeton
 
     texte = texte.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
-    texte = MOTIF_CHEMIN_LOCAL.sub(_jeton(JETON_CHEMIN), texte)
-    texte = MOTIF_ADRESSE.sub(_jeton(JETON_ADRESSE), texte)
+    texte = _MOTIF_NETTOYAGE.sub(_remplacer, texte)
     return texte.rstrip("\n") + "\n", compte
 
 

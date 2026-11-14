@@ -186,6 +186,9 @@ def test_nettoyage_chemins_et_adresses(cg: ModuleType):
         "j a.b+c@exemple.fr et noreply@anthropic.com\n"
         "k ~/outil http://localhost:11434 @property nDCG@k @register(\n"
         "l https://example.org/Users/bob/x et D:\\\\serveur\n"
+        "m C:\\Users\\x\\Mes Documents\\a.md fin\n"
+        "n | C:\\Users\\x\\a.md|b | /home/bob/a,b, puis\n"
+        "o https://example.org/-/home/x/y.md https://user@host.org/p file:///C:/Users/x/a\n"
     )
     net, compte = cg.nettoyer(texte)
     assert net == (
@@ -197,8 +200,11 @@ def test_nettoyage_chemins_et_adresses(cg: ModuleType):
         "j <adresse> et <adresse>\n"
         "k ~/outil http://localhost:11434 @property nDCG@k @register(\n"
         "l https://example.org/Users/bob/x et D:\\\\serveur\n"
+        "m <chemin-local> fin\n"
+        "n | <chemin-local>|b | <chemin-local>, puis\n"
+        "o https://example.org/-/home/x/y.md https://user@host.org/p file:///<chemin-local>\n"
     )
-    assert compte == {"<chemin-local>": 5, "<adresse>": 2}
+    assert compte == {"<chemin-local>": 9, "<adresse>": 2}
 
 
 def test_chemin_compte_une_seule_fois(cg: ModuleType):
@@ -335,7 +341,7 @@ def test_scenario_produit(cg: ModuleType, depot: Path, tmp_path: Path):
     assert dict(journal.remplacements) == {"<chemin-local>": 4, "<adresse>": 2}
     readme = (sortie / "docs" / "README.md").read_text(encoding="utf-8")
     assert readme == (
-        "# Projet\n\nDépôt <chemin-local> contact <adresse>.\n"
+        "# Projet\n\nDépôt <chemin-local>, contact <adresse>.\n"
         "Voir https://example.org/Users/bob/page.\n"
     )
     entete = (sortie / "corpus.yaml").read_text(encoding="utf-8")
@@ -444,10 +450,10 @@ def test_corpus_livre_sans_chemin_ni_adresse(cg: ModuleType):
     fichiers = [p for d in ("docs", "scenario") for p in (LIVRE / d).rglob("*") if p.is_file()]
     assert len(fichiers) > 25
     for p in fichiers:
-        texte = p.read_text(encoding="utf-8")
-        assert not cg.MOTIF_CHEMIN_LOCAL.search(texte), p
-        assert not cg.MOTIF_ADRESSE.search(texte), p
-        assert "\r" not in texte and texte.endswith("\n") and not texte.endswith("\n\n"), p
+        octets = p.read_bytes()
+        texte = octets.decode("utf-8")
+        assert cg.nettoyer(texte) == (texte, {}), p  # rien à nettoyer (URL comprises)
+        assert b"\r" not in octets and texte.endswith("\n") and not texte.endswith("\n\n"), p
 
 
 def test_corpus_livre_regenere_a_l_identique(cg: ModuleType, tmp_path: Path):
@@ -464,3 +470,24 @@ def test_corpus_livre_regenere_a_l_identique(cg: ModuleType, tmp_path: Path):
     for cible, nom in (("v0.3.0", "maj-lot"), ("d800ca1", "maj-petite")):
         cg.produire(RACINE, "v0.2.0", cible, nom, sortie, make_tokenizer("approx"))
     assert _arbre(sortie) == _arbre(LIVRE)
+
+
+def test_corpus_livre_profile(tmp_path: Path, bench_home: Path):
+    """Critère 7 : `corpus profiler` passe sur le corpus livré (profil test : tokenizer approx)."""
+    import json
+
+    from typer.testing import CliRunner
+
+    from librarian_bench.cli import app
+
+    sortie = tmp_path / "profil"
+    args = ["corpus", "profiler", str(LIVRE / "corpus.yaml"), "--profil", "test"]
+    r = CliRunner().invoke(app, [*args, "--sortie", str(sortie)])
+    assert r.exit_code == 0, r.output
+    data = json.loads((sortie / "corpus_profile.json").read_text(encoding="utf-8"))
+    assert (data["corpus_id"], data["n_documents"], data["tokenizer"]) == (
+        "doc-projet",
+        25,
+        "approx",
+    )
+    assert data["n_tokens"] > 40_000

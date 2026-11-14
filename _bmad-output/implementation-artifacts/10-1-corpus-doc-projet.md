@@ -106,3 +106,20 @@ Dépôt git temporaire construit par le test (`git init`, deux ou trois commits 
 ## Hors périmètre
 
 Questions (10.2), Expériences (10.4, 10.5), toute modification de `src/` hors besoin strict (si l'ingestion échoue sur un Document réel, le signaler plutôt que contourner).
+
+## Revue
+
+### Passe 1 (2026-11-14, SHA revu c2f5a6c, CI absente)
+
+Branche rebasée sur `main` (aucun conflit) ; pas de CI de branche dans le dépôt.
+
+- Important, medium, second avis 1 : chemin local avec espace nettoyé jusqu'au premier blanc seulement (`Mes Documents\a.md` fuyait). Corrigé : la suite du chemin absorbe tout mot qui suit une espace et contient un séparateur ; un dernier mot sans séparateur reste (le nom d'utilisateur est toujours couvert). Test 2 étendu.
+- Important, medium, second avis 2 : motifs appliqués dans les URL (`https://example.org/-/home/x/y.md`, `https://user@host.org/p`). Corrigé : expression unique à alternatives, URL réseau (tout schéma sauf `file:`) laissée intacte ; `file:///C:/Users/…` reste nettoyée. Test 2 étendu.
+- Nit, low, second avis 3 : `|` et `,` avalés par le chemin. Corrigé : le chemin s'arrête sur `|` et sur une virgule suivie d'un blanc (`Dépôt <chemin-local>, contact` : la virgule est rendue, attente du test 3 ajustée).
+- Important, medium, second avis 4 : `"\r" not in texte` vacueux avec `read_text`. Corrigé : `read_bytes` ; le contrôle d'absence de chemin et d'adresse devient `nettoyer(texte) == (texte, {})` (mêmes constantes, URL comprises).
+- Important, medium, second avis 5 : critère 7 (profil) sans test. Corrigé : `test_corpus_livre_profile` (CLI `corpus profiler`, profil `test`, tokenizer `approx`, sans réseau).
+- Nit, low, second avis 6 : exclusion ruff `corpora` à toute profondeur. Rejeté : aucun autre dossier `corpora` dans le dépôt, même forme que les exclusions voisines.
+- Nit, low, second avis 7 : tokenizer `reference` non testé. Rejeté : documenté dans l'aide (`--tokenizer`), sans effet sur les fichiers produits (borne seulement), les tests restent sans réseau.
+- Nit, low, second avis 8 : nom de l'auteur gardé dans le corpus. Rejeté pour le code : conforme à la décision 10.1, à confirmer à la recette.
+- Corpus livré : inchangé par les nouveaux motifs (test de régénération octet pour octet vert, aucun fichier modifié).
+- Complexité : 0 constat (script ponctuel, structures bornées à 60 Documents).
