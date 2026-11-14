@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0
+
+Date provisoire : 2026-11-14 (à remplacer par la date de recette).
+
+Contenu
+
+- Corpus `doc-projet` : documentation de LibrarianBench à `v0.2.0` (25 Documents, Apache-2.0), tirée de l'historique git par `scripts/corpus_depuis_git.py` (chemins locaux et adresses retirés), avec deux Scénarios de mise à jour : `maj-petite` (une modification réelle) et `maj-lot` (`v0.2.0` → `v0.3.0`, 12 ajouts, 21 modifications).
+- Jeu d'évaluation du `doc-projet` : Questions générées, filtrées closed-book, validées par un agent selon des critères publiés (`docs/criteres-validation-questions.md`), gelées ; Jeu de `maj-petite` dérivé par `scripts/jeu_du_scenario.py`.
+- Section Maintenance du Rapport et `maintenance.csv` : coût du Poste `update` par Document changé, ratio `update` / `indexing`, Qualité avant et après mise à jour, Fraîcheur, McNemar apparié. Nouvelles colonnes en fin de fichier : `update_cost_uncached`, `per_doc_cost_uncached`, `update_cache_hits`, `indexing_cost_uncached` (coût API hors Cache de réponses, appels du Poste `update` servis par le Cache).
+- `scripts/ecart_apparie.py` : écart de Qualité apparié entre deux Configurations (bootstrap à 95 %, graine dérivée), écrit dans un JSON déterministe.
+- Expériences de maintenance du Mini-corpus et du `doc-projet` (`experiments/maintenance-*.yaml`).
+- Mesure publiée : `docs/resultats-maintenance.md`, la navigation d'index (`pageindex`) face au LLM Wiki (`llm_wiki`), références `bm25_only` et `agentic`.
+
+Résultats (provisoire, à compléter d'après la page)
+
+- Verdict sur l'hypothèse « `pageindex` coûte bien moins à maintenir que `llm_wiki`, à qualité égale » : à reprendre de `docs/resultats-maintenance.md` une fois les Exécutions du `doc-projet` terminées.
+
+Correctifs
+
+- Plafonds de sortie relevés après la première Exécution réelle (`summary_max_tokens` de `pageindex`, `compile_max_tokens` de `llm_wiki`), qui tronquaient sans erreur.
+
 ## 0.3.1
 
 Contenu

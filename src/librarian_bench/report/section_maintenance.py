@@ -35,7 +35,8 @@ ENTETE_MAINTENANCE = [
     "ratio_tokens_update_indexing", "base_quality", "base_ci_low", "base_ci_high", "base_correct",
     "base_wrong", "base_abstained", "after_quality", "after_ci_low", "after_ci_high",
     "after_correct", "after_wrong", "after_abstained", "freshness", "mcnemar_n", "mcnemar_b",
-    "mcnemar_c", "mcnemar_p",
+    "mcnemar_c", "mcnemar_p", "update_cost_uncached", "per_doc_cost_uncached",
+    "update_cache_hits", "indexing_cost_uncached",
 ]  # fmt: skip
 _ZERO = Decimal(0)
 _Cle = tuple[str, int | None]  # (config_id, tier)
@@ -76,6 +77,11 @@ class LigneMaintenance:
     apres: QualitePhase
     fraicheur: LigneFraicheur | None
     mcnemar: mcnemar.ResultatMcNemar | None
+    # Story 10.6 : coût API hors cache (`api_uncached`, sans possession, converti en EUR) des
+    # Postes `update` et `indexing`, et appels du Poste `update` servis par le Cache de réponses.
+    cout_hors_cache: Decimal = _ZERO
+    indexing_hors_cache: Decimal = _ZERO
+    hits_cache: int = 0
 
     def par_doc(self, x: Decimal | int) -> Decimal | None:
         if not self.docs_changed:
@@ -123,7 +129,8 @@ def _changes(ex: Execution) -> dict[tuple[str, int | None], int]:
 
 
 def _traces(ex: Execution) -> dict[tuple[str, str, int | None, str, str], list[Any]]:
-    """(config, condition, tier, phase, poste) -> [tokens entrée, tokens sortie, secondes]."""
+    """(config, condition, tier, phase, poste) -> [tokens entrée, tokens sortie, secondes, hits
+    du Cache]."""
     sortie: dict[tuple[str, str, int | None, str, str], list[Any]] = {}
     for s in lire_jsonl(ex.run_dir / "traces.jsonl"):
         config, post = s.get("wl.config_id"), s.get("wl.post")
@@ -134,13 +141,15 @@ def _traces(ex: Execution) -> dict[tuple[str, str, int | None, str, str], list[A
             str(config), str(s.get("wl.condition", "standard")),
             tier if isinstance(tier, int) else None, str(s.get("wl.phase", "base")), str(post),
         )  # fmt: skip
-        acc = sortie.setdefault(cle, [0, 0, _ZERO])
+        acc = sortie.setdefault(cle, [0, 0, _ZERO, 0])
         for i, nom in ((0, "gen_ai.usage.input_tokens"), (1, "gen_ai.usage.output_tokens")):
             v = s.get(nom)
             if isinstance(v, int) and not isinstance(v, bool):
                 acc[i] += v
         lat = s.get("wl.latency_s")
-        if s.get("wl.llm_cache_hit") is not True and isinstance(lat, int | float):
+        hit = s.get("wl.llm_cache_hit") is True
+        acc[3] += int(hit)
+        if not hit and isinstance(lat, int | float):
             acc[2] += Decimal(str(lat))
     return sortie
 
@@ -187,6 +196,14 @@ def _qualite_phase(
         abstention,
     )
     return resultat, par_question
+
+
+def qualite_par_question(
+    ex: Execution, config: str, tier: int | None, phase: str
+) -> dict[str, bool]:
+    """Qualité de chaque Question notée d'une phase (Condition standard, Questions non
+    contaminées, Réponses `ok`) : les vecteurs de la section, pour un écart apparié (story 10.6)."""
+    return _qualite_phase(ex, config, tier, phase)[1]
 
 
 def _incremental(architecture: str) -> bool | None:
@@ -248,8 +265,8 @@ def calculer_maintenance(
             docs, source = repli, SOURCE_SCENARIO
         cu = lignes_cout.get((config, "standard", tier, "after_update", "update"))
         ci = lignes_cout.get((config, "standard", tier, "base", "indexing"))
-        tu = traces.get((config, "standard", tier, "after_update", "update"), [0, 0, _ZERO])
-        ti = traces.get((config, "standard", tier, "base", "indexing"), [0, 0, _ZERO])
+        tu = traces.get((config, "standard", tier, "after_update", "update"), [0, 0, _ZERO, 0])
+        ti = traces.get((config, "standard", tier, "base", "indexing"), [0, 0, _ZERO, 0])
         kwh, methode, multiples = _energie(cu)
         base, qb = _qualite_phase(ex, config, tier, "base")
         apres, qa = _qualite_phase(ex, config, tier, "after_update")
@@ -259,7 +276,8 @@ def calculer_maintenance(
                 cu.n_calls if cu else 0, tu[0], tu[1], cu.real if cu else _ZERO,
                 cu.fake if cu else _ZERO, kwh, methode, multiples, tu[2],
                 ci.real if ci else _ZERO, ti[0] + ti[1], base, apres, fraich.get((config, tier)),
-                mcnemar.compare(qb, qa),
+                mcnemar.compare(qb, qa), cu.api_uncached if cu else _ZERO,
+                ci.api_uncached if ci else _ZERO, tu[3],
             )
         )  # fmt: skip
     return sortie
@@ -299,6 +317,8 @@ def lignes_csv(lignes: list[LigneMaintenance]) -> list[list[Any]]:
                 "" if x.fraicheur is None else _f(x.fraicheur.taux),
                 "" if mc is None else mc.n_common, "" if mc is None else mc.b,
                 "" if mc is None else mc.c, "" if mc is None else _f(mc.p_value),
+                _q(x.cout_hors_cache), _qd(x.par_doc(x.cout_hors_cache)), x.hits_cache,
+                _q(x.indexing_hors_cache),
             ]
         )  # fmt: skip
     return sortie
