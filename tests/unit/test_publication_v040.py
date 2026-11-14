@@ -3,7 +3,9 @@ dépense de développement) et chiffres de la page retrouvés dans les copies ve
 
 Les fichiers de la page (`docs/resultats-maintenance.md`, `docs/resultats-maintenance/*.csv`)
 n'existent qu'après les Exécutions du `doc-projet` : les contrôles qui les lisent sautent tant
-qu'ils manquent."""
+que la page manque ; une fois la page écrite, une copie absente fait échouer le test. Chaque
+section `## ` de la page qui contient un tableau chiffré cite le `run_id` de ses chiffres : ses
+cellules sont cherchées dans les seules copies de ce `run_id` (fichiers `<run_id>-*`)."""
 
 import csv
 import importlib.util
@@ -22,10 +24,17 @@ COPIES = RACINE / "docs" / "resultats-maintenance"
 RECETTE = RACINE / "_bmad-output" / "implementation-artifacts" / "recette-v0.4.0.md"
 VERSION = "0.4.0"
 MOTIF_RUN_ID = re.compile(r"\b\d{8}-\d{6}-[0-9a-f]{6}\b")
+_MOT_DEV = r"\b(?:sessions?|agents? de développement|Claude Code)\b"
+_DEVISE = r"(?:US\s?\$|\$\s?US\b|CA\s?\$|\$|€|USD\b|EUR\b|CAD\b|dollars?\b|euros?\b)"
+_MONTANT = rf"(?:\d+(?:[,.]\d+)?\s*{_DEVISE}|(?:US\s?\$|CA\s?\$|\$|€)\s*\d)"
+# Mot-clé puis montant, ou montant puis mot-clé, à 60 caractères au plus sur la même ligne.
 MOTIF_DEPENSE_DEV = re.compile(
-    r"\b(session|agent de développement|agents de développement|Claude Code)"
-    r"[^\n]{0,60}?(\d+(?:[,.]\d+)?\s*(?:\$|€|USD|EUR|dollars?|euros?)|(?:\$|€)\s*\d)",
-    re.IGNORECASE,
+    rf"{_MOT_DEV}[^\n]{{0,60}}?{_MONTANT}|{_MONTANT}[^\n]{{0,60}}?{_MOT_DEV}", re.IGNORECASE
+)
+# Chemins locaux que le motif partagé de 10.1 ne couvre pas (WSL, partage UNC) : gardés ici pour
+# ne pas changer le nettoyage du corpus livré.
+MOTIF_CHEMIN_LOCAL_EN_PLUS = re.compile(
+    r"(?<![\w:/])/mnt/[a-z]/(?:Users|home)/|(?<![\w\\])\\\\[\w.$-]+\\[\w.$-]+"
 )
 MOTIF_NOMBRE = re.compile(r"[-−]?\d+(?:[,.]\d+)?")
 
@@ -76,6 +85,7 @@ def test_aucune_fuite(chemin: Path) -> None:
     texte = chemin.read_text(encoding="utf-8")
     nettoye = _sans_url(texte)
     assert not cg.MOTIF_CHEMIN_LOCAL.search(nettoye), "chemin local"
+    assert not MOTIF_CHEMIN_LOCAL_EN_PLUS.search(nettoye), "chemin local (WSL ou UNC)"
     assert not cg.MOTIF_ADRESSE.search(nettoye), "adresse électronique"
     assert not MOTIF_DEPENSE_DEV.search(texte), "dépense de développement"
 
@@ -89,10 +99,29 @@ def test_aucune_fuite(chemin: Path) -> None:
         ("Coût hors cache par Document : 0,0123 USD", False),
         ("une session de recette de 45 minutes", False),
         ("coût de possession) 0,008262 EUR", False),
+        ("Dépense : 12,40 $ (session de développement)", True),
+        ("12,40 $ de session Claude Code", True),
+        ("Coût de la session : 12,40 US$", True),
+        ("Coût de la session : 12,40 $US", True),
+        ("Claude Code : 15 CAD", True),
     ],
 )
 def test_motif_depense_dev(texte: str, attendu: bool) -> None:
     assert bool(MOTIF_DEPENSE_DEV.search(texte)) is attendu
+
+
+@pytest.mark.parametrize(
+    ("texte", "attendu"),
+    [
+        ("/mnt/c/Users/x/projet", True),
+        (r"\\serveur\partage\dossier", True),
+        ("docs/mnt/c/Users", False),
+        ("https://example.org/mnt/c/Users/x", False),
+        (r"un \\ seul", False),
+    ],
+)
+def test_motif_chemin_en_plus(texte: str, attendu: bool) -> None:
+    assert bool(MOTIF_CHEMIN_LOCAL_EN_PLUS.search(_sans_url(texte))) is attendu
 
 
 def _page() -> str:
@@ -101,17 +130,21 @@ def _page() -> str:
     return PAGE.read_text(encoding="utf-8")
 
 
-def _valeurs_copies() -> list[float]:
-    """Toutes les valeurs numériques des copies versionnées (CSV et JSON de l'écart apparié)."""
-    csvs = sorted(COPIES.glob("*.csv")) if COPIES.is_dir() else []
-    if not csvs:
-        pytest.skip("docs/resultats-maintenance/*.csv pas encore versionnés")
+def _valeurs_copies(run_ids: set[str]) -> list[float]:
+    """Valeurs numériques des copies versionnées de ces `run_id` (CSV et JSON de l'écart apparié,
+    fichiers `<run_id>-*`) ; échec si l'une d'elles n'a aucune copie CSV."""
+    csvs: list[Path] = []
+    for run_id in sorted(run_ids):
+        trouves = sorted(COPIES.glob(f"{run_id}-*.csv")) if COPIES.is_dir() else []
+        assert trouves, f"aucune copie versionnée docs/resultats-maintenance/{run_id}-*.csv"
+        csvs += trouves
     valeurs: list[float] = []
     for chemin in csvs:
         with chemin.open(encoding="utf-8", newline="") as f:
             for ligne in csv.reader(f):
                 valeurs += [v for v in map(_nombre, ligne) if v is not None]
-    for chemin in sorted(COPIES.glob("*.json")):
+    jsons = [p for r in sorted(run_ids) for p in sorted(COPIES.glob(f"{r}-*.json"))]
+    for chemin in jsons:
 
         def parcourir(x: object) -> None:
             if isinstance(x, bool):
@@ -149,12 +182,18 @@ def cellules_chiffrees(md: str) -> list[tuple[str, int, bool]]:
             continue  # en-tête
         cellules = [c.strip() for c in ligne.strip().strip("|").split("|")][1:]
         for c in cellules:
-            c = re.sub(r"`[^`]*`", " ", c).replace(" ", "").replace(" ", "")
+            c = MOTIF_RUN_ID.sub(" ", re.sub(r"`[^`]*`", " ", c)).replace(" ", "").replace(" ", "")
             for m in MOTIF_NOMBRE.finditer(c):
                 brut = m.group().replace("−", "-").replace(",", ".")
                 decimales = len(brut.split(".")[1]) if "." in brut else 0
                 sortie.append((brut, decimales, "%" in c))
     return sortie
+
+
+def sections(md: str) -> list[tuple[set[str], list[tuple[str, int, bool]]]]:
+    """Par section `## ` (préambule compris) : `run_id` cités et cellules chiffrées."""
+    morceaux = re.split(r"^(?=## )", md, flags=re.MULTILINE)
+    return [(set(MOTIF_RUN_ID.findall(m)), cellules_chiffrees(m)) for m in morceaux]
 
 
 def _retrouve(brut: str, decimales: int, valeurs: list[float], pourcentage: bool) -> bool:
@@ -178,22 +217,31 @@ def test_extraction_des_cellules() -> None:
     ]
     assert _retrouve("0.62", 2, [0.6249], False) and not _retrouve("0.62", 2, [0.626], False)
     assert _retrouve("12.5", 1, [0.125], True) and not _retrouve("12.5", 1, [0.125], False)
+    md2 = (
+        "# Page\n\n## A\n\nExécution 20261101-101010-abcdef.\n\n| x | y |\n| - | - |\n"
+        "| a | 0,5 |\n\n## B\n\n| x | y |\n| - | - |\n| b | 2 (20261102-111111-0a0b0c) |\n"
+    )
+    assert sections(md2) == [
+        (set(), []),
+        ({"20261101-101010-abcdef"}, [("0.5", 1, False)]),
+        ({"20261102-111111-0a0b0c"}, [("2", 0, False)]),
+    ]
 
 
 def test_chiffres_de_la_page_dans_les_copies() -> None:
     md = _page()
-    valeurs = _valeurs_copies()
-    absents = [
-        brut
-        for brut, decimales, pct in cellules_chiffrees(md)
-        if not _retrouve(brut, decimales, valeurs, pct)
-    ]
+    absents: list[str] = []
+    for run_ids, cellules in sections(md):
+        if not cellules:
+            continue
+        assert run_ids, f"section à tableau chiffré sans run_id : {cellules[:3]}"
+        valeurs = _valeurs_copies(run_ids)
+        absents += [b for b, d, pct in cellules if not _retrouve(b, d, valeurs, pct)]
     assert not absents, f"chiffres absents des copies versionnées : {absents}"
 
 
 def test_chaque_run_id_cite_a_ses_copies() -> None:
     md = _page()
-    _valeurs_copies()
     cites = set(MOTIF_RUN_ID.findall(md))
     assert cites, "la page ne cite aucun run_id"
     for run_id in sorted(cites):

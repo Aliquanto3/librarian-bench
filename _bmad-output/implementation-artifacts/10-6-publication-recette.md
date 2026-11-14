@@ -52,3 +52,18 @@ status: review
 - Tests : `tests/unit/report/test_story_10_6.py` (Faux LLM, Mini-corpus, `minicorpus-maj-1`), `tests/unit/test_publication_v040.py` (version, fuites, chiffres de la page dans `docs/resultats-maintenance/` ; saute tant que la page et les copies manquent).
 - Version `0.4.0` (`pyproject.toml`, `uv.lock`), entrée `0.4.0` provisoire du `CHANGELOG.md`.
 - Report au temps 2 : la page affiche en USD ; `maintenance.csv` donne l'EUR converti (taux de l'Expérience) : la page cite l'EUR ou documente la conversion, et le test des chiffres compare aux valeurs versionnées.
+
+## Revue
+
+### Passe 1 (2026-11-14, SHA revu fb2f83f, CI absente)
+
+Branche à jour de `main` (5f3e119), pas de CI de branche (`.github/workflows` absent) : tests ciblés `tests/unit/report`, `tests/unit/test_publication_v040.py`, `tests/unit/corpus` (384 passés, 3 sautés), ruff, pyright, contrôle rapide.
+
+- Important · high · second avis 1 · corrigé : les contrôles des chiffres et des `run_id` sautaient aussi quand la page existait sans copies. Ils ne sautent plus que si la page manque ; une copie absente fait échouer le test.
+- Important · medium · second avis 4 · corrigé : chaque cellule était cherchée dans toutes les valeurs de tous les CSV, donc une coïncidence suffisait. Les cellules de chaque section `## ` ne sont plus cherchées que dans les copies `<run_id>-*` des `run_id` cités par cette section ; une section qui a un tableau chiffré sans `run_id` échoue ; un `run_id` écrit dans une cellule n'est plus lu comme un nombre. Contrainte de rédaction pour le temps 2.
+- Important · medium · second avis 2 · corrigé : `MOTIF_DEPENSE_DEV` reconnaît aussi la forme « montant puis mot-clé », ainsi que `US$`, `$US`, `CA$` et `CAD` (sondes ajoutées).
+- Nit · low · second avis 3 · corrigé : ajout de `MOTIF_CHEMIN_LOCAL_EN_PLUS` (`/mnt/<x>/Users|home/`, UNC `\serveur\partage`), propre au test de publication. Le motif partagé de `corpus_depuis_git.py` n'a pas changé, donc le corpus livré reste identique.
+- Nit · low · second avis 5 · corrigé : la confiance de l'écart apparié vient maintenant de `stats.confidence` de l'Expérience.
+- Nit · low · second avis 6 · corrigé : `ValueError` sort aussi avec le code 2.
+- Nit · low · second avis 7 · corrigé : l'oracle de `test_ecart_egal_au_bootstrap_apparie…` est rebâti depuis `scores.qualite` et `verdicts_oui_non`, sans passer par `qualite_par_question`.
+- Complexité : 0 constat. `_traces` ne fait qu'un passage sur `traces.jsonl` ; les copies sont lues une fois par section.

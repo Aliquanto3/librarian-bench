@@ -18,6 +18,7 @@ from typer.testing import CliRunner
 from librarian_bench.cli import app
 from librarian_bench.report.generer import generer_rapport
 from librarian_bench.report.lecture import charger
+from librarian_bench.report.scores import qualite, verdicts_oui_non
 from librarian_bench.report.section_maintenance import ENTETE_MAINTENANCE, qualite_par_question
 from librarian_bench.stats.bootstrap import graine_derivee, paired_bootstrap
 
@@ -88,11 +89,30 @@ def _maintenance(run_dir: Path) -> dict[str, dict[str, str]]:
 # --- Écart apparié ---------------------------------------------------------------------------
 
 
+def _vecteur(ex: Any, config: str) -> dict[str, bool]:
+    """Oracle indépendant de `qualite_par_question` : Qualité notée depuis `scores.qualite` et
+    `verdicts_oui_non`, Condition standard, Palier 20, après mise à jour, Réponses `ok` non
+    contaminées."""
+    sortie: dict[str, bool] = {}
+    for a in ex.reponses.values():
+        if (a.config_id, a.condition, a.tier, a.phase, a.status) != (
+            config, "standard", 20, "after_update", "ok"
+        ):  # fmt: skip
+            continue
+        q = ex.jeu.get(a.question_id)
+        if q is None or q.contaminated_by:
+            continue
+        oui = qualite(q, verdicts_oui_non(ex, a.answer_id))
+        if oui is not None:
+            sortie[q.id] = oui
+    return sortie
+
+
 def test_ecart_egal_au_bootstrap_apparie_sur_les_questions_communes(run_dir: Path) -> None:
     r = ecart.calculer_ecart(run_dir, "rag-naif", "bm25")
     ex = charger(run_dir)
-    va = qualite_par_question(ex, "rag-naif", 20, "after_update")
-    vb = qualite_par_question(ex, "bm25", 20, "after_update")
+    va, vb = _vecteur(ex, "rag-naif"), _vecteur(ex, "bm25")
+    assert va == qualite_par_question(ex, "rag-naif", 20, "after_update")
     communes = sorted(set(va) & set(vb))
     assert communes and r["questions"] == communes and r["n_common"] == len(communes)
     graine = graine_derivee(42, "rag-naif", "bm25", "minicorpus-maj-1")

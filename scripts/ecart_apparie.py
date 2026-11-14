@@ -2,10 +2,10 @@
 
 Écart a − b sur les Questions communes notées : Condition standard, Questions non contaminées,
 Réponses `ok`, Qualité au sens du Rapport (`report.scores.qualite`), les mêmes vecteurs que la
-section Maintenance. Bootstrap apparié (`stats.bootstrap.paired_bootstrap`) à 95 %, autant de
-rééchantillonnages que l'Expérience (`stats.resamples`), graine
-`graine_derivee(seed de l'Expérience, a, b, scenario_id)`. Sortie JSON déterministe (clés triées),
-sur stdout ou dans `--sortie`.
+section Maintenance. Bootstrap apparié (`stats.bootstrap.paired_bootstrap`) au niveau de confiance
+et avec autant de rééchantillonnages que l'Expérience (`stats.confidence`, `stats.resamples`),
+graine `graine_derivee(seed de l'Expérience, a, b, scenario_id)`. Sortie JSON déterministe
+(clés triées), sur stdout ou dans `--sortie`.
 
     uv run python scripts/ecart_apparie.py .librarian-bench/runs/<run_id> \
         --a pageindex --b llm-wiki [--phase after_update] [--tier N] [--sortie ecart.json]
@@ -30,7 +30,6 @@ from librarian_bench.report.section_maintenance import qualite_par_question
 from librarian_bench.stats.bootstrap import graine_derivee, paired_bootstrap
 
 CONDITION = "standard"
-CONFIANCE = 0.95
 
 
 class EcartImpossible(Exception):
@@ -84,7 +83,7 @@ def calculer_ecart(
         [float(vb[q]) for q in communes],
         seed=graine,
         n_resamples=ex.experience.stats.resamples,
-        confidence=CONFIANCE,
+        confidence=ex.experience.stats.confidence,
     )
     if d is None:
         raise EcartImpossible(f"aucune Question commune notée entre {a} et {b} ({phase})")
@@ -104,7 +103,7 @@ def calculer_ecart(
         "ci_low": d.low,
         "ci_high": d.high,
         "p_value": d.p_value,
-        "confidence": CONFIANCE,
+        "confidence": ex.experience.stats.confidence,
         "n_resamples": ex.experience.stats.resamples,
         "seed": graine,
         "questions": communes,
@@ -126,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     try:
         resultat = calculer_ecart(args.run_dir, args.a, args.b, phase=args.phase, tier=args.tier)
-    except (EcartImpossible, LibrarianBenchError) as exc:
+    except (EcartImpossible, LibrarianBenchError, ValueError) as exc:
         print(f"erreur : {exc}", file=sys.stderr)
         return 2
     texte = en_json(resultat)
