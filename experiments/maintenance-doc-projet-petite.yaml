@@ -1,0 +1,48 @@
+# Expérience de maintenance réelle (story 10.5, FR-59) : petite mise à jour du doc-projet (Scénario maj-petite),
+# profil `gpu`, Configurations pageindex, llm-wiki, bm25, agentic ; split test, Juge unique claude-opus-5-5.
+# Mêmes Configurations, paramètres et modèles que maintenance-mini.yaml (choix 1 à 4 de la spec 10.4 : agent_model
+# local, compile_model Haiku, fidelity_model granite4.2:3b, summary/select_model Haiku). Plafonds de sortie
+# corrigés par 10.4 conservés (summary_max_tokens 512, compile_max_tokens 8192, borne d'agentic en EUR).
+# Calibration du Juge : celle du Mini-corpus est réutilisée (décision 10.5, limite à publier).
+# Ordre de lancement, même LIBRARIAN_BENCH_HOME que 10.4 : maintenance-doc-projet-petite, puis -lot (sa phase `base`
+# vient des caches de la première : même Corpus de base, mêmes paramètres, clés d'index identiques), puis -lot-nemotron.
+# Prérequis : `uv sync --extra local`, `librarian-bench installer --profil gpu`, `ollama pull qwen3.5:4b`.
+experiment_id: maintenance-doc-projet-petite
+seed: 42
+profile: gpu
+corpus: ../corpora/doc-projet/corpus.yaml
+questions: ../corpora/doc-projet/questions-maj-petite.yaml
+split: test
+scenario: ../corpora/doc-projet/scenario/maj-petite.yaml
+conditions: [standard]
+judges:
+  pool: [claude-opus-5-5]
+  panel_size: 1
+  excluded_from: ../corpora/minicorpus/calibration/opus.json
+budget:
+  per_run: {anthropic: {amount: "5.00", currency: USD}}
+configurations:
+  - id: pageindex
+    architecture: pageindex
+    params:
+      summary_max_tokens: 512  # 128 par défaut coupait la moitié des résumés sans erreur
+      summary_model: "claude-haiku-5-5"
+      select_model: "claude-haiku-5-5"
+      generator: {name: llm, params: {model: "qwen3.5:4b"}}
+  - id: llm-wiki
+    architecture: llm_wiki
+    params:
+      compile_model: "claude-haiku-5-5"
+      fidelity_model: "granite4.2:3b"
+      compile_max_tokens: 8192  # 1024 tronquait la compilation (run 20261114-201549-5ade82) ; ~2100 attendus
+      generator: {name: llm, params: {model: "qwen3.5:4b"}}
+  - id: bm25
+    architecture: bm25_only
+    params:
+      generator: {name: llm, params: {model: "qwen3.5:4b"}}
+  - id: agentic
+    architecture: agentic
+    params:
+      max_cost_per_question: {amount: "0.05", currency: EUR}  # devise des modèles locaux ; coût local nul : seul max_steps borne l'agent
+      agent_model: "qwen3.5:4b"
+      generator: {name: llm, params: {model: "qwen3.5:4b"}}

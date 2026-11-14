@@ -698,6 +698,8 @@ Ordre de priorité (AD-12) : valeurs par défaut du code, puis profil, puis Exp�
 
 Expériences de maintenance livrées (story 10.4, profil `gpu`, Scénario du Mini-corpus, Juge unique `claude-opus-5-5`, plafond Anthropic 5,00 USD) : `maintenance-mini` (Generator `qwen3.5:4b`), `maintenance-mini-nemotron` (Generator et `agent_model` d'`agentic` sur `nemotron-3-nano:4b`, entrée du Catalogue ajoutée par la 10.4) et `maintenance-mini-local` (aucun appel d'API hors du Juge). `agent_model` d'`agentic` est un `answer_producer` : local. La clé d'index inclut le Generator (`generator` n'est pas dans `query_params`).
 
+Expériences de maintenance du `doc-projet` livrées (story 10.5, split `test`, mêmes Configurations, modèles et plafonds que `maintenance-mini`, Juge calibré sur le Mini-corpus) : `maintenance-doc-projet-petite` (Jeu `questions-maj-petite.yaml`, Scénario `maj-petite`), `maintenance-doc-projet-lot` (Jeu `questions.yaml`, Scénario `maj-lot`) et `maintenance-doc-projet-lot-nemotron` (comme `lot`, Generator et `agent_model` sur `nemotron-3-nano:4b`). Les clés d'index de `petite` et de `lot` sont identiques pour chaque Configuration (la phase `base` du lot est servie par les caches de la petite) ; celles de la variante diffèrent (le Generator entre dans la clé).
+
 ### 4.5 Questions — `questions.yaml` (un fichier par Corpus)
 
 ```yaml
