@@ -56,8 +56,8 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 ## Brief
 
 - **Tâche du run** : étape 5 du plan mémoire du 2026-11-14 : mesurer et publier le coût de maintenance par Document changé de `pageindex`, `llm_wiki`, `bm25_only` et `agentic`, et la qualité après mise à jour, sur le Mini-corpus et sur un corpus de documentation de projet (`doc-projet`, la doc de LibrarianBench tirée de son historique git).
-- **Intention courante** : V0 intégrée (10.1, 10.3) ; V1 en dev (10.2 temps 1, 10.4 temps 1). Ensuite : validation Opus des Questions (10.2 temps 2), Exécutions réelles de 10.4.
-- **Plan des vagues restantes** : V0 à V3 ci-dessous, puis recette.
+- **Intention courante** : run terminé (10.1 à 10.5 done, 10.6 en attente de la recette d'Anaël). Rien n'est poussé ni tagué. Dépense API 12,21 USD sur 15.
+- **Plan des vagues restantes** : aucune ; après la recette : commandes de publication de `recette-v0.4.0.md` (étape 8).
 - **Artefacts utiles** : `corpus/scenario.py` (2.6), phase `after_update` du runner (4.7), `report/couts.py` (`POSTES_CONFIGURATION`), `report/fraicheur.py`, `architectures/pageindex.py` et `llm_wiki.py` (`update`), `experiments/mini-cpu.yaml` (modèle d'Expérience), `corpus/declare.py` (liste blanche SPDX).
 - **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`. ; Ollama garde un modèle chargé quelques minutes après une commande (`ollama stop` avant une Exécution) ; extras `local` et `energy` à installer dans le dépôt principal (`uv sync --extra local --extra energy`) ; console Windows : `PYTHONUTF8=1`. ; les `*_max_tokens` par défaut tronquent sur des Documents réels (compilation 1024, résumés 128 coupés sans erreur) : vérifier les `output_tokens` égaux au plafond dans `traces.jsonl` après chaque Exécution.
 
@@ -150,3 +150,11 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-15 00:13 · 10.6 · fusion · temps 1 intégré ; suite complète 1593 passés ; ruff (une ligne trop longue de 9578b1b, corrigée), pyright, contrôle rapide verts · 99cbbb2
 - 2026-11-15 00:13 · 10.5 · clôture · compte rendu, Rapports régénérés, copies versionnées dans docs/resultats-maintenance/ ; verdict selon la règle : non tranchée · b90b350
 - 2026-11-15 00:13 · 10.6 · dev · temps 2 lancé (Opus : page, README, CHANGELOG, recette) · b90b350
+- 2026-11-15 00:21 · 10.6 · dev · temps 2 fini (Opus) : page, README, CHANGELOG, recette (10 Questions, graine 20261115), notes de release ; verdict « non tranchée » · b1b2665
+- 2026-11-15 00:21 · 10.6 · second-avis · lancé · b1b2665
+- 2026-11-15 00:25 · 10.6 · second-avis · page : 1 high écarté (heure locale comparée à des run_id en UTC : règle 1fa9c51 à 21:17:25 UTC, première Exécution du doc-projet à 21:24:17 UTC), 6 medium (hors cache non qualifié, 80 + 5 Questions, BM25 surinterprété, limite 4B absente…), 3 low ; review Opus lancée · b1b2665
+- 2026-11-15 00:32 · 10.6 · review · passe 1 (Opus) : révision de la règle rendue vérifiable (horodatages UTC, conclusion de la première version et ses défauts), 9 constats corrigés, 5 défauts de plus corrigés (définition de la Qualité, possession dans le coût réel…) ; prête pour la recette · ecc0ba6
+- 2026-11-15 00:32 · 10.6 · fusion · suite complète finale lancée · ecc0ba6
+- 2026-11-15 00:42 · 10.6 · fusion · suite complète finale 1606 passés, ruff (lint et format), pyright, contrôle rapide verts ; main en avance rapide ; rien poussé, ni tagué · ecc0ba6
+- 2026-11-15 00:42 · run · ménage · simulation de menage_run.py (elle aurait retiré des éléments d'anciens runs : --appliquer non lancé) ; worktrees lb-10.1 à lb-10.6 et branches story/10.x retirés à la main après contrôle d'ascendance ; restent _worktrees/wavelibrarian et wavelibrarian-refs (run antérieur, à décider par Anaël) · ecc0ba6
+- 2026-11-15 00:42 · 10.6 · attente humaine · recette-v0.4.0.md à faire par Anaël ; push de main, tag v0.4.0 et release après son accord · ecc0ba6
