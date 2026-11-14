@@ -1,6 +1,6 @@
 # Story 10.1 : Corpus `doc-projet` tiré de l'historique git
 
-Statut : ready-for-dev. Story à risque (licence, publication d'un corpus) : spec relue avant le code. Epic 10, `planning-artifacts/epics.md` (FR-56).
+Statut : review. Story à risque (licence, publication d'un corpus) : spec relue avant le code. Epic 10, `planning-artifacts/epics.md` (FR-56).
 
 ## But
 
@@ -57,7 +57,7 @@ corpora/doc-projet/
 - Garde-fou de suppression : le script ne vide `<sortie>/docs/` que si `<sortie>/corpus.yaml` existe et porte l'en-tête produit par le script (ligne reconnue `# Produit par scripts/corpus_depuis_git.py`), ou si `docs/` est absent ou vide ; sinon il échoue sans rien écrire (protège `--sortie .`, qui viderait le `docs/` du dépôt). Il ne supprime que des fichiers ordinaires de `docs/` et de `scenario/updates/<id>/`, jamais de sous-dossier hors de ces deux-là.
 - Si `docs/` contient déjà un corpus d'une autre base (SHA de l'en-tête de `corpus.yaml` différent), le script échoue sans rien écrire, sauf `--remplacer-base`. Les deux Scénarios du lot partagent la base `v0.2.0` (cache d'index de base partagé en 10.5).
 - Lancer le script pour un Scénario ne touche pas aux fichiers d'un autre Scénario.
-- Écriture déterministe : opérations triées par nom de Document, puis `add` / `modify` / `delete` dans cet ordre de tri ; ids `op-1`, `op-2`… ; YAML rendu sans horodatage. Deux exécutions identiques donnent des fichiers identiques octet pour octet (test).
+- Écriture déterministe : opérations triées par nom de Document, puis `add` / `modify` / `delete` dans cet ordre de tri ; ids stables par Document (voir « Opérations du Scénario ») ; YAML rendu sans horodatage. Deux exécutions identiques donnent des fichiers identiques octet pour octet (test).
 
 ## Opérations du Scénario
 
@@ -67,6 +67,8 @@ Comparaison des ensembles {nom → texte nettoyé} de la base et de la cible :
 - présent aux deux, textes nettoyés identiques : aucune opération ;
 - présent à la base, absent de la cible : `delete`.
 `scenario_id: doc-projet-<id>`, `corpus_id: doc-projet`. Scénario sans opération : erreur.
+
+Ids d'opération stables par Document (contrat de l'orchestrateur, pour `scenario_target.operation` des Questions de 10.2, communes aux deux Scénarios) : `id: <op>-<nom du Document sans extension>`, caractères gardés tels quels (accents compris), blancs seuls remplacés par `-` ; par ex. `modify-cadrage`, `add-9-3-modalité-sans-objet`. Deux ids identiques dans un Scénario : erreur avec les deux noms. L'ordre de tri ne change pas.
 
 ## Bornes
 
@@ -92,6 +94,13 @@ Dépôt git temporaire construit par le test (`git init`, deux ou trois commits 
 ## Contrats
 
 `contracts.md` §4.1 (corpus livrés : ajouter `doc-projet`) et §4.7 (Scénarios du `doc-projet`, convention `updates/<id>/`).
+
+## Réalisation
+
+- Script `scripts/corpus_depuis_git.py`, tests `tests/unit/corpus/test_corpus_depuis_git.py` (27 tests), corpus livré `corpora/doc-projet/` produit avec le tokenizer `reference` (encodage `o200k_base` en cache local, aucun téléchargement).
+- `maj-lot` (v0.2.0 → v0.3.0) : base 25 Documents et 91 482 tokens, cible 37 Documents et 115 448 tokens ; 12 `add`, 21 `modify`, 0 `delete` ; 3 `<chemin-local>`, 0 `<adresse>`. `maj-petite` (v0.2.0 → d800ca1) : 1 `modify` (`modify-cadrage`).
+- Écart assumé, plus strict que la spec : un `corpus.yaml` présent mais non produit par le script fait aussi échouer (même si `docs/` est vide), pour ne pas écraser la déclaration d'un autre corpus ; un `docs/` ou un `updates/<id>/` qui contient autre chose que des fichiers ordinaires fait échouer avant toute écriture.
+- Profil (`librarian-bench corpus profiler corpora/doc-projet/corpus.yaml`) : 25 Documents markdown, 81 386 tokens sur les blocs parsés.
 
 ## Hors périmètre
 

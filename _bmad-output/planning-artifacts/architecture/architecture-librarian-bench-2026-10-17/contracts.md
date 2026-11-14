@@ -552,6 +552,8 @@ tiers:                                # optionnel (FR-54)
 
 Les clés de `documents:` sont des `source_path`, relatifs à `path` (ici `docs`) ; la forme préfixée (`docs/charte.md`) est tolérée.
 
+Corpus livrés : `minicorpus` (fictif, CC-BY-4.0, story 2.5) et `doc-projet` (documentation de LibrarianBench tirée de l'historique git, Apache-2.0, `volatility: medium`, story 10.1). `corpora/doc-projet/` est entièrement produit par `scripts/corpus_depuis_git.py` (en-tête `# Produit par scripts/corpus_depuis_git.py`, révision de base en SHA complet) : ne pas le modifier à la main.
+
 ### 4.2 Catalogue de modèles — `defaults/models.yaml`
 
 ```yaml
@@ -755,6 +757,8 @@ operations:                            # appliquées dans l'ordre
 ```
 
 `target` est un `source_path` du Corpus, relatif à son `path` (ici `docs`). `source` se résout par rapport au fichier du scénario.
+
+Scénarios du `doc-projet` (story 10.1) : un fichier par Scénario, `scenario/<id>.yaml` (`scenario_id: doc-projet-<id>`), contenus dans `scenario/updates/<id>/<nom>` ; base commune `v0.2.0` ; `maj-lot` (cible `v0.3.0`) et `maj-petite` (cible `d800ca1`). Ids d'opération stables par Document, pour que `scenario_target.operation` d'une Question désigne la même opération dans chaque Scénario : `<op>-<nom du Document sans extension>`, accents gardés, blancs remplacés par `-` (`modify-cadrage`, `add-9-3-modalité-sans-objet`) ; opérations triées par nom de Document.
 
 ## 5. Fichiers d'une Exécution — `<LIBRARIAN_BENCH_HOME>/runs/<run_id>/`
 

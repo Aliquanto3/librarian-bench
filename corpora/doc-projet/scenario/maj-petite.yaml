@@ -1,0 +1,12 @@
+# Produit par scripts/corpus_depuis_git.py : ne pas modifier à la main.
+# Scénario maj-petite du corpus doc-projet (contracts.md §4.7).
+# Base : 65f9cf83b6cdf60530b16503412bc803df1ea13b
+# Cible : d800ca1ff7f658cc44c53c1f9b8441faac903f29
+# Opérations : 1
+scenario_id: doc-projet-maj-petite
+corpus_id: doc-projet
+operations:
+- id: modify-cadrage
+  op: modify
+  source: updates/maj-petite/cadrage.md
+  target: cadrage.md

@@ -1,0 +1,12 @@
+# Produit par scripts/corpus_depuis_git.py : ne pas modifier à la main.
+# Origine : documentation de LibrarianBench tirée de l'historique git (README, docs/,
+# PRD, architecture, contextes d'epic, specs des stories 8.x et 9.x), nettoyée des
+# chemins locaux et des adresses électroniques.
+# Révision de base : 65f9cf83b6cdf60530b16503412bc803df1ea13b
+# Licence : Apache-2.0, celle du dépôt LibrarianBench.
+corpus_id: doc-projet
+path: docs
+lang: fr
+license: Apache-2.0
+publishable: true
+volatility: medium
