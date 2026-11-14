@@ -43,12 +43,13 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 
 | Étape | Dépense |
 | --- | --- |
-| Total | 0,00 $ / 15 $ |
+| 10.2 génération (Haiku, 4 appels) | 0,01 $ |
+| Total | 0,01 $ / 15 $ |
 
 ## Brief
 
 - **Tâche du run** : étape 5 du plan mémoire du 2026-11-14 : mesurer et publier le coût de maintenance par Document changé de `pageindex`, `llm_wiki`, `bm25_only` et `agentic`, et la qualité après mise à jour, sur le Mini-corpus et sur un corpus de documentation de projet (`doc-projet`, la doc de LibrarianBench tirée de son historique git).
-- **Intention courante** : V0 en cours (10.1 et 10.3 en dev).
+- **Intention courante** : V0 intégrée (10.1, 10.3) ; V1 en dev (10.2 temps 1, 10.4 temps 1). Ensuite : validation Opus des Questions (10.2 temps 2), Exécutions réelles de 10.4.
 - **Plan des vagues restantes** : V0 à V3 ci-dessous, puis recette.
 - **Artefacts utiles** : `corpus/scenario.py` (2.6), phase `after_update` du runner (4.7), `report/couts.py` (`POSTES_CONFIGURATION`), `report/fraicheur.py`, `architectures/pageindex.py` et `llm_wiki.py` (`update`), `experiments/mini-cpu.yaml` (modèle d'Expérience), `corpus/declare.py` (liste blanche SPDX).
 - **Pièges rencontrés** : `git ls-tree` sans `-z` cite les noms accentués (specs 9.x perdues) ; un motif `[A-Za-z]:/` mord dans `https://`.
@@ -87,3 +88,16 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 19:51 · 10.1 · fusion · suite complète 1459 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · ae951b9
 - 2026-11-14 19:51 · 10.3 · fusion · rebasée ; suite complète 1470 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · cba6d9d
 - 2026-11-14 19:51 · lot · décision · contrat partagé : `nemotron-3-nano:4b` ajouté au Catalogue par l'orchestrateur (fenêtre 32768, sortie 2048, comme `qwen3.5:4b`), avant 10.2 et 10.4 qui l'utilisent · ad7b967
+- 2026-11-14 19:52 · 10.2 · dev · lancé, temps 1 (Sonnet, appels réels Haiku plafonnés à 1 USD, closed-book local) · 5357635
+- 2026-11-14 19:52 · 10.4 · dev · lancé, temps 1 (Sonnet, sans appel réel) · 5357635
+- 2026-11-14 19:55 · 10.4 · dev · fini : 3 Expériences, validation statique sans réseau (pas de commande `valider`), clé d'index dépendante du Generator (écart proposé) · 5aa1c3e
+- 2026-11-14 19:55 · 10.4 · second-avis · lancé · 5aa1c3e
+- 2026-11-14 19:57 · 10.4 · second-avis · 0 high ; 1 medium (cache d'index de la variante nemotron, décision : clé inchangée), 2 low ; review Opus lancée · 5aa1c3e
+- 2026-11-14 20:00 · 10.4 · review · passe 1 : Cache de réponses sert la maintenance de la variante nemotron (même LIBRARIAN_BENCH_HOME) ; estimation ~1 USD par Exécution ; prête · 6394692
+- 2026-11-14 20:41 · 10.2 · dev · temps 1 fini : 85 candidates (40 base, 40 maj-lot, 5 maj-petite écrites), closed-book qwen 2 contaminées, nemotron 0 (2 non posées, HTTP 500) ; dépense 0,0127 USD · d4d409e
+- 2026-11-14 20:41 · 10.2 · décision · titre de niveau 1 de cadrage.md différent selon le Scénario : ré-ancrage mécanique par jeu_du_scenario.py (chemin identique sauf niveau 1, unique, journalisé) ; Questions de base dont la réponse change avec maj-lot écartées (critère 5 bis) · —
+- 2026-11-14 20:41 · 10.2 · validation · lancée (agent Opus, temps 2) · d4d409e
+- 2026-11-14 20:41 · 10.4 · fusion · suite complète lancée · 6394692
+- 2026-11-14 20:53 · 10.2 · validation · agent Opus : 42 validées (21 base, 16 maj-lot, 5 modify-cadrage), 43 écartées avec motif ; cibles atteintes, marge faible sur maj-lot · (non commité, worktree)
+- 2026-11-14 20:53 · 10.2 · décision · 20 Questions validées étiquetées answer_form short avec une réponse longue : correctness y serait notée par exact_match (Qualité quasi nulle) et le closed-book les a filtrées par exact_match ; passées en free selon la règle du contrôle, closed-book relancé sur les validées · —
+- 2026-11-14 20:53 · 10.4 · fusion · rebasée ; suite complète 1478 passés, ruff, pyright, contrôle rapide verts ; main en avance rapide · 6394692
