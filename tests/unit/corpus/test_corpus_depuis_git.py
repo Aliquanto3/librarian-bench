@@ -448,3 +448,19 @@ def test_corpus_livre_sans_chemin_ni_adresse(cg: ModuleType):
         assert not cg.MOTIF_CHEMIN_LOCAL.search(texte), p
         assert not cg.MOTIF_ADRESSE.search(texte), p
         assert "\r" not in texte and texte.endswith("\n") and not texte.endswith("\n\n"), p
+
+
+def test_corpus_livre_regenere_a_l_identique(cg: ModuleType, tmp_path: Path):
+    """Le corpus commité est celui du script, octet pour octet (aucune retouche, ni de ruff)."""
+    for rev in ("v0.2.0", "v0.3.0", "d800ca1"):
+        res = subprocess.run(
+            ["git", "-C", str(RACINE), "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"],
+            capture_output=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            pytest.skip(f"révision {rev} absente du clone")
+    sortie = tmp_path / "doc-projet"
+    for cible, nom in (("v0.3.0", "maj-lot"), ("d800ca1", "maj-petite")):
+        cg.produire(RACINE, "v0.2.0", cible, nom, sortie, make_tokenizer("approx"))
+    assert _arbre(sortie) == _arbre(LIVRE)

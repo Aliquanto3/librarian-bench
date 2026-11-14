@@ -97,9 +97,10 @@ Dépôt git temporaire construit par le test (`git init`, deux ou trois commits 
 
 ## Réalisation
 
-- Script `scripts/corpus_depuis_git.py`, tests `tests/unit/corpus/test_corpus_depuis_git.py` (27 tests), corpus livré `corpora/doc-projet/` produit avec le tokenizer `reference` (encodage `o200k_base` en cache local, aucun téléchargement).
+- Script `scripts/corpus_depuis_git.py`, tests `tests/unit/corpus/test_corpus_depuis_git.py` , corpus livré `corpora/doc-projet/` produit avec le tokenizer `reference` (encodage `o200k_base` en cache local, aucun téléchargement).
 - `maj-lot` (v0.2.0 → v0.3.0) : base 25 Documents et 91 482 tokens, cible 37 Documents et 115 448 tokens ; 12 `add`, 21 `modify`, 0 `delete` ; 3 `<chemin-local>`, 0 `<adresse>`. `maj-petite` (v0.2.0 → d800ca1) : 1 `modify` (`modify-cadrage`).
 - Écart assumé, plus strict que la spec : un `corpus.yaml` présent mais non produit par le script fait aussi échouer (même si `docs/` est vide), pour ne pas écraser la déclaration d'un autre corpus ; un `docs/` ou un `updates/<id>/` qui contient autre chose que des fichiers ordinaires fait échouer avant toute écriture.
+- `corpora` ajouté à `extend-exclude` de ruff (`pyproject.toml`) : `ruff format .` reformatait les blocs Python de `contracts.md` dans le corpus livré. Un test régénère le corpus depuis les tags et le compare octet pour octet au corpus commité (sauté si les tags manquent) ; 28 tests au total.
 - Profil (`librarian-bench corpus profiler corpora/doc-projet/corpus.yaml`) : 25 Documents markdown, 81 386 tokens sur les blocs parsés.
 
 ## Hors périmètre

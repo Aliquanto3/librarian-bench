@@ -18,20 +18,10 @@ Les identifiants du code et les clés YAML sont en anglais. Les messages pour l'
 Ce sont des modèles pydantic v2 avec `model_config = ConfigDict(frozen=True, extra="forbid")`. Les montants sont des `Decimal`, sérialisés en chaînes (AD-9).
 
 ```python
-QuestionType = Literal[
-    "factual",
-    "multi_hop",
-    "global",
-    "comparison",
-    "numeric_aggregation",
-    "temporal",
-    "unanswerable",
-    "knowledge_trap",
-    "visual",
-]
-Criterion = Literal[
-    "correctness", "completeness", "faithfulness", "citation_correctness", "abstention_correctness"
-]
+QuestionType = Literal["factual", "multi_hop", "global", "comparison", "numeric_aggregation",
+                       "temporal", "unanswerable", "knowledge_trap", "visual"]
+Criterion = Literal["correctness", "completeness", "faithfulness",
+                    "citation_correctness", "abstention_correctness"]
 JUDGED_CRITERIA: tuple[Criterion, ...] = ("correctness", "completeness", "faithfulness")
 CostPost = Literal["indexing", "update", "query", "judging", "evalset"]
 # judging (Juges, Filtre closed-book en Exécution) et evalset (génération de questions) sont
@@ -39,97 +29,76 @@ CostPost = Literal["indexing", "update", "query", "judging", "evalset"]
 # Les Juges locaux (fournisseur `ollama`) ont leur phase d'énergie `judging` (§6) ; les Juges
 # d'API gardent l'énergie estimée par appel.
 Condition = Literal["standard", "perfect_context"]
-Phase = Literal["base", "after_update"]  # avant / après application du Scénario de mise à jour
+Phase = Literal["base", "after_update"]       # avant / après application du Scénario de mise à jour
 
-
-class ModelRefMeta:  # marqueur Annotated : un champ de Params qui désigne un modèle du Catalogue
+class ModelRefMeta:                    # marqueur Annotated : un champ de Params qui désigne un modèle du Catalogue
     def __init__(self, role_default: str, answer_producer: bool = False) -> None: ...
-
     # role_default : clé de profil.defaults utilisée si la valeur est None (ex. "generator_models[0]")
     # answer_producer : True pour le modèle qui écrit le texte de la Réponse (règle de famille, AD-14)
-
-
-ModelRef = Annotated[
-    str | None, ModelRefMeta
-]  # usage : model: Annotated[str | None, ModelRefMeta("generator_models[0]", True)] = None
-
+ModelRef = Annotated[str | None, ModelRefMeta]   # usage : model: Annotated[str | None, ModelRefMeta("generator_models[0]", True)] = None
 
 class DocMeta(BaseModel):
     sensitivity: str | None = None
     rights_profiles: tuple[str, ...] = ()
 
-
 class Anchor(BaseModel):
-    anchor_id: str  # AD-5 : "<doc_id>#p<page>" ou "<doc_id>#h/<slug>/<slug>"
+    anchor_id: str                    # AD-5 : "<doc_id>#p<page>" ou "<doc_id>#h/<slug>/<slug>"
     doc_id: str
-    source_path: str  # chemin POSIX relatif à la racine du corpus
-    page: int | None = None  # numérotée à partir de 1
+    source_path: str                  # chemin POSIX relatif à la racine du corpus
+    page: int | None = None           # numérotée à partir de 1
     heading_path: tuple[str, ...] = ()  # titres bruts, du plus haut au plus bas
-
 
 class Block(BaseModel):
     text: str
     anchor_id: str
     kind: Literal["text", "table", "heading", "image"]
 
-
 class ParsedDocument(BaseModel):
-    doc_id: str  # sha256(octets bruts)[:16]
+    doc_id: str                       # sha256(octets bruts)[:16]
     source_path: str
     format: Literal["markdown", "text", "html", "pdf"]
-    lang: str  # ISO 639-1
+    lang: str                         # ISO 639-1
     blocks: tuple[Block, ...]
-    anchors: dict[str, Anchor]  # anchor_id -> Anchor, dans l'ordre du document
+    anchors: dict[str, Anchor]        # anchor_id -> Anchor, dans l'ordre du document
     meta: DocMeta = DocMeta()
-
 
 class ParsedCorpus(BaseModel):
     corpus_id: str
-    fingerprint: str  # sha256 des (source_path, doc_id) triés, [:16]
-    documents: tuple[ParsedDocument, ...]  # triés par source_path
-
-    def anchor_text(self, anchor_id: str) -> str: ...  # concatène les Blocks de l'ancrage
-    def resolve(
-        self, source_path: str, page: int | None, headings: tuple[str, ...]
-    ) -> str | None: ...  # -> anchor_id, ou None
-
+    fingerprint: str                  # sha256 des (source_path, doc_id) triés, [:16]
+    documents: tuple[ParsedDocument, ...]   # triés par source_path
+    def anchor_text(self, anchor_id: str) -> str: ...      # concatène les Blocks de l'ancrage
+    def resolve(self, source_path: str, page: int | None,
+                headings: tuple[str, ...]) -> str | None: ...  # -> anchor_id, ou None
 
 class Passage(BaseModel):
-    passage_id: str  # level 0 : sha16(doc_id, chunker_key, ordinal)
-    # level > 0 : sha16("node", architecture, level, *sorted(child_ids))
-    doc_id: str | None  # obligatoire si level == 0 ; None pour un nœud multi-documents
+    passage_id: str                   # level 0 : sha16(doc_id, chunker_key, ordinal)
+                                      # level > 0 : sha16("node", architecture, level, *sorted(child_ids))
+    doc_id: str | None                # obligatoire si level == 0 ; None pour un nœud multi-documents
     text: str
-    anchor_ids: tuple[str, ...]  # non vide ; level 0 : ancrages d'un seul Document ;
-    # level > 0 : union des anchor_ids des feuilles (AD-7)
-    level: int = (
-        0  # 0 = feuille ; >0 = nœud de résumé (RAPTOR, page de wiki, rapport de communauté)
-    )
-    child_ids: tuple[str, ...] = ()  # nœuds de résumé : passage_ids des enfants
-
+    anchor_ids: tuple[str, ...]       # non vide ; level 0 : ancrages d'un seul Document ;
+                                      # level > 0 : union des anchor_ids des feuilles (AD-7)
+    level: int = 0                    # 0 = feuille ; >0 = nœud de résumé (RAPTOR, page de wiki, rapport de communauté)
+    child_ids: tuple[str, ...] = ()   # nœuds de résumé : passage_ids des enfants
 
 class ScoredPassage(BaseModel):
     passage: Passage
     score: float
-    rank: int  # 1 = meilleur
-
+    rank: int                         # 1 = meilleur
 
 class ConversationTurn(BaseModel):
     role: Literal["user", "assistant"]
     text: str
 
-
-class QuestionInput(BaseModel):  # seule vue de la Question que voit une Architecture (AD-6)
+class QuestionInput(BaseModel):       # seule vue de la Question que voit une Architecture (AD-6)
     question_id: str
     text: str
     lang: str
     history: tuple[ConversationTurn, ...] = ()
 
-
 class Citation(BaseModel):
     anchor_id: str
 
-
-class ArchAnswer(BaseModel):  # ce que renvoie une Architecture ; le runner le complète en Answer
+class ArchAnswer(BaseModel):          # ce que renvoie une Architecture ; le runner le complète en Answer
     text: str
     abstained: bool
     citations: tuple[Citation, ...] = ()
@@ -137,14 +106,13 @@ class ArchAnswer(BaseModel):  # ce que renvoie une Architecture ; le runner le c
     # "ranked" : liste classée du Retriever. "provided" : Passages fournis au Generator, dans l'ordre du contexte.
     # "cited" : un ScoredPassage par ancrage cité, rang = ordre de première citation, score 1.0. "none" : vide.
     retrieval_method: Literal["ranked", "provided", "cited", "none"] = "ranked"
-    context_anchor_ids: tuple[str, ...] = ()  # ancrages réellement fournis au Generator
-    context_texts: tuple[str, ...] = ()  # Context.blocks fournis au Generator (pour la fidélité)
-    context_truncated: bool = False  # True si > 8 000 tokens : seuls les blocs cités sont gardés
+    context_anchor_ids: tuple[str, ...] = ()   # ancrages réellement fournis au Generator
+    context_texts: tuple[str, ...] = ()        # Context.blocks fournis au Generator (pour la fidélité)
+    context_truncated: bool = False            # True si > 8 000 tokens : seuls les blocs cités sont gardés
     invalid_citations: int = 0
 
-
-class Answer(ArchAnswer):  # écrit par le runner uniquement
-    answer_id: str  # "<run_id>/<config_id>/<condition>/<tier>/<phase>/<question_id>", tier = "all" si aucun
+class Answer(ArchAnswer):             # écrit par le runner uniquement
+    answer_id: str                    # "<run_id>/<config_id>/<condition>/<tier>/<phase>/<question_id>", tier = "all" si aucun
     question_id: str
     config_id: str
     condition: Condition = "standard"
@@ -152,18 +120,14 @@ class Answer(ArchAnswer):  # écrit par le runner uniquement
     phase: Phase = "base"
     status: Literal["ok", "error", "inapplicable", "budget_exceeded"]
     error: str | None = None
-    latency_s: float = 0.0  # somme des latences des spans du poste query pour cette Question
+    latency_s: float = 0.0            # somme des latences des spans du poste query pour cette Question
 
-
-class AnchorRef(BaseModel):  # forme YAML d'un Ancrage de référence
-    doc: str  # source_path
+class AnchorRef(BaseModel):           # forme YAML d'un Ancrage de référence
+    doc: str                          # source_path
     page: int | None = None
     headings: tuple[str, ...] = ()
 
-
-class Question(
-    BaseModel
-):  # enregistrement de questions.yaml (contracts §4.5), lu par evalset/ et scoring/ uniquement
+class Question(BaseModel):            # enregistrement de questions.yaml (contracts §4.5), lu par evalset/ et scoring/ uniquement
     id: str
     type: QuestionType
     follow_up: bool = False
@@ -177,33 +141,29 @@ class Question(
     split: Literal["dev", "test"] | None = None
     contaminated_by: tuple[str, ...] = ()
     history: tuple[ConversationTurn, ...] = ()
-    origin: dict[str, str]  # {"kind": "human"|"model", "name": ...}
-    scenario_target: dict[str, str] | None = None  # {"operation": "op-2", "state": "after"}
+    origin: dict[str, str]            # {"kind": "human"|"model", "name": ...}
+    scenario_target: dict[str, str] | None = None   # {"operation": "op-2", "state": "after"}
 
-
-class CorpusProfile(BaseModel):  # FR-7, écrit en corpus_profile.json
+class CorpusProfile(BaseModel):       # FR-7, écrit en corpus_profile.json
     corpus_id: str
     fingerprint: str
     parser: str
-    tokenizer: str  # nom du tokenizer de référence
+    tokenizer: str                    # nom du tokenizer de référence
     n_documents: int
-    n_tokens: int  # tokenizer de référence
+    n_tokens: int                     # tokenizer de référence
     mean_tokens_per_document: float
     heading_depth_max: int
     heading_depth_mean: float
-    link_density: float  # part des Documents partageant >= 1 entité nommée avec un autre
-    table_share: float  # part des tokens dans des Blocks "table"
+    link_density: float               # part des Documents partageant >= 1 entité nommée avec un autre
+    table_share: float                # part des tokens dans des Blocks "table"
     images_per_document: float
     dominant_lang: str
-    langs: dict[str, int]  # langue -> nombre de Documents
+    langs: dict[str, int]             # langue -> nombre de Documents
     formats: dict[str, int]
     volatility: Literal["low", "medium", "high"]
-
-    def tokens_for(self, model_id: str, catalog: "ModelCatalog") -> int:
-        ...
+    def tokens_for(self, model_id: str, catalog: "ModelCatalog") -> int: ...
         # tokenizer du Catalogue si « reference », sinon n_tokens × token_factor du modèle (défaut 1,2, FR-7)
         # (comptage du corpus ; l'estimation avant appel de la passerelle applique toujours token_factor une fois, majorant)
-
 
 class Usage(BaseModel):
     input_tokens: int = 0
@@ -211,15 +171,12 @@ class Usage(BaseModel):
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
 
-
 class Verdict(BaseModel):
     answer_id: str
-    judge_model: str  # identifiant du Catalogue ; "auto" si calculé sans Juge
+    judge_model: str                  # identifiant du Catalogue ; "auto" si calculé sans Juge
     criterion: Criterion
     pass_id: int = 0
-    verdict: Literal[
-        "yes", "no", "na"
-    ]  # na = sans objet (v0.3.0) ; un booléen ancien se relit yes / no
+    verdict: Literal["yes", "no", "na"]   # na = sans objet (v0.3.0) ; un booléen ancien se relit yes / no
     justification: str = ""
 ```
 
@@ -236,228 +193,164 @@ Chaque Composant concret est une classe enregistrée (AD-2) :
 ```python
 @register("chunker", "fixed_tokens")
 class FixedTokenChunker:
-    """Découpage en fenêtres de tokens fixes."""  # la docstring sert de description au registre
-
+    """Découpage en fenêtres de tokens fixes."""   # la docstring sert de description au registre
     class Params(BaseModel):
         model_config = ConfigDict(extra="forbid", frozen=True)
         size: int = 300
         overlap: int = 50
-
     def __init__(self, params: Params, ctx: RunContext) -> None: ...
 ```
 
 Les `kind` forment une liste fermée : `parser`, `chunker`, `embedder`, `vector_store`, `lexical_index`, `graph_store`, `retriever`, `reranker`, `context_builder`, `decider`, `generator`, `judge`, `query_rewriter`, `architecture`. L'extracteur d'entités et le rédacteur de rapports de communauté ne sont pas des `kind` : ce sont des classes internes de `components/graph/`, réglées par les `Params` des Architectures en graphe (arbitrage P3, 2026-10-18).
 
 ```python
-class ComponentSpec(BaseModel):  # forme YAML de toute référence à un Composant
+class ComponentSpec(BaseModel):            # forme YAML de toute référence à un Composant
     name: str
     params: dict[str, Any] = {}
 
-
 # ports/components.py
 class Parser(Protocol):
-    formats: ClassVar[frozenset[str]]  # sous-ensemble de {"markdown","text","html","pdf"}
-
+    formats: ClassVar[frozenset[str]]      # sous-ensemble de {"markdown","text","html","pdf"}
     def parse(self, source_path: str, raw: bytes, lang: str, meta: DocMeta) -> ParsedDocument: ...
 
-
 class Chunker(Protocol):
-    def key(self) -> str: ...  # nom + paramètres canoniques, entre dans passage_id
+    def key(self) -> str: ...              # nom + paramètres canoniques, entre dans passage_id
     def chunk(self, doc: ParsedDocument) -> list[Passage]: ...
 
-
 class Embedder(Protocol):
-    model_id: str  # identifiant du Catalogue
+    model_id: str                          # identifiant du Catalogue
     dim: int
-
-    def embed_passages(
-        self, texts: Sequence[str]
-    ) -> NDArray[np.float32]: ...  # (n, dim), norme L2 = 1
+    def embed_passages(self, texts: Sequence[str]) -> NDArray[np.float32]: ...  # (n, dim), norme L2 = 1
     def embed_queries(self, texts: Sequence[str]) -> NDArray[np.float32]: ...
-
 
 class StoreCapabilities(BaseModel):
     hybrid: bool = False
     deletions: bool = True
 
-
 class VectorStore(Protocol):
     capabilities: ClassVar[StoreCapabilities]
     dim: int
-
     def add(self, ids: Sequence[str], vectors: NDArray[np.float32]) -> None: ...
     def delete(self, ids: Sequence[str]) -> None: ...
-    def search(
-        self, query: NDArray[np.float32], k: int
-    ) -> list[tuple[str, float]]: ...  # score décroissant, ex æquo départagés par id
+    def search(self, query: NDArray[np.float32], k: int) -> list[tuple[str, float]]: ...  # score décroissant, ex æquo départagés par id
     def save(self, directory: Path) -> None: ...
     def load(self, directory: Path) -> None: ...
 
-
-class LexicalIndex(Protocol):  # BM25
+class LexicalIndex(Protocol):             # BM25
     def add(self, passages: Sequence[Passage]) -> None: ...
     def delete(self, ids: Sequence[str]) -> None: ...
     def search(self, text: str, k: int) -> list[tuple[str, float]]: ...
     def save(self, directory: Path) -> None: ...
     def load(self, directory: Path) -> None: ...
 
-
 class GraphStore(Protocol):
-    def upsert_entity(
-        self, entity_id: str, name: str, kind: str, description: str, passage_ids: Sequence[str]
-    ) -> None: ...
-    def upsert_relation(
-        self, source: str, target: str, description: str, weight: float, passage_ids: Sequence[str]
-    ) -> None: ...
-    def remove_passages(
-        self, passage_ids: Sequence[str]
-    ) -> None: ...  # retire les entités et relations orphelines
+    def upsert_entity(self, entity_id: str, name: str, kind: str, description: str,
+                      passage_ids: Sequence[str]) -> None: ...
+    def upsert_relation(self, source: str, target: str, description: str, weight: float,
+                        passage_ids: Sequence[str]) -> None: ...
+    def remove_passages(self, passage_ids: Sequence[str]) -> None: ...   # retire les entités et relations orphelines
     def graph(self) -> "networkx.Graph": ...
     def save(self, directory: Path) -> None: ...
     def load(self, directory: Path) -> None: ...
 
-
-class SearchIndex(BaseModel):  # assemblé par l'Architecture, passé au Retriever
+class SearchIndex(BaseModel):              # assemblé par l'Architecture, passé au Retriever
     model_config = ConfigDict(arbitrary_types_allowed=True)
     passages: dict[str, Passage]
     embedder: Embedder | None = None
     vectors: VectorStore | None = None
     lexical: LexicalIndex | None = None
 
-
 class Retriever(Protocol):
-    def retrieve(
-        self,
-        query: str,
-        k: int,
-        index: SearchIndex,
-        query_vector: NDArray[np.float32] | None = None,
-    ) -> list[ScoredPassage]: ...
-
+    def retrieve(self, query: str, k: int, index: SearchIndex,
+                 query_vector: NDArray[np.float32] | None = None) -> list[ScoredPassage]: ...
     # query_vector None : le Retriever appelle index.embedder.embed_queries([query]).
     # HyDE passe le vecteur de la réponse hypothétique (option mix_question : moyenne avec la question).
     # Retrievers enregistrés : dense, lexical, hybrid (fusion: rrf | weighted, rrf_k: 60, weight_dense: 0.5).
 
-
 class Reranker(Protocol):
-    def rerank(
-        self, query: str, passages: Sequence[ScoredPassage], top_n: int
-    ) -> list[ScoredPassage]: ...
-
+    def rerank(self, query: str, passages: Sequence[ScoredPassage], top_n: int) -> list[ScoredPassage]: ...
 
 class Context(BaseModel):
-    text: str  # blocs "[S1] (ancrage) texte" concaténés
-    blocks: tuple[str, ...]  # un bloc par étiquette, dans l'ordre
-    labels: dict[str, tuple[str, ...]]  # "S1" -> anchor_ids (AD-7)
-    passage_ids: dict[str, str]  # "S1" -> passage_id
-
+    text: str                              # blocs "[S1] (ancrage) texte" concaténés
+    blocks: tuple[str, ...]                # un bloc par étiquette, dans l'ordre
+    labels: dict[str, tuple[str, ...]]     # "S1" -> anchor_ids (AD-7)
+    passage_ids: dict[str, str]            # "S1" -> passage_id
 
 class ContextBuilder(Protocol):
     def build(self, passages: Sequence[Passage]) -> Context: ...
 
-
 class Generator(Protocol):
     model_id: str
-
     def generate(self, question: QuestionInput, context: Context) -> "GenerationResult": ...
-
 
 class GenerationResult(BaseModel):
     text: str
     abstained: bool
-    citations: tuple[Citation, ...]  # labels déjà convertis en ancrages, invalides retirés
+    citations: tuple[Citation, ...]        # labels déjà convertis en ancrages, invalides retirés
     invalid_citations: int
-
 
 class Decider(Protocol):
     model_id: str | None
-
-    def grade(
-        self, question: QuestionInput, passages: Sequence[Passage], loop: int = 0
-    ) -> list[float]: ...  # dans [0, 1] ; `loop` nomme l'étape `….loopN`
-
+    def grade(self, question: QuestionInput, passages: Sequence[Passage], loop: int = 0) -> list[float]: ...  # dans [0, 1] ; `loop` nomme l'étape `….loopN`
 
 class QueryRewriter(Protocol):
     def rewrite(self, question: QuestionInput, loop: int = 1) -> str: ...
 
-
 class JudgeInput(BaseModel):
     question: str
     reference_answer: str
-    reference_texts: tuple[str, ...]  # texte des Ancrages de référence
+    reference_texts: tuple[str, ...]       # texte des Ancrages de référence
     answer_text: str
-    context_texts: tuple[str, ...]  # ce que le Generator a reçu (pour la fidélité)
-
+    context_texts: tuple[str, ...]         # ce que le Generator a reçu (pour la fidélité)
 
 class Judge(Protocol):
     model_id: str
-
-    def judge(
-        self, item: JudgeInput, criteria: Sequence[Criterion], pass_id: int
-    ) -> dict[Criterion, tuple[bool, str]]: ...
+    def judge(self, item: JudgeInput, criteria: Sequence[Criterion],
+              pass_id: int) -> dict[Criterion, tuple[bool, str]]: ...
 ```
 
 ### 2.1 Architecture — `ports/architecture.py`
 
 ```python
 class ArchCapabilities(BaseModel):
-    incremental_update: bool = False  # False : update() = réindexation complète, au poste "update"
+    incremental_update: bool = False       # False : update() = réindexation complète, au poste "update"
     retrieval_method: Literal["ranked", "provided", "cited", "none"] = "ranked"
-    full_corpus_in_prompt: bool = False  # contexte long, CAG : contrôle de fenêtre et de palier
-    requires_prompt_cache: bool = False  # CAG
+    full_corpus_in_prompt: bool = False    # contexte long, CAG : contrôle de fenêtre et de palier
+    requires_prompt_cache: bool = False    # CAG
     requires_hybrid_store: bool = False
-
 
 class Applicability(BaseModel):
     applicable: bool
     reason: str | None = None
 
-
 class CorpusChange(BaseModel):
     added: tuple[ParsedDocument, ...] = ()
-    removed: tuple[str, ...] = ()  # doc_ids
-    modified: tuple[tuple[str, ParsedDocument], ...] = ()  # (ancien doc_id, nouveau document)
-
+    removed: tuple[str, ...] = ()          # doc_ids
+    modified: tuple[tuple[str, ParsedDocument], ...] = ()   # (ancien doc_id, nouveau document)
 
 class ArchitectureBase(ABC):
     name: ClassVar[str]
-    Params: ClassVar[type[BaseModel]]  # extra="forbid" ; sous-Composants en ComponentSpec
+    Params: ClassVar[type[BaseModel]]      # extra="forbid" ; sous-Composants en ComponentSpec
     capabilities: ClassVar[ArchCapabilities]
-    generator: Generator  # requis : sert à la Condition contexte parfait
+    generator: Generator                   # requis : sert à la Condition contexte parfait
     context_builder: ContextBuilder
 
-    query_params: ClassVar[frozenset[str]] = (
-        frozenset()
-    )  # Params sans effet sur l'index (k, seuils, bornes)
+    query_params: ClassVar[frozenset[str]] = frozenset()   # Params sans effet sur l'index (k, seuils, bornes)
 
-    def __init__(
-        self, params: BaseModel, ctx: RunContext
-    ) -> None: ...  # sous-Composants via ctx.build(kind, spec)
-    def check(self, profile: CorpusProfile) -> Applicability: ...  # défaut : applicable
-    def index_key(self) -> dict[str, Any]:
-        ...
+    def __init__(self, params: BaseModel, ctx: RunContext) -> None: ...  # sous-Composants via ctx.build(kind, spec)
+    def check(self, profile: CorpusProfile) -> Applicability: ...       # défaut : applicable
+    def index_key(self) -> dict[str, Any]: ...
         # défaut, à ne pas surcharger sauf besoin prouvé : Params résolus moins query_params,
         # plus parser résolu et ctx.tokenizer.name (AD-10)
-
     @abstractmethod
-    def index(
-        self, corpus: ParsedCorpus, directory: Path
-    ) -> None: ...  # écrit, ne garde pas d'état
+    def index(self, corpus: ParsedCorpus, directory: Path) -> None: ...   # écrit, ne garde pas d'état
     @abstractmethod
-    def load(self, directory: Path) -> None: ...  # seul moyen d'être prêt à répondre
-    def update(
-        self,
-        change: CorpusChange,
-        corpus_after: ParsedCorpus,
-        old_directory: Path,
-        new_directory: Path,
-    ) -> None: ...  # défaut : index(corpus_after, new_directory)
+    def load(self, directory: Path) -> None: ...                         # seul moyen d'être prêt à répondre
+    def update(self, change: CorpusChange, corpus_after: ParsedCorpus,
+               old_directory: Path, new_directory: Path) -> None: ...   # défaut : index(corpus_after, new_directory)
     @abstractmethod
     def answer(self, question: QuestionInput) -> ArchAnswer: ...
-    def answer_with_context(
-        self, question: QuestionInput, passages: Sequence[Passage]
-    ) -> ArchAnswer:
-        ...
+    def answer_with_context(self, question: QuestionInput, passages: Sequence[Passage]) -> ArchAnswer: ...
         # défaut : context_builder.build -> generator.generate ; utilisé par la Condition contexte parfait
 ```
 
@@ -479,105 +372,67 @@ Défauts des `Params` (PRD §7.3) : `k = 5` ; `corrective_rag` : `threshold = 0.
 ### 2.2 Passerelle et mesure — `ports/gateway.py`, `ports/measure.py`
 
 ```python
-LLMRole = Literal[
-    "generate",
-    "judge",
-    "rewrite",
-    "hyde",
-    "summarize",
-    "extract_entities",
-    "select_nodes",
-    "agent_step",
-    "grade_relevance",
-    "wiki_compile",
-    "wiki_fidelity",
-    "community_report",
-    "global_map",
-    "closed_book",
-    "question_gen",
-]
-
+LLMRole = Literal["generate", "judge", "rewrite", "hyde", "summarize", "extract_entities",
+                  "select_nodes", "agent_step", "grade_relevance", "wiki_compile",
+                  "wiki_fidelity", "community_report", "global_map",
+                  "closed_book", "question_gen"]
 
 class Message(BaseModel):
     role: Literal["user", "assistant"]
     content: str
-    cache: bool = False  # point de cache de prompt après ce message (CAG)
-
+    cache: bool = False                    # point de cache de prompt après ce message (CAG)
 
 class LLMRequest(BaseModel):
     model_id: str
     role: LLMRole
-    step: str  # nom d'étape de la Trace, ex. "generate", "crag.grade.loop1"
+    step: str                              # nom d'étape de la Trace, ex. "generate", "crag.grade.loop1"
     system: str
     messages: tuple[Message, ...]
     max_tokens: int
     temperature: float | None = 0.0  # None : non envoyée (`accepts_temperature: false`, AD-20)
     seed: int | None = None
-    think: bool | None = False  # Ollama seul : posé par la passerelle depuis `ModelEntry.think` ;
-    # None = champ non envoyé ; dans la clé de cache pour ollama seul
-    forced_tool: bool = True  # Anthropic seul : posé depuis `ModelEntry.forced_tool_choice` ;
-    # False = outil en `tool_choice: auto` (dans la clé si False)
-    cache_system: bool = False  # met le system en cache de prompt
-    pass_id: int = 0  # entre dans la clé du Cache de réponses (FR-34)
+    think: bool | None = False             # Ollama seul : posé par la passerelle depuis `ModelEntry.think` ;
+                                           # None = champ non envoyé ; dans la clé de cache pour ollama seul
+    forced_tool: bool = True               # Anthropic seul : posé depuis `ModelEntry.forced_tool_choice` ;
+                                           # False = outil en `tool_choice: auto` (dans la clé si False)
+    cache_system: bool = False             # met le system en cache de prompt
+    pass_id: int = 0                       # entre dans la clé du Cache de réponses (FR-34)
     timeout_s: float | None = None
-    inputs: dict[str, Any] = {}  # données structurées du rôle (§3) ; lues par le Faux LLM seul,
-    # hors clé de cache, sauf pour un modèle de provider fake ;
-    # le prompt textuel reste libre
-
+    inputs: dict[str, Any] = {}            # données structurées du rôle (§3) ; lues par le Faux LLM seul,
+                                           # hors clé de cache, sauf pour un modèle de provider fake ;
+                                           # le prompt textuel reste libre
 
 class LLMResult(BaseModel):
     text: str
     usage: Usage
-    cost: Decimal  # 0 si servi depuis le Cache de réponses
+    cost: Decimal                          # 0 si servi depuis le Cache de réponses
     cost_uncached: Decimal
     currency: str
     latency_s: float
     from_cache: bool
 
-
 class ModelGateway(Protocol):
-    def complete(self, request: LLMRequest, *, use_cache: bool = True) -> LLMResult:
-        ...
+    def complete(self, request: LLMRequest, *, use_cache: bool = True) -> LLMResult: ...
         # use_cache=False : ne lit pas le Cache de réponses (préchargement CAG, story 6.5) ; un rejeu d'une Expérience CAG repaie donc le préchargement au Poste indexing
-
-    def complete_structured(self, request: LLMRequest, schema: type[T]) -> tuple[T, LLMResult]:
-        ...
+    def complete_structured(self, request: LLMRequest, schema: type[T]) -> tuple[T, LLMResult]: ...
         # lève NonConformantOutput après 1 nouvel essai si la sortie ne valide pas le schéma
-
 
 class Tokenizer(Protocol):
     name: str
-
     def count(self, text: str) -> int: ...
 
-
 class Tracer(Protocol):
-    def record(
-        self,
-        step: str,
-        kind: Literal["llm", "embed", "rerank", "local"],
-        *,
-        model_id: str | None,
-        provider: str | None,
-        usage: Usage,
-        cost: Decimal,
-        cost_uncached: Decimal,
-        currency: str,
-        latency_s: float,
-        from_cache: bool,
-        status: str = "ok",
-        extra: Mapping[str, str | int | float | bool] = {},
-    ) -> None:
-        ...
+    def record(self, step: str, kind: Literal["llm", "embed", "rerank", "local"], *,
+               model_id: str | None, provider: str | None, usage: Usage, cost: Decimal,
+               cost_uncached: Decimal, currency: str, latency_s: float, from_cache: bool,
+               status: str = "ok", extra: Mapping[str, str | int | float | bool] = {}) -> None: ...
         # run_id, config_id, question_id, post et condition viennent du RunContext (AD-8)
 
-
-class EnergyMeter(Protocol):  # local : mesuré par phase
+class EnergyMeter(Protocol):              # local : mesuré par phase
     def start(self, phase: str) -> None: ...
-    def stop(self) -> float | None: ...  # kWh, None si indisponible
+    def stop(self) -> float | None: ...    # kWh, None si indisponible
 
-
-class EnergyEstimator(Protocol):  # API : estimé par appel
+class EnergyEstimator(Protocol):          # API : estimé par appel
     def estimate(self, model_id: str, usage: Usage, latency_s: float) -> float | None: ...
 ```
 
@@ -587,65 +442,40 @@ class EnergyEstimator(Protocol):  # API : estimé par appel
 class Pricing(BaseModel):
     date: date
     currency: str
-    per_mtok: dict[
-        Literal["input", "output", "cache_read", "cache_write", "cache_write_1h"], Decimal
-    ]
+    per_mtok: dict[Literal["input", "output", "cache_read", "cache_write", "cache_write_1h"], Decimal]
     batch_per_mtok: dict[str, Decimal] | None = None
-    tiers: tuple["PriceTier", ...] = ()  # PriceTier(above_prompt_tokens: int, multiplier: Decimal)
+    tiers: tuple["PriceTier", ...] = ()    # PriceTier(above_prompt_tokens: int, multiplier: Decimal)
 
+class ModelEntry(BaseModel):               # une entrée de models.yaml (§4.2)
+    id: str; provider: Literal["anthropic", "ollama", "sentence_transformers", "fake"]
+    family: str; kind: Literal["api", "local"]; modality: Literal["llm", "embedding", "reranker"]
+    context_window: int | None = None; max_output_tokens: int | None = None
+    tokenizer: Literal["reference", "approx"] = "reference"; token_factor: Decimal = Decimal("1.2")
+    prompt_cache: bool = False; accepts_temperature: bool = True; min_cacheable_tokens: int | None = None
+    think: bool | None = False             # Ollama : valeur envoyée ; None = champ non envoyé (v0.2.0, P7)
+    forced_tool_choice: bool = True        # Anthropic : False si `tool_choice` imposé refusé (Opus 5.5, 8.11)
+    thinking_reserve_tokens: int = 0       # ajouté au `max_tokens` des Juges (thinking compté en sortie)
+    pricing: Pricing | None = None; dim: int | None = None; hf_repo: str | None = None
+    query_prefix: str = ""; passage_prefix: str = ""
 
-class ModelEntry(BaseModel):  # une entrée de models.yaml (§4.2)
-    id: str
-    provider: Literal["anthropic", "ollama", "sentence_transformers", "fake"]
-    family: str
-    kind: Literal["api", "local"]
-    modality: Literal["llm", "embedding", "reranker"]
-    context_window: int | None = None
-    max_output_tokens: int | None = None
-    tokenizer: Literal["reference", "approx"] = "reference"
-    token_factor: Decimal = Decimal("1.2")
-    prompt_cache: bool = False
-    accepts_temperature: bool = True
-    min_cacheable_tokens: int | None = None
-    think: bool | None = False  # Ollama : valeur envoyée ; None = champ non envoyé (v0.2.0, P7)
-    forced_tool_choice: bool = (
-        True  # Anthropic : False si `tool_choice` imposé refusé (Opus 5.5, 8.11)
-    )
-    thinking_reserve_tokens: int = 0  # ajouté au `max_tokens` des Juges (thinking compté en sortie)
-    pricing: Pricing | None = None
-    dim: int | None = None
-    hf_repo: str | None = None
-    query_prefix: str = ""
-    passage_prefix: str = ""
-
-
-class ModelCatalog(BaseModel):  # models.yaml entier
+class ModelCatalog(BaseModel):             # models.yaml entier
     catalog_date: date
     models: tuple[ModelEntry, ...]
+    def get(self, model_id: str) -> ModelEntry: ...        # ConfigError si absent (FR-55)
+    def cost(self, model_id: str, usage: Usage) -> Decimal: ...   # seul calcul de prix, palier compris
 
-    def get(self, model_id: str) -> ModelEntry: ...  # ConfigError si absent (FR-55)
-    def cost(
-        self, model_id: str, usage: Usage
-    ) -> Decimal: ...  # seul calcul de prix, palier compris
+class CostSettings(BaseModel):             # costs.yaml (§4.2 bis), lu par report/ et measure/tco.py uniquement
+    fx: FxRates                            # date, source, rates_to_eur
+    owned_costs: OwnedCosts                # date, kwh_price_eur, hardware_name, hardware_price_eur,
+                                           # hardware_life_hours, storage_eur_per_gb_month
+    carbon: CarbonIntensity                # region, date, gco2e_per_kwh, note
 
-
-class CostSettings(BaseModel):  # costs.yaml (§4.2 bis), lu par report/ et measure/tco.py uniquement
-    fx: FxRates  # date, source, rates_to_eur
-    owned_costs: OwnedCosts  # date, kwh_price_eur, hardware_name, hardware_price_eur,
-    # hardware_life_hours, storage_eur_per_gb_month
-    carbon: CarbonIntensity  # region, date, gco2e_per_kwh, note
-
-
-class ProfileSettings(BaseModel):  # defaults/profiles/<nom>.yaml (§4.3)
+class ProfileSettings(BaseModel):          # defaults/profiles/<nom>.yaml (§4.3)
     profile: Literal["cpu", "gpu", "test"]
-    ollama: OllamaSettings
-    embedder_device: str
-    tokenizer: Literal["reference", "approx"]
-    energy: EnergySettings  # {local: codecarbon|fake, api: ecologits|fake, country_iso_code: "FRA", gpu: bool = False}
-    defaults: (
-        RoleDefaults  # generator_models, embedder, judge_pool, panel_size, closed_book_models,
-    )
-    # question_gen_model, call_timeout_s
+    ollama: OllamaSettings; embedder_device: str; tokenizer: Literal["reference", "approx"]
+    energy: EnergySettings                 # {local: codecarbon|fake, api: ecologits|fake, country_iso_code: "FRA", gpu: bool = False}
+    defaults: RoleDefaults                 # generator_models, embedder, judge_pool, panel_size, closed_book_models,
+                                           # question_gen_model, call_timeout_s
 ```
 
 ### 2.4 Contexte d'exécution — `runner/context.py` (Protocol publié dans `ports/context.py`)
@@ -655,23 +485,20 @@ class RunContext(Protocol):
     run_id: str
     config_id: str
     seed: int
-    condition: Condition  # fixé par le runner
+    condition: Condition                  # fixé par le runner
     tier: int | None
     phase: Phase
     gateway: ModelGateway
     tracer: Tracer
-    tokenizer: Tokenizer  # tokenizer de référence du profil
-    parser: str  # parser résolu de la Configuration (auto remplacé par les noms concrets), lu par index_key() (AD-10)
+    tokenizer: Tokenizer                  # tokenizer de référence du profil
+    parser: str                           # parser résolu de la Configuration (auto remplacé par les noms concrets), lu par index_key() (AD-10)
     catalog: ModelCatalog
     profile: ProfileSettings
-
-    def build(self, kind: str, spec: ComponentSpec) -> Any: ...  # seule voie de construction (AD-2)
-    def rng(self, *keys: str) -> random.Random: ...  # Random(sha16(seed, *keys))
-    def tokenizer_for(
-        self, model_id: str
-    ) -> Tokenizer: ...  # Catalogue, sinon référence × token_factor (défaut 1,2)
+    def build(self, kind: str, spec: ComponentSpec) -> Any: ...   # seule voie de construction (AD-2)
+    def rng(self, *keys: str) -> random.Random: ...                # Random(sha16(seed, *keys))
+    def tokenizer_for(self, model_id: str) -> Tokenizer: ...       # Catalogue, sinon référence × token_factor (défaut 1,2)
     @property
-    def post(self) -> CostPost: ...  # fixé par le runner, lecture seule
+    def post(self) -> CostPost: ...                                 # fixé par le runner, lecture seule
     @property
     def question_id(self) -> str | None: ...
 ```

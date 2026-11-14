@@ -68,7 +68,7 @@ explicit = true
 
 [tool.ruff]
 line-length = 100
-extend-exclude = [".claude", "_bmad", "_bmad-output"]
+extend-exclude = [".claude", "_bmad", "_bmad-output", "corpora"]  # corpora : corpus produits, jamais reformatés
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
