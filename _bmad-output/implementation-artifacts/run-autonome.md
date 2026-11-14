@@ -48,7 +48,10 @@ Plafond : 2 agents actifs à la fois dans ce run (un second run tourne sur le m�
 | 10.4 maintenance-mini 20261114-204050-a9f2f0 (Opus 0,97, Haiku 0,04) | 1,01 $ |
 | 10.4 maintenance-mini-nemotron 20261114-205316-5e2e1f (Opus) | 1,41 $ |
 | 10.4 maintenance-mini-local 20261114-210302-a1090f (Opus) | 0,49 $ |
-| Total | 3,70 $ / 15 $ |
+| 10.5 maintenance-doc-projet-petite 20261114-212415-a203f7, écartée (Opus 1,81, Haiku 0,15) | 1,96 $ |
+| 10.5 maintenance-doc-projet-petite 20261114-215408-0aa50d (Opus 1,72, Haiku 0,20) | 1,92 $ |
+| 10.5 maintenance-doc-projet-lot 20261114-222113-f48045 (Opus 4,43, Haiku 0,20) | 4,63 $ |
+| Total | 12,21 $ / 15 $ |
 
 ## Brief
 
@@ -135,3 +138,12 @@ Une ligne par étape : `- AAAA-MM-JJ HH:MM · story · étape · résultat · co
 - 2026-11-14 22:32 · 10.6 · dev · temps 1 fini (Opus) : scripts/ecart_apparie.py, colonnes hors cache de maintenance.csv (update_cost_uncached, per_doc_cost_uncached, update_cache_hits, indexing_cost_uncached, en EUR), test de publication, version 0.4.0 ; page au temps 2 · fb2f83f
 - 2026-11-14 22:35 · 10.6 · second-avis · temps 1 : calcul de l'écart et colonnes hors cache vérifiés ; 1 high (contrôles de publication sautés si les copies manquent), 2 medium, 4 low ; review Opus lancée · fb2f83f
 - 2026-11-14 22:42 · 10.6 · review · temps 1, passe 1 : 7 constats corrigés (contrôles de publication en échec si copies absentes, comparaison par run_id de section, motifs de dépense élargis, confiance de l'Expérience) ; temps 1 acceptable · e3aa388
+- 2026-11-14 22:52 · 10.5 · Exécution · maintenance-doc-projet-petite 20261114-212415-a203f7 : completed_with_errors ; llm-wiki 100 % erreurs (compilation Haiku tronquée à 8192 sur des entrées de 19 923 tokens), 26 résumés pageindex sur 309 au plafond 512 ; dépense 1,96 USD (Opus 1,81, Haiku 0,15) ; à rejouer · 3b11f87
+- 2026-11-14 22:52 · 10.5 · décision · compile_max_tokens 32768, summary_max_tokens 1024 sur le doc-projet ; nouvelle Exécution petite (clés d'index changées) ; estimation petite 1,4 USD, lot 4,3 USD, variante nemotron probablement reportée faute de 4 USD restants · 9578b1b
+- 2026-11-14 22:54 · 10.5 · second-avis · correctif : réservation par appel 0,019 USD, délai de 120 s suffisant pour ~15 000 tokens (48 s) ; aucun autre plafond atteint · 9578b1b
+- 2026-11-14 22:54 · 10.5 · Exécution · maintenance-doc-projet-petite relancée · 9578b1b
+- 2026-11-14 23:21 · 10.5 · Exécution · maintenance-doc-projet-petite 20261114-215408-0aa50d : completed, 144 Réponses ok, aucun plafond atteint (compilation max 15 290, résumés max 880) ; dépense 1,92 USD (Opus 1,72, Haiku 0,20) · 9578b1b
+- 2026-11-14 23:21 · 10.5 · Exécution · maintenance-doc-projet-lot lancée · 9578b1b
+- 2026-11-15 00:00 · 10.5 · Exécution · maintenance-doc-projet-lot 20261114-222113-f48045 : completed en 39 min, 272 Réponses ok, phase base servie par le cache d'index (4 hits), aucun plafond atteint ; dépense 4,63 USD (Opus 4,43, Haiku 0,20) · 9578b1b
+- 2026-11-15 00:00 · 10.5 · report · maintenance-doc-projet-lot-nemotron reportée : 2,79 USD restants au plafond du lot, sous les 4 USD exigés par le critère · 9578b1b
+- 2026-11-15 00:00 · 10.6 · fusion · temps 1 : suite complète lancée · e3aa388

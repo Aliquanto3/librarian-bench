@@ -64,3 +64,68 @@ Lecture : en local, la mise à jour de `llm_wiki` dure 2,5 fois celle de `pagein
 ### Bilan 10.4
 
 Dépense des Exécutions de 10.4 : 0,78 + 1,01 + 1,41 + 0,49 = **3,69 USD**. Protocole vérifié : section Maintenance produite, plafonds de sortie relevés, Cache de réponses partagé entre variantes. Sur le Mini-corpus, `pageindex` et `llm_wiki` ont le même coût relatif de mise à jour (environ 7 % de l'indexation, 0,0002 à 0,0003 USD par Document), et `pageindex` a la meilleure Qualité avec les deux Generators ; IC larges (18 Questions), pas de Fraîcheur sur ce split.
+
+## 10.5 — `doc-projet`, split test
+
+Coûts de `maintenance.csv` en EUR (devise du Rapport, conversion de `costs.yaml`) ; dépense d'API des Exécutions en USD (traces). Copies versionnées : `docs/resultats-maintenance/<run_id>-maintenance.csv`, `-pairs.csv`, `-ecart-pageindex-llm-wiki.json` (Rapports régénérés après 10.6 temps 1, colonnes hors cache).
+
+### Exécution 5 : `20261114-212415-a203f7`, `maj-petite` (`completed_with_errors`, écartée)
+
+- 1,96 USD (Opus 1,81, Haiku 0,15). `llm-wiki` à 100 % d'erreurs : 4 compilations à 19 923 tokens d'entrée tronquées à `compile_max_tokens` 8192 ; 26 résumés `pageindex` sur 309 au plafond de 512. Correctif `68dae9b` / `9578b1b` : 32 768 et 1 024.
+
+### Exécution 6 : `20261114-215408-0aa50d`, `maj-petite` (`completed`)
+
+- 18 Questions (5 liées au Scénario), 1 Document changé (`cadrage.md`, 3 lignes). 144 Réponses `ok`. **1,92 USD** (Opus 1,72, Haiku 0,20). Sorties maximales : compilation 15 290 / 32 768, résumés 880 / 1 024 : aucun plafond atteint.
+
+### Exécution 7 : `20261114-222113-f48045`, `maj-lot` (`completed`)
+
+- 34 Questions (21 liées au Scénario), 33 Documents changés (12 ajouts, 21 modifications). 272 Réponses `ok`. 39 min. **4,63 USD** (Opus 4,43, Haiku 0,20), sous le plafond de 5 USD. Phase `base` servie par le cache d'index de l'Exécution 6 (`wl.index_cache_hit=true` pour les 4 Configurations) ; le coût d'indexation de référence est donc celui de l'Exécution 6.
+
+### Coût de maintenance par Document changé (Poste `update`)
+
+| Scénario (`run_id`) | Configuration | Coût hors cache / Document (EUR) | Coût réel / Document (EUR) | hits du Cache en `update` | Tokens / Document (entrée + sortie) | Énergie / Document (kWh) | Durée `update` (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `maj-petite` (`20261114-215408-0aa50d`) | `pageindex` | 0,004668 | 0,000784 | 14 | 19 907 + 6 465 | 0,000057 | 4,8 |
+| `maj-petite` | `llm-wiki` | 0,007777 | 0,007988 | 3 | 30 289 + 12 368 | 0,000564 | 45,5 |
+| `maj-lot` (`20261114-222113-f48045`) | `pageindex` | 0,002068 | 0,001133 | 171 | 5 858 + 3 455 | 0,000130 | 367,3 |
+| `maj-lot` | `llm-wiki` | 0,002614 | 0,002652 | 0 | 7 944 + 4 323 | 0,000165 | 462,0 |
+
+`bm25` et `agentic` : réindexation complète sans appel de modèle, coût nul (énergie locale de l'ordre de 10⁻⁷ kWh par Document).
+
+Coût hors cache `pageindex` / `llm_wiki` : **0,60** (`maj-petite`), **0,79** (`maj-lot`). Coût d'indexation complète hors cache (Exécution 6) : `pageindex` 0,0589 EUR, `llm-wiki` 0,0748 EUR. `pageindex` resynthétise à chaque mise à jour les résumés des nœuds du Document changé (hits du Cache : mêmes prompts), d'où l'écart entre coût réel et coût hors cache.
+
+### Qualité après mise à jour
+
+| Scénario | Configuration | Qualité base | Qualité après [IC 95 %] | juste / faux / abstention après | Fraîcheur | McNemar p (base → après) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `maj-petite` | `pageindex` | 0,28 | 0,56 [0,33 ; 0,78] | 8 / 3 / 7 | 0,60 | 0,06 |
+| `maj-petite` | `llm-wiki` | 0,44 | 0,50 [0,28 ; 0,72] | 8 / 8 / 2 | 0,40 | 1,00 |
+| `maj-petite` | `bm25` | 0,50 | 0,72 [0,50 ; 0,89] | 13 / 3 / 2 | 0,80 | 0,13 |
+| `maj-petite` | `agentic` | 0,33 | 0,39 [0,17 ; 0,61] | 7 / 11 / 0 | 0,40 | 1,00 |
+| `maj-lot` | `pageindex` | 0,15 | 0,50 [0,32 ; 0,68] | 16 / 7 / 11 | 0,52 | < 0,001 |
+| `maj-lot` | `llm-wiki` | 0,26 | 0,62 [0,44 ; 0,76] | 20 / 11 / 3 | 0,52 | < 0,001 |
+| `maj-lot` | `bm25` | 0,29 | 0,71 [0,56 ; 0,85] | 23 / 10 / 1 | 0,67 | < 0,001 |
+| `maj-lot` | `agentic` | 0,21 | 0,53 [0,38 ; 0,68] | 17 / 16 / 1 | 0,38 | < 0,001 |
+
+La Qualité de base est basse par construction : les Questions liées au Scénario portent sur des Documents ajoutés ou modifiés, absents de la base.
+
+Écart apparié `pageindex` − `llm-wiki`, phase `after_update` (bootstrap apparié, 95 %, `scripts/ecart_apparie.py`) : `maj-petite` **+0,06 [−0,22 ; +0,33]** (n = 18) ; `maj-lot` **−0,12 [−0,29 ; +0,06]** (n = 34).
+
+### Verdict selon la règle fixée avant les Exécutions (spec 10.6, commit `1fa9c51`)
+
+- Confirmée ? Non : le coût hors cache de `pageindex` n'est pas au plus la moitié de celui de `llm_wiki` (0,60 et 0,79), et la non-infériorité à 10 points n'est établie sur aucun Scénario (bornes basses −0,22 et −0,29).
+- Infirmée ? Non : `pageindex` coûte moins que `llm_wiki` sur les deux Scénarios, et aucun IC n'est entièrement sous −0,10.
+- **Non tranchée.** `pageindex` est moins cher à maintenir (de 21 à 40 % de moins par Document, hors cache), pas « bien moins » ; sa Qualité après mise à jour n'est ni démontrée égale ni démontrée inférieure, les IC (18 et 34 Questions) étant trop larges. Constat annexe : `bm25`, sans aucun coût de maintenance, a la meilleure Qualité après mise à jour sur les deux Scénarios.
+
+### Variante nemotron du lot : reportée
+
+`maintenance-doc-projet-lot-nemotron` n'est pas lancée : après l'Exécution 7, il reste 2,79 USD au plafond du lot (15 USD), sous les 4 USD exigés par le critère de 10.5 (estimation de la variante : environ 4,5 USD de Juge). L'effet du Generator n'est mesuré que sur le Mini-corpus (10.4, Exécution 3), où l'ordre `pageindex` > `llm_wiki` ne change pas.
+
+### Dépense du lot
+
+| Exécution | USD |
+| --- | --- |
+| 10.2 génération des Questions | 0,01 |
+| 10.4 Exécutions 1 à 4 | 3,69 |
+| 10.5 Exécutions 5 à 7 | 8,51 |
+| **Total** | **12,21 / 15** |
