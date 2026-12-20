@@ -1,7 +1,7 @@
 ---
 date: 2026-12-20
 scope: moderate
-status: proposed
+status: approved
 source: veille-agents-code/tests-pratiques/T22-ocria-nano/ (protocole.md, resultats.md)
 branch: planif/epic-11
 ---
@@ -103,8 +103,8 @@ Seul le Juge `claude-opus-5-5` est payant.
 
 - **Condition de l'économie `pypdfium2`** : le Cache de réponses partagé entre Configurations (`llm_cache.isoler_configurations: false`, écrit dans les Expériences) et la même référence donnée au Juge (`judges.reference_corpus`). Sans le Cache : 430 Réponses, environ 6,75 USD.
 - **Plus grosse Exécution** : 3 × 25 = 75 Réponses, environ 1,18 USD.
-- **Plafonds** : **2 USD par Exécution** ; **11 USD pour le lot** (environ deux fois l'estimation), proposé et à confirmer par Anaël. L'ancien plafond de 5 USD est sous l'estimation corrigée.
-- **Variante moins chère, à trancher par Anaël** : ne juger que `numerique` et la variante `ordinaire` (celle du verdict), et publier `propre` et `degrade` avec l'exactitude et le temps d'extraction seulement : 43 + 2 × 43 + 43 = 172 Réponses, environ 2,70 USD, plafond de 5 USD tenu.
+- **Plafonds** : **2 USD par Exécution** ; **11 USD pour le lot** (environ deux fois l'estimation), validé par Anaël le 2026-12-20 (option A). L'ancien plafond de 5 USD est sous l'estimation corrigée.
+- **Variante moins chère (option B), écartée par Anaël le 2026-12-20** : ne juger que `numerique` et la variante `ordinaire` (celle du verdict), et publier `propre` et `degrade` avec l'exactitude et le temps d'extraction seulement : 43 + 2 × 43 + 43 = 172 Réponses, environ 2,70 USD, plafond de 5 USD tenu.
 - **Accord** : aucune Exécution payante ne part sans l'accord d'Anaël, consigné au journal de `run-autonome.md`.
 
 ### 4.5 Choix techniques consignés (non soumis à arbitrage)
@@ -122,7 +122,7 @@ Seul le Juge `claude-opus-5-5` est payant.
 - **Jeu des scans** : les 43 Questions hors Scénario, avec leur `split` d'origine. Le Gel est écrit par le script sans nouveau tirage (un `questions geler` retirerait au sort les Types amputés).
 - **Commandes** : le banc n'a pas de commande `valider`. La validation est la première étape de `run` ; les tests appellent `validate_file`. Un lecteur non installé est refusé au préflight (code 4), pour que les Expériences livrées se valident en CI sans l'extra.
 
-### 4.6 Point à confirmer par Anaël à la relecture
+### 4.6 Lecture de la « variante avec tableaux » (confirmée par Anaël le 2026-12-20)
 
 **La « variante avec tableaux »** : j'ai lu l'arbitrage 2 comme une demande de tableaux dans les scans. Les deux Documents à tableaux du Mini-corpus (`atlas-vaelmor.md`, `registre-navires.md`) sont donc rendus en grilles tracées dans chaque variante. La page de résultats donne à part les Questions qui portent sur une page à tableau.
 
@@ -139,7 +139,7 @@ L'autre lecture serait un quatrième corpus, fait de Documents nouveaux riches e
   - un verdict rendu selon le critère ci-dessus, avec son IC ;
   - une page `docs/resultats-scans.md` publiée sans aucune sortie d'OCRia-nano ;
   - `git ls-files` sans fichier de `LIBRARIAN_BENCH_HOME`, et `garde_publication.py` qui passe ;
-  - une dépense sous le plafond accordé par Anaël (11 USD proposé) ;
+  - une dépense sous le plafond accordé par Anaël (11 USD) ;
   - la `v0.5.0` publiée après la recette.
 
 ## 6. Revue de la spec, 2026-12-20
@@ -172,7 +172,7 @@ Relue par `second-avis` (Haiku) puis `reviewer` (Opus), chaque constat vérifié
 Points qui reviennent à Anaël, sans bloquer le développement :
 - **Échantillon** : 43 Questions au lieu de 47. Le verdict « gardé » sera très probablement « à titre indicatif ».
 - ~~**Coût** : estimation ramenée à environ 2,32 USD (2,90 USD sans Cache partagé), plafond du lot inchangé à 5 USD.~~ Remplacé par la passe 2 (constat P2-1).
-- La lecture de la « variante avec tableaux » (§4.6) reste à confirmer.
+- La lecture de la « variante avec tableaux » (§4.6) : confirmée le 2026-12-20.
 
 ### Passe 2 (2026-12-20, `reviewer`, Opus)
 
@@ -192,10 +192,17 @@ Relecture des corrections de la passe 1 contre le code de `main` (`04c28cf`). V�
 | P2-10 | Nit | low | Champs gardés des Questions incomplets (`follow_up`, `cross_lingual`, `lang`, `answer_form`, `history`, `origin`) ; nom des Documents des Ancrages | Corrigé : tous les champs gardés, Ancrages vers `<nom>.pdf` |
 | P2-11 | Nit | low | Texte de référence des pages Markdown mal défini (« texte exact rendu ») | Corrigé : `pdf_text` de la page du corpus `texte`, test à 0,99 contre le Markdown source |
 | P2-12 | Nit | low | Temps CPU des sous-processus sous Windows (pas de temps des enfants terminés) ; préflight des lecteurs hors de la couche `llm` ; export OTLP | Corrigé : méthode à consigner ; contrôle dans `runner` ou `cli` ; aucun export OTLP dans les Expériences |
-| P2-13 | Nit | low | Le prompt du Juge part vers l'API Anthropic avec la Réponse (et le contexte pour `faithfulness`), dérivés des sorties d'OCRia-nano | Noté dans les règles communes : traitement, pas publication ; à confirmer par Anaël (ci-dessous) |
+| P2-13 | Nit | low | Le prompt du Juge part vers l'API Anthropic avec la Réponse (et le contexte pour `faithfulness`), dérivés des sorties d'OCRia-nano | Noté dans les règles communes : traitement, pas publication ; admis par Anaël le 2026-12-20 |
 
 Verdict de la passe 2 : **prête pour le développement** après ces corrections, sous réserve de l'accord de dépense (P2-1) avant le temps 3 de 11.3 ; aucun constat Important ouvert. Pas de troisième passe proposée.
 
 Points qui reviennent à Anaël (passe 2) :
 1. **Coût** : estimation corrigée à environ 5,40 USD (6,75 USD sans Cache). Option A : plafond du lot à 11 USD, les trois variantes jugées. Option B : seules `numerique` et `ordinaire` jugées, `propre` et `degrade` publiées sur l'exactitude et le temps : environ 2,70 USD, plafond de 5 USD tenu, mais sans Qualité pour les diagnostics. Recommandation : A, car la variante `degrade` est celle qui teste le point faible annoncé d'OCRia-nano.
 2. **Licence** : les prompts du Juge (Réponse générée depuis les sorties d'OCRia-nano) partent vers l'API Anthropic. La règle vise le dépôt public ; ce traitement par un tiers est-il admis par l'usage de recherche ? Recommandation : oui (aucune publication, aucune conservation dans le dépôt) ; sinon, juger `ocria-nano` sans le Critère `faithfulness`, ce qui ne retire pas la Réponse du prompt.
+
+## 7. Décisions d'Anaël après relecture (2026-12-20)
+
+1. **Coût** : option A retenue. Plafond du lot à 11 USD et 2 USD par Exécution ; les trois variantes de scans sont jugées. L'accord de lancer les Exécutions payantes reste à donner et à consigner dans `run-autonome.md` au moment de la mesure (story 11.3, temps 3).
+2. **Licence** : l'envoi des prompts du Juge à l'API Anthropic (Réponses tirées des sorties d'OCRia-nano, contexte pour `faithfulness`) est admis au titre de l'usage de recherche : c'est un traitement, pas une publication. La règle du dépôt public reste entière.
+3. **Tableaux** : la lecture du §4.6 est confirmée. Les tableaux du Mini-corpus sont rendus en grilles dans chaque variante, avec une ventilation à part des Questions sur page à tableau ; pas de corpus nouveau.
+4. **Échantillon** : 43 Questions, verdict probablement « à titre indicatif » : pris acte.
