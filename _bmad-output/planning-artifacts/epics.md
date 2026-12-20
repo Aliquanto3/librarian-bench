@@ -68,6 +68,11 @@ FR-57 : Jeu d'évaluation du `doc-projet` validé par un agent selon des critèr
 FR-58 : Section Maintenance du Rapport : coût, appels, tokens, énergie et durée du poste `update` par Document changé ; qualité par phase avec taux juste, faux et abstention (epic 10).
 FR-59 : Expériences de maintenance réelles sur le Mini-corpus et le `doc-projet` : `pageindex`, `llm_wiki`, `bm25_only`, `agentic` (epic 10).
 FR-60 : Mesure publiée (`docs/resultats-maintenance.md`, README) avec verdict sur l'hypothèse et limites ; `v0.4.0` après recette (epic 10).
+FR-61 : Lecteur `ocria_nano` : OCRia-nano par LiteParse épinglé (extra `liteparse`), CPU, sans réseau au parsing, modèle hors dépôt à empreinte vérifiée (epic 11).
+FR-62 : Sorties sous licence restreinte (`licence_sortie`) : garde à toute instanciation du lecteur et à tout chemin de sortie, Rapport sans texte, paquet d'annotation refusé, aucun fichier suivi par git qui en contienne (epic 11).
+FR-63 : Lecteur `docling` : version exacte, CPU, OCR forcé, modèles préchargés hors dépôt, licences relevées et figées (epic 11).
+FR-64 : Corpus de scans fabriqués depuis le Mini-corpus : trois variantes, graine fixée, texte de référence par page, Jeu dérivé (43 Questions hors Scénario), CC-BY-4.0 (epic 11).
+FR-65 : Mesure des lecteurs (temps CPU, mémoire, énergie, exactitude, Qualité dans une même chaîne), verdict selon le critère fixé avant les runs, page publiée ; `v0.5.0` après recette (epic 11).
 
 Hors MVP : FR-42 à FR-51 (phases 3 à 8).
 
@@ -189,8 +194,13 @@ Une FR qui court sur plusieurs epics est rattachée à l'epic qui la livre en en
 | FR-58 | 10 | Section Maintenance |
 | FR-59 | 10 | Expériences de maintenance réelles |
 | FR-60 | 10 | Mesure publiée |
+| FR-61 | 11 | Lecteur `ocria_nano` |
+| FR-62 | 11 | Sorties sous licence restreinte |
+| FR-63 | 11 | Lecteur `docling` |
+| FR-64 | 11 | Corpus de scans fabriqués |
+| FR-65 | 11 | Mesure des lecteurs et publication |
 
-Couverture : les 45 FR du MVP sont rattachées à un epic.
+Couverture : les 55 FR (45 du MVP, FR-56 à FR-65 des lots v0.4.0 et v0.5.0) sont rattachées à un epic.
 
 ## Liste des epics
 
@@ -243,6 +253,11 @@ Anaël lit des scores de qualité jugés par un Juge calibré (Opus 5.5), sur de
 Anaël lit, sur une documentation de projet réelle et sur le Mini-corpus, ce que coûte la mise à jour de chaque Architecture par Document changé et ce qu'elle fait à la qualité, et publie le verdict sur l'hypothèse « la navigation d'index coûte bien moins à maintenir qu'un LLM Wiki, à qualité égale ». Source : plan `veille-agents-code/synthese/plan-memoire-agents-2026-11-14.md`, étape 5.
 **FR couvertes :** FR-56 à FR-60 ; FR-53, FR-31 (poste `update`), FR-37 (règle de Famille).
 **Notes :** 10.4 et 10.5 sont des stories réelles (API, Ollama et GPU autorisés le 2026-11-14) ; 10.6 est mixte (recette de l'utilisateur avant push et release).
+
+### Epic 11 : Lecture des scans sur CPU (lot v0.5.0)
+Anaël sait, sur des scans fabriqués à texte de référence connu et dans une même chaîne de RAG, si OCRia-nano (LiteParse) est un bon lecteur « CPU léger » face à Docling et à `pdf_text`, selon un critère fixé avant les runs, sans qu'aucune sortie du modèle n'entre dans le dépôt public. Source : test T22 de la veille (`veille-agents-code/tests-pratiques/T22-ocria-nano/`) ; proposition `planning-artifacts/sprint-change-proposal-2026-12-20.md`.
+**FR couvertes :** FR-61 à FR-65 ; FR-2, FR-5, FR-6, FR-13, FR-32, NFR-1, NFR-4.
+**Notes :** code après la recette et la publication de la `v0.4.0`. 11.1 et 11.2 sont à risque (licences) ; 11.1 se fait en deux temps ; 11.3 est mixte, en quatre temps (temps 3 payant sur accord d'Anaël, temps 4 recette avant push et release).
 
 ## Epic 1 : Un banc configurable, mesuré et testable sans réseau
 
@@ -2789,3 +2804,240 @@ So that la mesure serve à la note client sans que j'aie à la réécrire.
 **Given** `recette-v0.4.0.md` (étapes courtes : relire la page, contrôler 10 Questions tirées au hasard du `doc-projet`, rejouer le Rapport d'un `run_id`)
 **When** l'utilisateur a fait la recette et l'accepte
 **Then** `main` est poussé, le tag annoté `v0.4.0` et la release avec notes sont publiés ; avant son accord, rien de cela n'est fait (`attente humaine`)
+
+## Epic 11 : Lecture des scans sur CPU (lot v0.5.0)
+
+Ajouté le 2026-12-20 d'après le test T22 de la veille (`veille-agents-code/tests-pratiques/T22-ocria-nano/`, protocole et résultats de la phase 0) ; proposition `planning-artifacts/sprint-change-proposal-2026-12-20.md`. Question : **OCRia-nano (32 M de paramètres en ONNX, exécuté par LiteParse) est-il un bon lecteur « CPU léger » pour des scans ?** Phase 0 : LiteParse `2.26.0` (SHA `6269ef2`) n'appelle pas LlamaCloud et coupe la télémétrie d'ONNX Runtime ; sur les 4 PDF du Mini-corpus, `pdf_text` (pypdfium2) est exact et environ 300 fois plus rapide ; OCRia-nano sur pages rendues en image à 200 dpi atteint 0,984 à 0,995 (ratio difflib sur les mots normalisés) à environ 1,5 s par page sur CPU. Le banc n'a ni lecteur Docling (l'extra `docling` est déclaré, sans Parser) ni scan : l'epic ajoute les deux lecteurs, un corpus de scans fabriqués et la mesure réelle. MarkItDown, prévu au protocole T22, n'est pas retenu (arbitrage du 2026-12-20 : trois stories).
+
+Règles communes aux stories de l'epic 11 :
+- **Calendrier** : stories écrites le 2026-12-20 ; aucun code avant la recette et la publication de la `v0.4.0` (story 10.6, en attente humaine depuis le 2026-11-15). Planification sur la branche `planif/epic-11`.
+- **Licence d'OCRia-nano** (poids sous OpenRAIL-M modifiée, licence non OSI) : usage de recherche autorisé ; aucun poids ni aucune sortie du modèle dans le dépôt public. Sont des sorties, avec tout ce qui en dérive : texte extrait, cache de parsing, caches d'index (Passages, vecteurs, résumés), prompts et Réponses du Cache de réponses, `answers.jsonl`, verdicts et justifications des Juges, paquet d'annotation, extraits cités dans un Rapport, une page ou un compte rendu. Une erreur de lecture se décrit par sa catégorie et son nombre, jamais par citation. Seuls les scores, les temps, la mémoire et l'énergie sont publiés. Mécanismes : FR-62, garde de licence et Rapport (story 11.1, temps 2), garde de publication des fichiers suivis par git (story 11.3, temps 2). Les prompts du Juge (Réponse, et contexte pour le Critère `faithfulness`) partent vers l'API Anthropic : c'est un traitement, pas une publication ; le texte de référence donné au Juge vient du corpus `texte`, jamais d'un lecteur (story 11.3).
+- **Licence de sortie d'un lecteur** : champ `licence_sortie` de son entrée dans `src/librarian_bench/defaults/lecteurs.yaml` (nom de la licence, ou `null`), exposé par l'attribut de classe `licence_sortie` du Parser (absent = `None`). Le fichier est figé dans la story qui livre le lecteur ; `installer` le compare au modèle téléchargé et ne le réécrit jamais.
+- **Réseau** : aucune clé LlamaCloud, jamais le mode serveur d'OCR de LiteParse (`--ocr-server-url`). Les modèles (et, pour LiteParse, ONNX Runtime) se téléchargent par `librarian-bench installer`, hors du dépôt, avec empreinte SHA-256 vérifiée, jamais pendant les tests ni pendant le parsing (NFR-1). Suite par défaut sans réseau. Tests réels marqués `real_local` (marqueur existant de `pyproject.toml`, exclu par défaut), sautés si l'extra ou le modèle manque, lancés au moins une fois avant `done` par `uv run pytest -q -m real_local tests/real/test_real_<lecteur>.py`. Ce marqueur rouvre les sockets (`tests/conftest.py`) : ces tests les referment eux-mêmes (`pytest_socket.disable_socket()`) avant de parser.
+- **CPU seul** : l'extraction tourne GPU désactivé (`CUDA_VISIBLE_DEVICES` vide, ONNX Runtime limité à `CPUExecutionProvider`, Docling sur `device: cpu`) ; les Exécutions de l'epic sont au profil `cpu` (`num_gpu: 0`).
+- **Contrat des lecteurs** : celui de `components/parsers/pdf_text.py`. Format `pdf` ; un Block `text` et un Ancrage `<doc_id>#p<page>` par page, pages numérotées dès 1, Ancrage présent même pour une page sans texte (alors sans Block) ; texte passé par `normaliser` ; `ValueError` pour un PDF illisible (AD-5). Enregistrement par `@register("parser", …)` dans le registre de composants (FR-2). Import de la bibliothèque différé : le registre se charge et `librarian-bench registre` liste le lecteur sans l'extra.
+- **Réglages et `version` des lecteurs** : `Params` vide (`extra="forbid"`), comme `pdf_text`. Les réglages (OCR forcé, résolution, tableaux, threads) sont des constantes du module, écrites dans `version` avec la version de la bibliothèque et la révision du modèle ; changer l'une d'elles invalide le cache de parsing et la clé d'index (AD-10, `versions_parsers`). Raison : l'ingestion instancie un Parser avec ses `Params` par défaut et range son cache par nom de Parser (`corpus/ingest.py`, `corpus/scenario.py`) ; câbler des `Params` de Parser toucherait le runner et toutes les clés de cache, sans besoin pour la mesure. `pdf_text` garde `version = "1"` (pypdfium2 borné par `uv.lock`).
+- **Validation et préflight** : le banc n'a pas de commande `valider`. La validation est la première étape de `librarian-bench run` (code 2, avant tout appel) ; les tests appellent `validate_file`. Un extra ou un modèle de lecteur absent est une dépendance manquante : refus au préflight de `run` (code 4, `contracts.md` §8), avant tout parsing, pour que les Expériences livrées se valident en CI sans l'extra.
+- **Dépense** : seul le Juge (`claude-opus-5-5`) est payant. Plafond du lot 11 USD (proposé le 2026-12-20, à confirmer par Anaël avec l'accord de dépense ; voir l'estimation de la story 11.3), 2 USD par Exécution (`budget.per_run`). Aucune Exécution payante sans accord d'Anaël, consigné au journal de `run-autonome.md` avant la première Exécution de la story 11.3 (temps 3) ; dépense tenue dans ce même fichier.
+- Chaque story met à jour les sections de `contracts.md` qu'elle touche, et la règle d'imports d'AD-1 (« Seuls … importent ») pour toute nouvelle bibliothèque, reprise par le contrat `import-linter`.
+
+**Exigences ajoutées :**
+FR-61 : Lecteur `ocria_nano` : OCRia-nano exécuté par LiteParse à version épinglée (extra optionnel `liteparse`), sur CPU, sans réseau ni clé au parsing ; modèle et ONNX Runtime installés hors du dépôt par `librarian-bench installer`, empreintes vérifiées ; contrat des lecteurs PDF.
+FR-62 : Sorties sous licence restreinte : un lecteur déclare `licence_sortie` (`lecteurs.yaml`) ; toute ingestion (cache compris) ou instanciation d'un tel Parser par le banc est refusée si `LIBRARIAN_BENCH_HOME` est dans un arbre git sans y être ignoré ; une commande qui écrit hors de `LIBRARIAN_BENCH_HOME` un fichier dérivé de ses sorties applique la même garde à ce chemin ; le Rapport le signale et n'imprime aucun texte de ces Configurations ; le paquet d'annotation les refuse ; avant chaque commit de l'epic, aucun fichier suivi ne contient de texte propre à ses sorties.
+FR-63 : Lecteur `docling` : Docling à version exacte (extra `docling`), CPU seul, OCR forcé, modèles préchargés hors du dépôt et parsing hors ligne ; licence de chaque modèle relevée et figée dans `lecteurs.yaml`.
+FR-64 : Corpus de scans fabriqués : les 20 Documents du Mini-corpus mis en PDF à couche texte (corpus `texte`, référence du Juge et de la Configuration `numerique`), puis rendus en images et dégradés en trois variantes par un générateur reproductible (graine fixée), texte de référence exact par page, Jeu dérivé du Mini-corpus (43 Questions hors Scénario, Ancrages de titres convertis en pages, splits gardés), licence CC-BY-4.0.
+FR-65 : Mesure des lecteurs : temps CPU, mémoire de pointe, énergie et exactitude de l'extraction ; qualité de réponse dans une même chaîne pour `pdf_text`, `docling` et `ocria_nano` ; verdict selon le critère fixé avant les runs ; page publiée sans aucune sortie d'OCRia-nano ; `v0.5.0` après recette.
+
+**Critère fixé avant les runs (FR-65, 2026-12-20) :**
+- *Jeu* : les 43 Questions du Mini-corpus sans `scenario_target` (18 dev, 25 test). Les 4 Questions de Scénario (q-044 à q-047) sont retirées : leur réponse n'existe qu'après la mise à jour, absente des scans.
+- *Qualité* : au sens du Rapport (`report.scores.qualite`) : part des Questions dont la Réponse est jugée juste, ou, pour une Question sans réponse dans le corpus, dont l'abstention est jugée correcte ; Condition standard, Questions non contaminées, Réponses `ok`.
+- *Écart* : Qualité de `docling` moins Qualité de `ocria-nano`, apparié sur les Questions communes notées, en points de pourcentage, sur la variante principale `ordinaire`, splits dev et test réunis (43 Questions au plus). La réunion est permise ici parce qu'aucun réglage n'est fait sur dev : les réglages des lecteurs sont figés par les specs de 11.1 et 11.2 avant tout run. Avec 43 Questions, une Question vaut 2,3 points : le critère tolère 2 Questions d'écart (4,7 points), pas 3 (7,0 points).
+- *Rapport de temps* : temps CPU d'extraction de `docling` divisé par celui de `ocria_nano`, sur toute la variante `ordinaire`, chargement des modèles compris, médiane de 3 répétitions.
+- **OCRia-nano est gardé si l'Écart vaut au plus 5 points et le Rapport de temps au moins 3** ; sinon il est écarté. L'IC à 95 % de l'Écart est publié : `stats.bootstrap.paired_bootstrap`, rééchantillonnages et confiance de l'Expérience (`stats`), graine `graine_derivee(seed de l'Expérience, "docling", "ocria-nano", "scans")`. Si sa borne haute dépasse 5 points, le verdict « gardé » est dit « gardé, à titre indicatif ». Avec 43 Questions, c'est le cas attendu : un IC apparié y couvre plusieurs Questions de part et d'autre de l'Écart.
+- Exemples recalculés : Docling 30/43 = 69,8 %, OCRia-nano 28/43 = 65,1 %, Écart 4,7 points ; temps CPU 120 s contre 35 s, Rapport 3,43 : gardé. OCRia-nano à 27/43 = 62,8 % : Écart 7,0 points, écarté quel que soit le temps. 28/43 avec 45 s : Rapport 2,67, écarté. Un Écart négatif (OCRia-nano meilleur) tient le critère de qualité.
+- Les variantes `propre` et `degrade` sont des diagnostics : elles sont publiées, sans verdict. Si OCRia-nano est gardé, de vrais scans du domaine public viennent dans un lot ultérieur (hors epic).
+
+**Dépendances :** en série, car chaque étape touche `pyproject.toml` et `uv.lock` : 11.1 temps 1 ; 11.1 temps 2 ← temps 1 ; 11.2 ← 11.1 temps 2 (aussi `defaults/lecteurs.yaml`, `installer`, `docs/lecteurs.md`) ; 11.3 temps 1 ← 11.2 (Pillow déclaré dans le groupe `dev`) ; 11.3 temps 2 ← temps 1 ; temps 3 ← temps 2 ; temps 4 ← temps 3. Chaque temps passe par `dev-story` → `second-avis` → `reviewer`.
+
+### Story 11.1 : Lecteur OCRia-nano via LiteParse
+
+As a Anaël,
+I want lire des PDF scannés avec OCRia-nano sur CPU, sans service distant,
+So that je compare un lecteur OCR léger aux autres lecteurs du banc dans la même chaîne, sans jamais publier ses sorties.
+
+**Risque :** à risque (licence du modèle, publication) — spec relue avant le code (second avis et revue du 2026-12-20). Deux temps, chacun avec son passage `dev-story` → `second-avis` → `reviewer` : temps 1, lecteur, installation et préflight (trois premiers critères et test réel) ; temps 2, garde de licence, Rapport et paquet d'annotation (deux derniers critères). Jusqu'au temps 2, `ocria_nano` n'est nommé par aucune Expérience livrée.
+
+**Exigences :** FR-61, FR-62 ; FR-2, FR-6, NFR-1, NFR-4 ; AD-1, AD-5, AD-10 ; `contracts.md` §2 (`Parser`), §5 (dossiers de `LIBRARIAN_BENCH_HOME`), §7 (Rapport), §8 (`installer`, préflight, `annotations`).
+
+**Noms à créer :** `src/librarian_bench/components/parsers/ocria_nano.py` (`@register("parser", "ocria_nano")`, `Params` vide ; constantes : OCR forcé sur chaque page, rendu à 200 dpi) ; extra `liteparse = ["liteparse==2.26.0"]` de `pyproject.toml` ; `src/librarian_bench/defaults/lecteurs.yaml` (par lecteur : bibliothèque et version, modèle et révision, empreintes SHA-256 des fichiers du modèle et d'ONNX Runtime, licence, `licence_sortie`) ; option `librarian-bench installer --lecteur ocria_nano` ; attribut de classe de Parser `licence_sortie: str | None` ; `src/librarian_bench/corpus/garde_licence.py` (dans `corpus`, que `runner` importe : la couche `corpus` ne peut pas importer `runner` ; même logique fail-closed que `_verifier_droits` de `corpus/declare.py`, AD-19 : `git check-ignore`, puis `git ls-files` vide sous le dossier, git introuvable dans un dépôt = refus) ; fonction `instancier_parser` de `corpus/ingest.py`, seule voie d'instanciation d'un Parser par le banc (remplace `cls(cls.Params(), None)` dans `ingest` et `corpus/scenario.py`), qui applique la garde ; la garde est aussi appelée à l'entrée d'`ingest` pour chaque Parser résolu, avant la lecture du cache de parsing (un cache plein n'instancie rien et ne doit pas l'éviter : `rapport` relit toujours le Corpus par le cache), et par `rejuger`, qui n'ingère pas mais écrit verdicts et justifications ; le contrôle d'extra et de modèle du préflight vit dans `runner` ou `cli` (la couche `llm`, où est `preflight`, ne voit pas les Parsers) ; `docs/lecteurs.md` (licences, domaines contactés à l'installation, règle de publication) ; `tests/unit/components/test_ocria_nano.py`, `tests/unit/corpus/test_garde_licence.py`, `tests/real/test_real_ocria_nano.py`. Tests à réaligner : ceux qui figent la sortie de `librarian-bench registre` et l'en-tête du Rapport.
+
+**À trancher dans la spec :** appel par l'API Python de LiteParse ou par le binaire `lit` de l'extra en sous-processus, selon ce qu'offre la version épinglée (le choix est consigné dans le module ; un sous-processus est compté dans le temps CPU de la story 11.3) ; empreintes SHA-256 des fichiers de `ocria-nano@1.5.2` et d'ONNX Runtime relevées une fois et figées dans `lecteurs.yaml` ; dossier du modèle (défaut de LiteParse ou `<LIBRARIAN_BENCH_HOME>/modeles/`), toujours hors d'un chemin suivi par git.
+
+**Acceptance Criteria:**
+
+**Given** un PDF de 3 pages et un moteur LiteParse remplacé par un faux qui rend « A », « » et « C »
+**When** on parse avec `ocria_nano`
+**Then** le `ParsedDocument` a le format `pdf`, 3 Ancrages `<doc_id>#p1` à `#p3` et 2 Blocks `text` (pages 1 et 3), texte passé par `normaliser`, comme `pdf_text` ; un PDF illisible lève `ValueError`
+**And** la `version` du lecteur contient `liteparse 2.26.0`, `ocria-nano 1.5.2` et `200dpi`, et la changer change la clé d'index (AD-10) ; une Configuration qui donne des `params` à `ocria_nano` est refusée à la validation (code 2)
+
+**Given** l'extra `liteparse` absent, ou le modèle absent ou d'empreinte différente
+**When** on lance `librarian-bench run` sur une Expérience qui nomme `ocria_nano`
+**Then** la validation passe (`validate_file` aussi), puis le préflight la refuse (code 4) avant tout parsing et tout appel, avec la commande à lancer (`uv sync --extra liteparse` ou `librarian-bench installer --lecteur ocria_nano`)
+**And** `librarian-bench registre` liste toujours `ocria_nano`, avec sa `licence_sortie`
+
+**Given** `librarian-bench installer --lecteur ocria_nano`
+**When** le modèle et ONNX Runtime sont téléchargés (par `lit models pull`, sans clé)
+**Then** chaque fichier est comparé à `lecteurs.yaml` ; un écart supprime le fichier et sort en code 1 avec les deux empreintes ; un dossier cible dans un arbre git sans être ignoré est refusé ; `lecteurs.yaml` n'est jamais réécrit
+
+**Given** l'extra et le modèle installés
+**When** le test `real_local` `test_real_ocria_nano` referme les sockets puis parse la page d'`affiche-regate.pdf` rendue en image à 200 dpi par le test
+**Then** aucun appel réseau n'a lieu, ONNX Runtime n'utilise que `CPUExecutionProvider`, et le ratio difflib des mots normalisés contre `corpora/minicorpus/pdf-src/affiche-regate.txt` vaut au moins 0,95 (phase 0 : 0,993) ; le test n'affiche ni n'écrit le texte extrait
+
+**Given** un Parser à `licence_sortie` non nulle et un `LIBRARIAN_BENCH_HOME` situé dans un arbre git sans y être ignoré (`git check-ignore`), ou ignoré mais contenant un fichier suivi
+**When** on lance `librarian-bench run`, sa reprise, `rejuger`, `rapport`, `calibrer`, `corpus profiler --parser` ou `corpus paliers` avec ce Parser, ou qu'on appelle `ingest` (cache de parsing vide comme déjà rempli) ou `instancier_parser`
+**Then** chacun est refusé (code 2 en ligne de commande, `ConfigError` en Python) avant tout parsing et toute écriture, avec le chemin et la licence ; un dossier ignoré sans fichier suivi, ou hors de tout arbre git, est accepté ; un chemin de sortie hors de `LIBRARIAN_BENCH_HOME` (`corpus profiler --sortie`, `calibrer --sortie`) passe par la même garde
+**And** `run` la vérifie dès la validation, avant le préflight
+
+**Given** une Exécution au Faux LLM avec un faux moteur `ocria_nano` dont le texte extrait contient une phrase sentinelle
+**When** on produit le Rapport et qu'on demande le paquet d'annotation
+**Then** l'en-tête du Rapport porte « Sorties sous licence restreinte (<licence>) : ne publier que les scores, temps, mémoire et énergie », aucun fichier du dossier du Rapport ne contient la sentinelle, et l'export du paquet d'annotation refuse ces Configurations (code 2, message qui les nomme)
+
+### Story 11.2 : Lecteur Docling
+
+As a Anaël,
+I want lire des PDF, scannés ou non, avec Docling sur CPU,
+So that OCRia-nano se compare à la référence de lecture de documents prévue au cadrage (niveau 4, « Formats »).
+
+**Risque :** à risque (licences des modèles téléchargés par Docling) — relue avec l'epic le 2026-12-20.
+
+**Exigences :** FR-63, FR-62 ; FR-2, FR-6, NFR-1 ; AD-1, AD-5, AD-10 ; `contracts.md` §2, §8.
+
+**Noms à créer :** `src/librarian_bench/components/parsers/docling.py` (`@register("parser", "docling")`, `Params` vide ; constantes : OCR de pleine page forcé, tableaux reconnus, nombre de threads) ; extra `docling` épinglé à une version exacte (celle d'`uv.lock` au début de la story : `2.140.0` le 2026-12-20) ; entrée `docling` de `defaults/lecteurs.yaml` (modèles, révisions, empreintes, licences, `licence_sortie`) ; option `librarian-bench installer --lecteur docling` ; section Docling de `docs/lecteurs.md` ; `tests/unit/components/test_docling.py`, `tests/real/test_real_docling.py`.
+
+**À trancher dans la spec :** moteur d'OCR de Docling sur CPU (proposé : RapidOCR sur ONNX Runtime, sans installation système ; EasyOCR tire torch, Tesseract exige un binaire système) ; texte d'une page (ordre de lecture, tableaux écrits en Markdown dans le Block de la page) ; nombre de threads, fixé dans le module et dans `version`, le même à chaque mesure ; licence de chaque modèle, relevée par le développeur sur sa fiche et figée dans `lecteurs.yaml`.
+
+**Acceptance Criteria:**
+
+**Given** un convertisseur Docling remplacé par un faux qui rend 3 pages dont une vide
+**When** on parse avec `docling`
+**Then** le contrat des lecteurs est tenu comme en 11.1 (Ancrages, Blocks, `normaliser`, `ValueError`), et la `version` contient la version de Docling, la révision de chaque modèle et les réglages
+
+**Given** l'extra `docling` absent ou ses modèles absents
+**When** on lance `librarian-bench run` sur une Expérience qui nomme `docling`
+**Then** le préflight la refuse (code 4) avec la commande à lancer, comme en 11.1
+
+**Given** les licences des modèles figées dans `lecteurs.yaml`
+**When** on les compare à la liste blanche SPDX de la story 8.1
+**Then** si l'une n'y est pas, l'entrée `docling` porte une `licence_sortie` et la garde de 11.1 s'applique, sinon `null` ; un test le vérifie sur le fichier livré ; `docs/lecteurs.md` reprend chaque licence
+
+**Given** `librarian-bench installer --lecteur docling`
+**When** les modèles sont téléchargés dans un dossier hors du dépôt
+**Then** leurs empreintes sont comparées à `lecteurs.yaml` (écart : fichier supprimé, code 1) ; le fichier n'est jamais réécrit
+
+**Given** les modèles installés et `CUDA_VISIBLE_DEVICES` vide
+**When** le test `real_local` `test_real_docling` referme les sockets puis parse la page d'`affiche-regate.pdf` rendue à 200 dpi, puis le PDF d'origine
+**Then** aucun téléchargement ni appel réseau n'a lieu (dossier des modèles passé à Docling, `HF_HUB_OFFLINE=1`), Docling tourne sur `cpu`, et le ratio de mots contre `pdf-src/affiche-regate.txt` vaut au moins 0,95 sur l'image comme sur le PDF d'origine
+
+### Story 11.3 : Corpus de scans et mesure réelle (mixte)
+
+As a Anaël,
+I want des scans fabriqués à texte de référence connu, puis la mesure des trois lecteurs dans une même chaîne,
+So that je décide, sur le critère fixé avant les runs, si OCRia-nano est un bon lecteur CPU léger pour des scans.
+
+**Risque :** à risque (publication de résultats d'un modèle sous licence restrictive). Quatre temps, chacun avec son passage `dev-story` → `second-avis` → `reviewer` : temps 1, corpus et Jeu (sans réseau) ; temps 2, outils de mesure (sans réseau) ; temps 3, mesure réelle (payante : Juge, sur accord d'Anaël) ; temps 4, publication et recette (humain).
+
+**Exigences :** FR-64, FR-65, FR-62 ; FR-5 et story 8.1 (licences), FR-13 (dev et test), FR-32 (énergie), FR-37 (règle de Famille) ; stories 4.10 (statistiques), 10.6 (`scripts/ecart_apparie.py`) ; FR-39 du portfolio (SemVer, tag annoté, release).
+
+**Variantes de scans** (paramètres figés avant les runs) :
+
+| Variante | Rendu | Bruit gaussien (écart type sur 255) | Inclinaison (tirage uniforme) | Autre | JPEG (qualité) |
+|---|---|---|---|---|---|
+| `texte` (référence, pas un scan) | PDF à couche texte, non rendu en image | — | — | les 4 PDF d'origine copiés tels quels, les 16 Markdown composés par fpdf2 | — |
+| `propre` | 200 dpi, niveaux de gris | 0 | 0° | — | 90 |
+| `ordinaire` (principale) | 200 dpi, niveaux de gris | 8 | ±1,5° | — | 50 |
+| `degrade` | 150 dpi, niveaux de gris | 20 | ±3° | flou gaussien de rayon 1 px | 25 |
+
+Les tableaux Markdown du Mini-corpus (`atlas-vaelmor.md`, 18 lignes ; `registre-navires.md`, 7 lignes) sont rendus en grilles tracées dans chaque variante : c'est la variante « avec tableaux » de l'arbitrage du 2026-12-20, lue par une ventilation des Questions dont un Ancrage de référence tombe sur une page à tableau.
+
+#### Temps 1 : corpus et Jeu (sans réseau)
+
+**Noms à créer :** `scripts/fabriquer_scans.py` (`--graine 42 [--variantes propre,ordinaire,degrade] [--verifier]`) ; `pillow` déclaré dans le groupe `dev` de `pyproject.toml` (aujourd'hui transitif par fpdf2) ; `corpora/scans/corpus-texte.yaml`, `corpus-propre.yaml`, `corpus-ordinaire.yaml`, `corpus-degrade.yaml` (`path` : `texte/`, `propre/`, `ordinaire/`, `degrade/`, dossiers produits par le script et ignorés par git : des images de pages sont trop lourdes pour le dépôt ; leur taille totale est écrite dans le journal du script) ; `corpora/scans/empreintes.sha256`, `corpora/scans/reference/<nom>.p<n>.txt` (texte de référence de chaque page), `corpora/scans/pages-tableaux.txt` et `corpora/scans/questions.yaml`, tous suivis par git ; `tests/test_fabriquer_scans.py`.
+
+**Acceptance Criteria:**
+
+**Given** les 20 Documents du Mini-corpus
+**When** on lance `scripts/fabriquer_scans.py --graine 42`
+**Then** `texte/` reçoit un PDF à couche texte par Document (`<nom>.pdf`, même base que le `source_path` : PDF d'origine copié, Markdown composé par fpdf2 avec la police DejaVu du dépôt), et chaque variante de scan un PDF image par Document, sans couche texte (`pdf_text` en extrait 0 caractère) : chaque page de `texte/` rendue par pypdfium2, puis dégradée selon le tableau des variantes, mêmes pages dans les quatre dossiers, avec des tirages issus de la seule graine et des dates de PDF fixées (comme `scripts/make_minicorpus_pdfs.py`)
+**And** deux exécutions sur le même poste rendent des fichiers identiques octet pour octet, sans appel réseau ; `--verifier` compare à `empreintes.sha256` (relevées sur le PC de mesure, versions d'`uv.lock`) et liste les écarts ; sur un autre système, un écart d'octets (encodeur JPEG) est signalé sans invalider la mesure, dont la référence est le texte de `reference/`
+**And** le test de la suite par défaut fabrique une seule page deux fois et compare les octets
+
+**Given** les pages composées
+**When** le script écrit `reference/`
+**Then** chaque fichier porte le texte que `pdf_text` extrait de la même page de `texte/` (donc passé par `normaliser`) ; un test vérifie, sur une page Markdown composée, que ce texte contient les mots du Markdown source de la page dans leur ordre (ratio difflib des mots au moins 0,99)
+
+**Given** `corpora/minicorpus/questions.yaml` (47 Questions : 18 dev, 29 test, dont 4 à `scenario_target`, toutes en test)
+**When** le script écrit `corpora/scans/questions.yaml`
+**Then** il contient les 43 Questions sans `scenario_target` (18 dev, 25 test), `corpus_id: minicorpus-scans` ; chacune garde tous ses champs (identifiant, texte, Type, langue, `follow_up`, `cross_lingual`, réponse de référence, `answer_form`, statut, `split`, `contaminated_by`, `history`, `origin`) sauf ses Ancrages : chaque Ancrage vise le `<nom>.pdf` du Document, et chaque Ancrage par `headings` devient le ou les Ancrages `page` où le texte de sa section est rendu
+**And** le Gel est écrit par le script sans nouveau tirage : `split` copié, `freeze` calculé par `evalset.freeze.empreinte` (graine 42, `dev_ratio` du Mini-corpus, instant fixé), car `questions geler` retirerait au sort les Types amputés des Questions de Scénario ; `questions controler` passe sur les quatre corpus et `verify_frozen` accepte le fichier
+
+**Given** les quatre `corpus-*.yaml`
+**When** on les déclare
+**Then** chacun porte `corpus_id: minicorpus-scans` (celui du Jeu, que `questions controler` exige ; les clés d'index se distinguent par l'empreinte du Corpus), `license: CC-BY-4.0`, `publishable: true`, les métadonnées de `documents:` du Mini-corpus renommées en `.pdf`, et l'en-tête « Produit par scripts/fabriquer_scans.py (graine 42) à partir de corpora/minicorpus : ne pas modifier à la main » ; la liste blanche de la story 8.1 les accepte ; `librarian-bench corpus profiler --parser pdf_text` passe
+
+**Given** un corpus de PDF image dont `pdf_text` n'extrait aucun texte (une page fabriquée par le test)
+**When** on lance une Exécution `naive_rag` au Faux LLM et au faux embedder
+**Then** elle finit sans planter, chaque Question reçoit une Réponse (contexte vide) ; si la chaîne échoue sur un Corpus sans Passage, le correctif fait partie de ce temps
+
+**Given** les pages à tableau
+**When** le script écrit `pages-tableaux.txt`
+**Then** il liste ces pages et le nombre de Questions dont un Ancrage de référence y tombe ; sous 5 Questions, la page de résultats dira qu'elle ne conclut pas sur les tableaux
+
+#### Temps 2 : outils de mesure (sans réseau)
+
+**Noms à créer :** `scripts/mesurer_extraction.py` (`--corpus <corpus.yaml> --parser <nom> [--repetitions 3] --sortie <json>`) ; `scripts/garde_publication.py` ; clé d'Expérience `judges.reference_corpus` (chemin d'un `corpus.yaml`, défaut absent) ; `experiments/scans-numerique-dev.yaml` et `-test.yaml` (corpus `corpora/scans/corpus-texte.yaml`, Jeu `corpora/scans/questions.yaml`, une Configuration `numerique` sur `pdf_text`) ; `experiments/scans-<variante>-dev.yaml` et `-test.yaml` pour `propre`, `ordinaire` et `degrade`, chacune avec trois Configurations `pypdfium2` (`pdf_text`), `docling` et `ocria-nano` ; options de `scripts/ecart_apparie.py` : `--runs` (plusieurs dossiers d'Exécution, Questions réunies ; même `seed` et même bloc `stats` exigés, refus sinon), `--phase base` accepté sans Scénario (graine sans `scenario_id` : `graine_derivee(seed, a, b, "scans")`), `--temps-a <json> --temps-b <json>` (JSON de `mesurer_extraction.py`, Rapport de temps et verdict du critère) ; `tests/test_experiences_scans.py`, `tests/test_garde_publication.py`, `tests/unit/runner/test_reference_corpus.py`.
+
+Chaîne commune aux Configurations : `naive_rag` (k = 5), embedder `multilingual-e5-small` sur CPU, Generator `qwen3.5:4b` au profil `cpu` (`num_gpu: 0`), Juge unique `claude-opus-5-5` (calibration `corpora/minicorpus/calibration/opus.json`, story 9.5), `judges.reference_corpus: ../corpora/scans/corpus-texte.yaml` dans les huit Expériences, `budget.per_run` à 2 USD, `llm_cache.isoler_configurations: false` écrit explicitement (le Cache de réponses partagé sert l'économie du temps 3), aucun export OTLP. Le parsing des Exécutions passe par le cache de parsing : le coût de l'extraction se lit dans `mesurer_extraction.py`, pas dans le Rapport.
+
+**Pourquoi `judges.reference_corpus` :** aujourd'hui, le runner donne au Juge comme `reference_texts` le texte des Ancrages de référence lu par le Parser de la Configuration (`runner/execute.py`, `_corpus_de_phase`). Sur un scan, le Juge de `pypdfium2` recevrait des textes vides et celui d'`ocria-nano` les sorties d'OCRia-nano, erreurs de lecture comprises : la Qualité ne serait pas jugée sur la même référence d'un lecteur à l'autre. Avec la clé, les `reference_texts` viennent du Corpus nommé (Ancrage résolu par `doc`, `page`, `headings`), les identifiants d'Ancrage restant ceux de la Configuration.
+
+**Acceptance Criteria:**
+
+**Given** une Expérience à `judges.reference_corpus` dont le Parser de la Configuration rend une sentinelle à la place du texte d'un Ancrage de référence
+**When** on la lance au Faux LLM (`run`, reprise et `rejuger`)
+**Then** les `reference_texts` du Juge sont ceux du Corpus de référence (la sentinelle n'y figure pas) et les `reference_anchor_ids` ceux de la Configuration ; sans la clé, le comportement actuel est inchangé ; l'empreinte du Corpus de référence entre dans le manifeste (`inputs`) et une reprise ou un rejugement sur un Corpus de référence modifié est refusé (code 2) ; un Ancrage introuvable dans le Corpus de référence est refusé avant tout appel (code 2) ; `contracts.md` §4.4 et §5 sont mis à jour
+
+**Given** `mesurer_extraction.py` et un faux lecteur qui consomme environ 1 s de CPU dans un sous-processus
+**When** on le mesure
+**Then** le temps CPU compte le processus et ses sous-processus, y compris sous Windows (à 20 % près ; Windows ne rend pas le temps des enfants terminés : objet job ou relevé `psutil` des enfants avant leur fin, méthode consignée dans le script), avec le temps écoulé, la mémoire de pointe, l'énergie et sa méthode (`measure/`, profil `cpu`), le temps du premier Document (chargement des modèles) et l'exactitude (ratio difflib des mots normalisés contre `reference/`, pondéré par le nombre de mots) ; `psutil` est déclaré s'il sert (aujourd'hui transitif)
+**And** chaque répétition tourne dans un processus neuf, sans cache de parsing, `CUDA_VISIBLE_DEVICES` vide ; le script n'écrit que `--sortie`, dont le JSON ne contient que des identifiants et des nombres (la sentinelle du texte extrait n'y figure pas)
+
+**Given** les huit Expériences livrées
+**When** `tests/test_experiences_scans.py` les passe à `validate_file`
+**Then** elles passent (règle de Famille comprise), et leurs Configurations résolues ne diffèrent que par `parser`
+
+**Given** une sortie d'`ocria_nano` dans le cache de parsing et un fichier suivi par git
+**When** on lance `scripts/garde_publication.py` (avant chaque commit des temps 3 et 4, et à la recette)
+**Then** il refuse (code 1, fichier et ligne, sans citer le texte) tout fichier suivi ou indexé par git qui contient une suite de 8 mots normalisés présente dans une sortie d'un lecteur à `licence_sortie` (cache de parsing de `LIBRARIAN_BENCH_HOME`) et absente du texte de référence comme du Mini-corpus ; fichiers binaires sautés et comptés ; s'il ne trouve aucune sortie d'un tel lecteur, il sort en code 2 (« rien à comparer »), jamais en succès à vide ; il annonce le nombre de suites comparées et de fichiers lus ; un test de la suite par défaut le vérifie avec une sentinelle, et un autre qu'un fichier qui cite le texte de référence passe ; son passage est noté dans le compte rendu
+
+#### Temps 3 : mesure réelle (payante : Juge ; accord d'Anaël)
+
+**Noms à créer :** compte rendu `_bmad-output/implementation-artifacts/verifications-reelles-<date>-v0.5.0.md`.
+
+**Estimation de la dépense (Juge seul) :** environ 0,0157 USD par Réponse jugée et payée (un appel du Juge par Réponse, une passe). Mesure du lot v0.4.0 sur le Mini-corpus, comptée hors hits du Cache : Exécution `20261114-205316-5e2e1f`, 1,41 USD pour 144 − 54 = 90 jugements payés (0,0157) ; Exécution `20261114-204050-a9f2f0`, 0,97 USD pour 144 − 75 = 69 jugements payés (0,0141). Réponses jugées et payées : 43 (`numerique`) + 2 lecteurs × 3 variantes × 43 = 258 (`docling`, `ocria-nano`) + 43 (`pypdfium2` : aucun texte sur un scan, donc contexte vide, mêmes prompts et mêmes Réponses dans les trois variantes, et même référence du Juge, servis par le Cache après la première) = 344, soit environ 344 × 0,0157 = 5,40 USD. Si le Cache ne les servait pas : 430 Réponses, environ 6,75 USD. Plus grosse Exécution : 3 × 25 = 75 Réponses, environ 1,18 USD. Plafonds : 2 USD par Exécution ; 11 USD pour le lot (environ deux fois l'estimation), proposé et à confirmer par Anaël avec l'accord de dépense.
+
+**Acceptance Criteria:**
+
+**Given** le GPU désactivé et `ollama ps` vide
+**When** on lance `mesurer_extraction.py` sur les 3 variantes × 3 lecteurs × 3 répétitions
+**Then** le compte rendu donne, par variante et par lecteur, la médiane du temps CPU, le temps écoulé, les pages par seconde, la mémoire de pointe, l'énergie et l'exactitude
+
+**Given** l'accord d'Anaël consigné au journal de `run-autonome.md`
+**When** on lance les huit Exécutions, `numerique` d'abord
+**Then** chacune finit `completed` ou `completed_with_errors` avec moins de 10 % de Réponses en erreur, sous 2 USD, et le lot reste sous le plafond accordé par Anaël ; les Réponses `pypdfium2` des deuxième et troisième variantes sont servies par le Cache (aucun coût de Juge) ; dépense, durée et erreurs sont consignées dans le compte rendu et dans `run-autonome.md` ; une Exécution arrêtée au plafond est reprise (story 4.8) ou reportée avec sa cause
+
+**Given** les Exécutions dev et test de la variante `ordinaire` et les JSON de `mesurer_extraction.py`
+**When** on lance `ecart_apparie.py --runs <dev> <test> --phase base --a docling --b ocria-nano --temps-a <docling.json> --temps-b <ocria_nano.json>`
+**Then** le compte rendu donne l'Écart, son IC, le Rapport de temps et le verdict selon le critère de l'epic (gardé, gardé à titre indicatif, ou écarté), puis les mêmes grandeurs sans verdict pour `propre` et `degrade`, et la ventilation des Questions sur tableau avec leur nombre
+
+**Given** les fichiers prêts à être commités
+**When** on prépare le commit
+**Then** aucun fichier de `LIBRARIAN_BENCH_HOME` ni aucune sortie d'OCRia-nano n'est suivi par git (`git ls-files` contrôlé), et `garde_publication.py` passe
+
+#### Temps 4 : mesure publiée et recette, `v0.5.0` (mixte)
+
+**Noms à créer :** `docs/resultats-scans.md` ; `docs/resultats-scans/` (copies : JSON de `mesurer_extraction.py`, JSON de `ecart_apparie.py`, fichiers tabulaires du Rapport dont toutes les colonnes sont des identifiants, des comptes, des scores, des temps, des coûts ou de l'énergie) ; section du README ; entrée `0.5.0` du `CHANGELOG.md` ; `version = "0.5.0"` dans `pyproject.toml` ; `_bmad-output/implementation-artifacts/recette-v0.5.0.md` ; `tests/unit/test_resultats_scans_publies.py` (liste blanche des colonnes et des clés des copies).
+
+**Acceptance Criteria:**
+
+**Given** le compte rendu du temps 3
+**When** la page est rédigée
+**Then** elle donne : la question, le protocole (corpus fabriqué et ses variantes, lecteurs et versions, chaîne, modèles, Juge et sa calibration, CPU seul, poste de mesure), le critère tel qu'écrit le 2026-12-20, un tableau variante × lecteur (Qualité avec IC, exactitude, temps CPU, pages par seconde, mémoire de pointe, énergie), le verdict, les limites (scans fabriqués, 43 Questions, un seul PC, Juge calibré sur des textes numériques, une seule chaîne RAG, ni graphiques ni vieux scans) et la règle de licence d'OCRia-nano
+**And** chaque chiffre renvoie à un `run_id` ou à un JSON de `docs/resultats-scans/`
+
+**Given** la page et ses copies
+**When** on les relit, que le test de liste blanche et `garde_publication.py` passent
+**Then** aucun texte extrait par un lecteur, aucun nom de personne hors des auteurs, aucun chemin local et aucun coût de développement n'y figure
+
+**Given** `recette-v0.5.0.md` (étapes courtes : relire la page, rejouer `ecart_apparie.py` sur les `run_id` publiés, vérifier `git ls-files` et `garde_publication.py` contre la règle de licence)
+**When** Anaël a fait la recette et l'accepte
+**Then** `main` est poussé, le tag annoté `v0.5.0` et la release avec notes sont publiés ; avant son accord, rien de cela n'est fait (`attente humaine`)

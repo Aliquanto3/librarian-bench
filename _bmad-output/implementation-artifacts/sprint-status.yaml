@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-17-2026 20:53
-last_updated: 11-14-2026 18:47
+last_updated: 12-20-2026 17:09
 project: librarian-bench
 project_key: NOKEY
 tracking_system: file-system
@@ -149,6 +149,12 @@ development_status:
   10-5-mesure-réelle-sur-le-doc-projet: done  # variante nemotron du lot reportée (budget : 2,79 USD restants, 4 exigés)
   10-6-mesure-publiée-et-recette-v0-4-0-mixte: review  # attente humaine : recette-v0.4.0.md, puis push, tag et release
   epic-10-retrospective: optional
+
+  epic-11: backlog  # lot v0.5.0 ; code après la recette et la publication de la v0.4.0
+  11-1-lecteur-ocria-nano-via-liteparse: backlog  # à risque (licence) : spec relue le 2026-12-20 (2 passes) ; temps 1 lecteur, temps 2 garde de licence
+  11-2-lecteur-docling: backlog  # à risque (licences des modèles) ; après 11.1 (fichiers partagés)
+  11-3-corpus-de-scans-et-mesure-réelle-mixte: backlog  # après 11.2 (pyproject.toml) ; temps 1 corpus, temps 2 outils (sans réseau) ; temps 3 payant sur accord d'Anaël (plafond à confirmer) ; temps 4 recette
+  epic-11-retrospective: optional
 action_items:
   - id: "epic-7-retro-item-1-trancher-les-points-p1-à-p9-et-reporter"
     epic: 7
