@@ -40,6 +40,9 @@ energy = [
 docling = [
     "docling>=2.140,<3",
 ]
+liteparse = [
+    "liteparse==2.26.0",  # lecteur ocria_nano (OCRia-nano, story 11.1), version exacte
+]
 
 [project.scripts]
 librarian-bench = "librarian_bench.cli:app"
@@ -131,6 +134,17 @@ unmatched_ignore_imports_alerting = "none"
 ignore_imports = [
     "librarian_bench.components.embedders -> sentence_transformers",
     "librarian_bench.components.embedders.** -> sentence_transformers",
+]
+
+[[tool.importlinter.contracts]]
+name = "liteparse confiné au lecteur ocria_nano"
+type = "forbidden"
+source_modules = ["librarian_bench"]
+forbidden_modules = ["liteparse"]
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "librarian_bench.components.parsers.ocria_nano -> liteparse",
+    "librarian_bench.components.parsers.ocria_nano -> liteparse.**",
 ]
 
 [[tool.importlinter.contracts]]

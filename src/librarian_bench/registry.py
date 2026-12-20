@@ -38,6 +38,9 @@ class ComponentInfo:
     name: str
     description: str
     params: tuple[ParamInfo, ...]
+    # Parser seulement : licence de ses sorties (attribut de classe `licence_sortie`, FR-62) ;
+    # `None` si l'attribut est absent ou nul.
+    licence_sortie: str | None = None
 
 
 def _verifier_kind(kind: str) -> None:
@@ -126,7 +129,7 @@ def list_components(kind: str | None = None) -> list[ComponentInfo]:
     if kind is not None:
         _verifier_kind(kind)
     return [
-        ComponentInfo(k, n, _description(cls), _params(cls))
+        ComponentInfo(k, n, _description(cls), _params(cls), getattr(cls, "licence_sortie", None))
         for (k, n), cls in sorted(_REGISTRE.items())
         if kind is None or k == kind
     ]

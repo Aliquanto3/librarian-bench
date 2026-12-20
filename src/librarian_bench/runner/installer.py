@@ -4,14 +4,34 @@ téléchargement.
 Encodage tiktoken `o200k_base` et embedder du profil, puis comparaison de `ollama list` aux
 modèles Ollama du profil (jamais de `ollama pull` automatique). Les trois accès au monde
 extérieur sont des fonctions de module, remplacées par des doubles en test.
+
+`--lecteur` (story 11.1) : modèle d'un lecteur de `defaults/lecteurs.yaml` (et ONNX Runtime pour
+LiteParse), téléchargé sous `<LIBRARIAN_BENCH_HOME>/modeles/` après la garde git, puis vérifié
+fichier par fichier (`telecharger_lecteur`, remplacé par un double en test).
 """
 
+import os
+import shutil
 import subprocess
+import sys
+import sysconfig
 from dataclasses import dataclass
+from pathlib import Path
 
 from librarian_bench.config.catalog import load_catalog
 from librarian_bench.config.defaults import load_profile
+from librarian_bench.config.lecteurs import (
+    Ecart,
+    Lecteur,
+    bibliotheque_installee,
+    dossier_modeles,
+    dossier_paquet,
+    ecarts,
+    fichiers_attendus,
+    lecteur,
+)
 from librarian_bench.core.errors import LibrarianBenchError, ProviderError
+from librarian_bench.corpus.garde_licence import verifier_hors_suivi_git
 
 ENCODAGE = "o200k_base"
 
@@ -91,3 +111,77 @@ def installer(profil: str) -> InstallResult:
     presents = _noms(ollama_list())
     manquants = tuple(m for m in attendus if m not in presents)
     return InstallResult(profil, ENCODAGE, embedder.hf_repo, manquants)
+
+
+# -- Lecteurs à modèle (story 11.1) -------------------------------------------------------------
+
+
+class DependanceManquante(LibrarianBenchError):
+    """Bibliothèque d'un lecteur absente (code 4, comme le préflight)."""
+
+
+@dataclass(frozen=True)
+class LecteurInstalle:
+    nom: str
+    dossier: Path  # dossier du paquet du modèle
+    fichiers: int  # fichiers vérifiés
+    telecharge: bool  # faux si le modèle était déjà installé et conforme
+    ecarts: tuple[Ecart, ...]  # fichiers absents ou d'empreinte différente (ceux-ci supprimés)
+
+
+def _binaire_lit() -> str:
+    """Binaire `lit` de l'extra, à côté de l'interpréteur (sinon cherché dans le PATH)."""
+    nom = "lit.exe" if sys.platform == "win32" else "lit"
+    voisin = Path(sysconfig.get_path("scripts")) / nom
+    return str(voisin) if voisin.is_file() else (shutil.which("lit") or nom)
+
+
+def telecharger_lecteur(spec: Lecteur, dossier: Path) -> None:
+    """`lit models pull <modèle>@<révision>` vers `dossier` (`LITEPARSE_MODEL_DIR`), sans clé :
+    toute variable `LLAMA_CLOUD_*` est retirée de l'environnement du sous-processus. LiteParse
+    contacte huggingface.co (poids) puis api.nuget.org ou github.com (ONNX Runtime)."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("LLAMA_CLOUD")}
+    env |= {"LITEPARSE_MODEL_DIR": str(dossier), "CUDA_VISIBLE_DEVICES": ""}
+    commande = [_binaire_lit(), "models", "pull", f"{spec.modele.nom}@{spec.modele.revision}"]
+    try:
+        res = subprocess.run(commande, env=env, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        raise LibrarianBenchError(f"`lit models pull` impossible ({type(exc).__name__})") from exc
+    if res.returncode != 0:
+        fin = (res.stderr or res.stdout).strip().splitlines()[-1:] or ["(sans message)"]
+        raise LibrarianBenchError(f"`lit models pull` a échoué (code {res.returncode}) : {fin[0]}")
+
+
+def installer_lecteur(nom: str, bench_home: Path) -> LecteurInstalle:
+    """Télécharge le modèle d'un lecteur hors du dépôt, puis compare chaque fichier à
+    `lecteurs.yaml` (jamais réécrit) ; un fichier d'empreinte différente est supprimé.
+
+    `ConfigError` : lecteur inconnu, plateforme non prise en charge, ou dossier cible suivi
+    (ou suivable) par git ; `DependanceManquante` : extra absent.
+    """
+    spec = lecteur(nom)
+    racine = dossier_modeles(spec, bench_home)
+    verifier_hors_suivi_git(
+        racine,
+        f"le dossier des modèles du lecteur {nom}",
+        "placez LIBRARIAN_BENCH_HOME hors du dépôt ou dans un dossier ignoré (.gitignore), "
+        "sinon les poids du modèle risquent d'être publiés",
+    )
+    attendus = fichiers_attendus(spec)
+    if not bibliotheque_installee(spec):
+        bib = spec.bibliotheque
+        raise DependanceManquante(
+            f"{bib.nom} {bib.version} absent (extra « {bib.extra} ») : "
+            f"lancez `uv sync --extra {bib.extra}`"
+        )
+    paquet = dossier_paquet(spec, bench_home)
+    telecharge = False
+    if ecarts(spec, paquet):
+        racine.mkdir(parents=True, exist_ok=True)
+        telecharger_lecteur(spec, racine)
+        telecharge = True
+    trouves = tuple(ecarts(spec, paquet))
+    for e in trouves:
+        if e.obtenu is not None and e.fichier in attendus:
+            (paquet / e.fichier).unlink(missing_ok=True)
+    return LecteurInstalle(nom, paquet, len(attendus), telecharge, trouves)

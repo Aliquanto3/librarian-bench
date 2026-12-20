@@ -44,6 +44,7 @@ from librarian_bench.runner.execute import (
     run_experiment,
     verifier_paliers,
 )
+from librarian_bench.runner.lecteurs import verifier_lecteurs
 from librarian_bench.runner.rejuger import rejuger as rejugement
 from librarian_bench.runner.rejuger import verifier_reprise_rejugement, verifier_source
 from librarian_bench.runner.resume import deja_terminee, verifier_reprise
@@ -84,6 +85,8 @@ def registre(
         return
     for e in entrees:
         typer.echo(f"{e.kind} / {e.name} : {e.description or '(sans description)'}")
+        if e.licence_sortie is not None:
+            typer.echo(f"    Licence des sorties : {e.licence_sortie}")
         if not e.params:
             typer.echo("    Params : aucun")
         for p in e.params:
@@ -141,6 +144,14 @@ def run(
     if reprendre is not None and termine:  # reprise idempotente d'un run de nuit
         typer.echo(f"Exécution {reprendre} déjà terminée : rien à reprendre.")
         raise typer.Exit(0)
+    lecteurs_manquants = verifier_lecteurs(resultat.resolved, bench_home)  # avant tout parsing
+    if lecteurs_manquants:
+        typer.echo(
+            f"Préflight échoué : {len(lecteurs_manquants)} dépendance(s) manquante(s).", err=True
+        )
+        for e in lecteurs_manquants:
+            typer.echo(f"  - {e}", err=True)
+        raise typer.Exit(4)
     modeles = {m for c in resultat.resolved.configurations for m in c.models}
     modeles |= set(resultat.resolved.judges.pool or ())
     if resultat.resolved.judges.calibration_judge is not None:
@@ -518,8 +529,26 @@ def installer(
     profil: Annotated[
         str, typer.Option("--profil", help="Profil à préparer : cpu ou gpu.")
     ] = "cpu",
+    lecteur: Annotated[
+        str | None,
+        typer.Option(
+            "--lecteur",
+            help="Lecteur à modèle à installer (ex. ocria_nano) au lieu du profil : modèle "
+            "téléchargé sous <LIBRARIAN_BENCH_HOME>/modeles/, empreintes comparées à "
+            "defaults/lecteurs.yaml.",
+        ),
+    ] = None,
 ) -> None:
-    """Télécharge l'embedder et l'encodage tiktoken, puis vérifie `ollama list`."""
+    """Télécharge l'embedder et l'encodage tiktoken, puis vérifie `ollama list` ; avec
+    `--lecteur`, installe et vérifie le modèle d'un lecteur.
+
+    Codes de `--lecteur` : 0 prêt, 1 téléchargement échoué ou empreinte différente (fichier
+    supprimé, les deux empreintes affichées), 2 lecteur inconnu ou dossier suivi par git,
+    4 extra absent.
+    """
+    if lecteur is not None:
+        _installer_lecteur(lecteur)
+        return
     try:
         res = installation.installer(profil)
     except ProviderError as erreur:  # Ollama injoignable : code 4 du contrat (contracts.md §8)
@@ -537,6 +566,34 @@ def installer(
     for m in res.ollama_manquants:
         typer.echo(f"  - ollama pull {m}", err=True)
     raise typer.Exit(4)
+
+
+def _installer_lecteur(nom: str) -> None:
+    try:
+        res = installation.installer_lecteur(nom, dossier_home())
+    except ConfigError as erreur:
+        typer.echo(f"Configuration invalide : {erreur.message}", err=True)
+        raise typer.Exit(2) from erreur
+    except installation.DependanceManquante as erreur:
+        typer.echo(f"Dépendance manquante : {erreur}", err=True)
+        raise typer.Exit(4) from erreur
+    except LibrarianBenchError as erreur:
+        typer.echo(f"Erreur : {erreur}", err=True)
+        raise typer.Exit(1) from erreur
+    if res.ecarts:
+        typer.echo(
+            f"Lecteur {nom} : {len(res.ecarts)} fichier(s) absent(s) ou d'empreinte différente "
+            f"de defaults/lecteurs.yaml dans {res.dossier} :",
+            err=True,
+        )
+        for e in res.ecarts:
+            etat = "absent" if e.obtenu is None else f"obtenu {e.obtenu} (fichier supprimé)"
+            typer.echo(f"  - {e.fichier} : attendu {e.attendu}, {etat}", err=True)
+        raise typer.Exit(1)
+    origine = "téléchargé" if res.telecharge else "déjà installé"
+    typer.echo(
+        f"Lecteur {nom} prêt ({origine}) : {res.fichiers} fichier(s) vérifié(s) dans {res.dossier}."
+    )
 
 
 def _corpus_apres(parsed: ParsedCorpus, scenario: Path, lang: str) -> ParsedCorpus:

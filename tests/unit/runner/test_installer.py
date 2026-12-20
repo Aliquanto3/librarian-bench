@@ -113,7 +113,7 @@ def test_ollama_list_en_echec_code_4(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _resultat(modeles: list[str], profil: str = "cpu", juge_calibration: str | None = None) -> Any:
-    conf = SimpleNamespace(models=tuple(modeles))
+    conf = SimpleNamespace(models=tuple(modeles), parser=SimpleNamespace(name="auto"))
     resolu = SimpleNamespace(
         configurations=(conf,),
         judges=SimpleNamespace(pool=None, calibration_judge=juge_calibration),
