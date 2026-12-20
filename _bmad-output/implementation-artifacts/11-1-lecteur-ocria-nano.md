@@ -53,3 +53,18 @@ Base `main` 04c28cf à jour, sans rebase. Pas de CI de branche : vérifications 
 | 11 | Nit | — | écarts dev-story | macOS x86_64 et Windows arm64 refusés (code 2) ; empreintes d'ONNX Runtime hors Windows non recoupées ; `LITEPARSE_MODEL_DIR` non documentée ; OCR forcé par rendu PNG | Acceptés. Le refus suit le manifeste de LiteParse (« has no ONNX Runtime build »), et le test réel vérifie que l'ONNX Runtime chargé est celui du dossier. Recoupement Linux/macOS : à faire sur un poste ou en CI (11.3) |
 
 Vérifications : test réel relancé deux fois (ratio 1,000, aucun texte affiché), la seconde derrière le proxy fermé. `git ls-files` : rien sous `.librarian-bench/`, aucun fichier de modèle, `.librarian-bench/` ignoré (`.gitignore:20`). Tests ciblés (43) au vert ; `ruff check`, `ruff format --check`, `pyright` et `lint-imports` (6 contrats) au vert. Suite complète : 1 634 passés, 10 désélectionnés. Une passe 2 est due pour relire les correctifs n° 1, 2, 4 et 6.
+
+### Passe 2 (2026-12-21, SHA revu df8c62b, CI absente)
+
+Périmètre : correctifs de la passe 1 (`git diff 53b17ee..df8c62b`). Base `main` 04c28cf à jour, sans rebase. Pas de CI de branche : vérifications locales sous Windows.
+
+| # | Étiquette | Sév. | Source | Constat | Suite |
+|---|---|---|---|---|---|
+| 1 | — | — | revue | Proxy fermé du test réel : posé par `monkeypatch` (restauré au démontage, même en échec), avant la construction de `MoteurLiteParse` et l'import de LiteParse (tous deux dans `parse`), actif pendant tout l'appel ; `_environnement` du Parser ne touche pas aux variables de proxy. Le texte extrait n'apparaît dans aucune assertion ni message (`doc` supprimé avant l'assertion du ratio ; `--showlocals` absent de `addopts`) | Vérifié, sans constat |
+| 2 | — | — | revue | Contrôle `ecarts` dans `MoteurLiteParse` : une fois par instance, et `ingest` crée une instance par Parser et par appel. Mesure : 0,11 s de CPU pour 95 Mo, à côté du chargement du modèle (à compter en 11.3). Le faux moteur n'est pas touché (`creer_moteur` remplacé). `LibrarianBenchError` n'hérite pas de `ValueError` : `ingest` ne l'avale pas. Même source d'empreintes que le préflight (`ecarts`, `lecteurs.yaml`), même commande proposée | Vérifié, sans constat |
+| 3 | Nit | low | revue | Une `OSError` levée au hachage (fichier du modèle illisible) dans `MoteurLiteParse.__init__` serait attrapée par `ingest` comme « Document illisible » à chaque Document. Cas improbable (permissions) | Non corrigé (non bloquant) |
+| 4 | Nit | low | revue | `test_moteur_reel_refuse_un_modele_partiel_avant_liteparse` échouerait sur une plateforme absente de `lecteurs.yaml` (macOS x86_64) : `ecarts` y lève une `ConfigError` sans « installer --lecteur » | Non corrigé (pas de CI, plateformes refusées par décision de la passe 1, n° 11) |
+| 5 | Nit | low | revue | Suppression de `manifest.json` en écart non couverte par un test unitaire ; un `manifest.json` illisible (JSON invalide, `obtenu` à `None`) n'est pas supprimé, mais sera réécrit par le prochain `installer` | Non corrigé (non bloquant) |
+| 6 | — | — | revue | Page non rendue en `ValueError` : une page réellement blanche garde son Ancrage sans Block. Essai réel (PDF de 2 pages blanches, modèle installé) : 2 Ancrages, 0 Block, aucune erreur | Vérifié, sans constat |
+
+Vérifications : tests ciblés (43) au vert ; test réel `-m real_local` au vert ; `ruff check`, `ruff format --check`, `pyright`, `lint-imports` (6 contrats) au vert. Aucun code modifié. Aucun constat Important : pas de passe 3.
