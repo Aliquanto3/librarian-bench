@@ -134,6 +134,17 @@ def test_modele_absent_au_parsing_donne_la_commande(
         OcriaNanoParser().parse("x.pdf", _pdf(1), "fr", DocMeta())
 
 
+def test_moteur_reel_refuse_un_modele_partiel_avant_liteparse(tmp_path: Path) -> None:
+    """Un paquet incomplet n'atteint pas LiteParse (qui en ferait des `ValueError` par page,
+    donc des Documents « illisibles » ignorés par `ingest`) : erreur avec la commande."""
+    paquet = tmp_path / SPEC.paquet
+    paquet.mkdir()
+    (paquet / "det.onnx").write_bytes(b"partiel")
+    with pytest.raises(LibrarianBenchError, match="installer --lecteur ocria_nano") as exc:
+        ocria_nano.MoteurLiteParse(tmp_path)
+    assert not isinstance(exc.value, ValueError)
+
+
 # -- enregistrement, version, licence ----------------------------------------------------------
 
 

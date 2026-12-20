@@ -40,7 +40,7 @@ from pydantic import BaseModel, ConfigDict
 
 from librarian_bench.compat import dossier_home
 from librarian_bench.components.parsers.pdf_text import normaliser
-from librarian_bench.config.lecteurs import dossier_modeles, dossier_paquet, lecteur
+from librarian_bench.config.lecteurs import dossier_modeles, dossier_paquet, ecarts, lecteur
 from librarian_bench.core.errors import LibrarianBenchError
 from librarian_bench.core.ids import sha16_bytes
 from librarian_bench.core.types import Anchor, Block, DocMeta, ParsedDocument
@@ -79,6 +79,19 @@ class MoteurLiteParse:
     """LiteParse en processus : chaque page rendue à `DPI`, puis lue par OCRia-nano."""
 
     def __init__(self, dossier: Path) -> None:
+        # Paquet complet et conforme à `lecteurs.yaml` avant tout chargement : LiteParse ne
+        # télécharge rien au parsing, mais un fichier manquant y lève une `ParseError` à chaque
+        # page, que `lire_pages` traduirait en `ValueError` (« Document illisible ignoré » par
+        # `ingest`) ; sans ce contrôle, un modèle partiel viderait le Corpus en silence hors
+        # de `run` (seul à avoir le préflight des lecteurs).
+        paquet = dossier / _SPEC.paquet
+        trouves = ecarts(_SPEC, paquet)
+        if trouves:
+            raise LibrarianBenchError(
+                f"lecteur {NOM} : modèle {MODELE}@{MODELE_REVISION} absent ou d'empreinte "
+                f"différente dans {paquet} ({len(trouves)} fichier(s), dont "
+                f"{trouves[0].fichier}) ; lancez `librarian-bench installer --lecteur {NOM}`"
+            )
         self._env = {"LITEPARSE_MODEL_DIR": str(dossier), "CUDA_VISIBLE_DEVICES": ""}
         try:
             from liteparse.parser import LiteParse  # pyright: ignore[reportMissingImports]
@@ -108,7 +121,9 @@ class MoteurLiteParse:
                     images = self._lp.screenshot(source, page_numbers=[numero])
                 except ParseError as exc:
                     raise ValueError(f"PDF illisible (page {numero}) : {exc}") from exc
-                if not images or images[0].is_solid_fill:
+                if not images:
+                    raise ValueError(f"PDF illisible (page {numero} non rendue)")
+                if images[0].is_solid_fill:
                     textes.append("")
                     continue
                 try:

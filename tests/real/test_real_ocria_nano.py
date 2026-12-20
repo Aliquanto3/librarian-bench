@@ -93,7 +93,7 @@ def _scan_200_dpi(pdf: Path) -> bytes:
     return tampon.getvalue()
 
 
-def test_affiche_regate_scannee_lue_hors_ligne_sur_cpu() -> None:
+def test_affiche_regate_scannee_lue_hors_ligne_sur_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
     spec = lecteur("ocria_nano")
     if not bibliotheque_installee(spec):
         pytest.skip("extra liteparse absent : uv sync --extra liteparse")
@@ -109,6 +109,13 @@ def test_affiche_regate_scannee_lue_hors_ligne_sur_cpu() -> None:
     from librarian_bench.components.parsers.ocria_nano import OcriaNanoParser
 
     raw = _scan_200_dpi(DOCS / "affiche-regate.pdf")
+    # `disable_socket` ne couvre que les sockets Python ; le client HTTP natif de LiteParse
+    # (reqwest) suit les variables de proxy : un proxy fermé fait échouer tout téléchargement
+    # natif (vérifié à la revue : `models.pull` y échoue, « error sending request »).
+    for cle in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy"):
+        monkeypatch.setenv(cle, "http://127.0.0.1:9")
+    for cle in ("NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(cle, raising=False)
     pytest_socket.disable_socket()
     try:
         doc = OcriaNanoParser().parse("affiche-regate-scan.pdf", raw, "fr", DocMeta())

@@ -31,3 +31,25 @@ Reports (hors temps 1) :
 - En-tête du Rapport et refus du paquet d'annotation : temps 2.
 - Préflight des lecteurs dans `calibrer`, `corpus profiler --parser` et `rapport` : seul `run` le fait au temps 1. Ailleurs, un modèle absent donne au parsing une erreur qui contient la commande `installer`.
 - `--depuis <dossier>` pour `installer` (installation hors ligne par `lit models pull --from`) : non fait. Il servirait en air-gap.
+
+## Revue
+
+### Passe 1 (2026-12-21, SHA revu 53b17ee, CI absente)
+
+Base `main` 04c28cf à jour, sans rebase. Pas de CI de branche : vérifications locales, sous Windows seulement. Faits établis par essai, sans réseau. (a) Avec `HTTPS_PROXY`/`HTTP_PROXY` pointés sur `http://127.0.0.1:9`, `liteparse.models.pull` échoue (`RuntimeError … error sending request`) : le client natif (reqwest) suit le proxy. (b) Un paquet privé de `rec_latin.onnx` ne déclenche aucun téléchargement au parsing : LiteParse lève une `ParseError` (« ocria-nano model files: missing … »), que `lire_pages` traduisait en `ValueError`. (c) Le modèle complet passe derrière le proxy fermé.
+
+| # | Étiquette | Sév. | Source | Constat | Suite |
+|---|---|---|---|---|---|
+| 1 | Important | medium | second avis 1 | `disable_socket` ne couvre pas le client HTTP natif de LiteParse : le test réel ne prouvait pas NFR-1 | Corrigé. Le test réel pose un proxy fermé (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, minuscules comprises, `NO_PROXY` retiré) pendant le parsing ; l'efficacité de ce blocage a été vérifiée par l'essai (a) |
+| 2 | Important | medium | second avis 2 et 3, précisé | Au parsing, seul `is_dir()` était contrôlé. LiteParse ne télécharge rien (essai b), mais un modèle partiel donnait une `ValueError` par page. `ingest` ignore alors chaque Document comme « illisible » : hors de `run`, le Corpus se vidait en silence | Corrigé. `MoteurLiteParse` contrôle `ecarts` (présence et SHA-256) avant tout import de LiteParse et lève `LibrarianBenchError` avec la commande `installer`. Test `test_moteur_reel_refuse_un_modele_partiel_avant_liteparse` |
+| 3 | — | — | second avis 3 | `ingest` n'attrape pas une exception native autre que `ParseError` | Rejeté. Une panne du moteur n'est pas un PDF illisible (AD-5) : arrêter le run est le bon comportement. Le cas réel (modèle partiel) est traité par le n° 2 |
+| 4 | Nit | low | second avis 4 | `manifest.json` en écart jamais supprimé, alors que le message dit « fichier supprimé » | Corrigé (`installer_lecteur` le supprime aussi) |
+| 5 | Nit | low | second avis 5 | `screenshot` par page rouvre le PDF | Rejeté. PDFium charge l'xref sans les pages, donc chaque ouverture coûte peu ; le rendu page par page borne la mémoire à une image. Complexité : 1 constat, sans impact réel |
+| 6 | Nit | low | second avis 6 | Une page sans image rendue donnait du texte vide, sans erreur | Corrigé (`ValueError` « page non rendue ») ; la page uniforme reste vide, comme documenté |
+| 7 | Nit | low | second avis 7, écart dev-story | Pillow non déclaré | Rejeté pour le temps 1. `epics.md` (Dépendances) place sa déclaration au groupe `dev` dans 11.3 temps 1. Le test réel fait `importorskip("PIL")`, et Pillow est transitif par fpdf2 |
+| 8 | Nit | low | second avis 8 | `lecteurs.yaml` lu à l'import du module | Rejeté. Le fichier est livré et figé, et un paquet corrompu doit échouer bruyamment |
+| 9 | Nit | low | second avis 9 | `lit models pull` sans délai maximal | Reporté (non bloquant : commande interactive, interruptible) |
+| 10 | Nit | low | second avis 10, écart dev-story | Le préflight des lecteurs n'est fait que dans `run` | Accepté : la spec ne l'exige que pour `run`. Ailleurs, le n° 2 garantit désormais une erreur explicite, jamais un Corpus vidé |
+| 11 | Nit | — | écarts dev-story | macOS x86_64 et Windows arm64 refusés (code 2) ; empreintes d'ONNX Runtime hors Windows non recoupées ; `LITEPARSE_MODEL_DIR` non documentée ; OCR forcé par rendu PNG | Acceptés. Le refus suit le manifeste de LiteParse (« has no ONNX Runtime build »), et le test réel vérifie que l'ONNX Runtime chargé est celui du dossier. Recoupement Linux/macOS : à faire sur un poste ou en CI (11.3) |
+
+Vérifications : test réel relancé deux fois (ratio 1,000, aucun texte affiché), la seconde derrière le proxy fermé. `git ls-files` : rien sous `.librarian-bench/`, aucun fichier de modèle, `.librarian-bench/` ignoré (`.gitignore:20`). Tests ciblés (43) au vert ; `ruff check`, `ruff format --check`, `pyright` et `lint-imports` (6 contrats) au vert. Suite complète : 1 634 passés, 10 désélectionnés. Une passe 2 est due pour relire les correctifs n° 1, 2, 4 et 6.

@@ -181,7 +181,7 @@ def installer_lecteur(nom: str, bench_home: Path) -> LecteurInstalle:
         telecharger_lecteur(spec, racine)
         telecharge = True
     trouves = tuple(ecarts(spec, paquet))
-    for e in trouves:
-        if e.obtenu is not None and e.fichier in attendus:
+    for e in trouves:  # `manifest.json` compris : le message dit « fichier supprimé »
+        if e.obtenu is not None:
             (paquet / e.fichier).unlink(missing_ok=True)
     return LecteurInstalle(nom, paquet, len(attendus), telecharge, trouves)
