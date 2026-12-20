@@ -16,6 +16,7 @@ from librarian_bench.core.errors import ConfigError
 from librarian_bench.core.ids import sha16
 from librarian_bench.core.types import ParsedCorpus, ParsedDocument
 from librarian_bench.corpus.declare import DeclaredCorpus, Document
+from librarian_bench.corpus.garde_licence import garder_parser
 
 log = logging.getLogger(__name__)
 
@@ -100,6 +101,16 @@ def _version(cls: Any) -> str:
     return str(getattr(cls, "version", "0"))
 
 
+def instancier_parser(parser: str | type, *, bench_home: Path | None = None) -> Any:
+    """Seule voie d'instanciation d'un Parser par le banc : garde de licence (`garder_parser`,
+    FR-62 ; `ConfigError` si le Parser a une `licence_sortie` et que `LIBRARIAN_BENCH_HOME` est
+    suivi ou suivable par git), puis instance avec ses `Params` par défaut. `parser` : nom
+    enregistré ou classe de Parser."""
+    cls = registry.get("parser", parser) if isinstance(parser, str) else parser
+    garder_parser(cls, bench_home)
+    return cls(cls.Params(), None)
+
+
 def _lire_cache(chemin: Path, version: str) -> ParsedDocument | None:
     """Document en cache, ou None s'il est absent, corrompu ou d'une autre version du Parser."""
     try:
@@ -147,10 +158,15 @@ def ingest(
 ) -> ParsedCorpus:
     """Parse les Documents du Corpus (cache par Document et par Parser) en `ParsedCorpus`.
 
-    Un Document que son Parser ne sait pas lire est signalé au journal et ignoré.
+    Un Document que son Parser ne sait pas lire est signalé au journal et ignoré. La garde de
+    licence (`garder_parser`) passe sur chaque Parser résolu avant toute lecture du cache : un
+    cache plein n'instancie rien et ne doit pas l'éviter (FR-62).
     """
     par_format = parsers_par_format(corpus.formats, parser)
-    cache = _bench_home(bench_home) / "parse_cache"
+    home = _bench_home(bench_home)
+    for nom in sorted(set(par_format.values())):
+        garder_parser(nom, home)
+    cache = home / "parse_cache"
     instances: dict[str, Any] = {}
     documents: list[ParsedDocument] = []
     for doc in corpus.documents:  # déjà triés par source_path
@@ -160,7 +176,7 @@ def ingest(
         parse = _lire_cache(fichier, _version(cls))
         if parse is None:
             if nom not in instances:
-                instances[nom] = cls(cls.Params(), None)
+                instances[nom] = instancier_parser(cls, bench_home=home)
             try:
                 parse = instances[nom].parse(doc.source_path, corpus.read(doc), doc.lang, doc.meta)
             except (OSError, ValueError) as exc:

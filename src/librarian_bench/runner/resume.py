@@ -53,7 +53,7 @@ def empreintes_entrees(experience: ResolvedExperiment, bench_home: Path) -> dict
         "catalog_fingerprint": sha16(canonical_json(catalogue.model_dump(mode="json"))),
     }
     if experience.scenario:
-        apres = corpus_apres(parse, Path(experience.scenario), parser=parser)
+        apres = corpus_apres(parse, Path(experience.scenario), parser=parser, bench_home=bench_home)
         entrees["scenario_fingerprint"] = apres.fingerprint
     return entrees
 

@@ -11,6 +11,7 @@ import csv
 import json
 import logging
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from librarian_bench.config.catalog import load_catalog
 from librarian_bench.config.panel import excluded_judges
 from librarian_bench.core.bilan import decrire_cause
 from librarian_bench.core.errors import ConfigError
+from librarian_bench.corpus.garde_licence import garder_experience
 from librarian_bench.report.ancrages import Resolveur, ResolveurCorpus, resolveur_de
 from librarian_bench.report.couts import ENTETE_COUTS, Couts, calculer_couts, ligne_csv
 from librarian_bench.report.fraicheur import LigneFraicheur, calculer_fraicheur
@@ -197,7 +199,33 @@ def _rejugement(m: dict[str, Any]) -> list[str]:
     return lignes
 
 
-def _entete(ex: Execution) -> list[str]:
+# Configurations à Parser sous licence restreinte (FR-62) : `{config_id: {parser: licence}}`.
+Restreintes = Mapping[str, Mapping[str, str]]
+MASQUE = "masqué (sortie sous licence restreinte)"
+
+
+def _licence_restreinte(restreintes: Restreintes) -> list[str]:
+    """En-tête FR-62 : une ligne par licence distincte, puis les Configurations concernées et ce
+    que le Rapport masque pour elles. Vide sans Configuration restreinte."""
+    if not restreintes:
+        return []
+    licences = sorted({lic for par in restreintes.values() for lic in par.values()})
+    return [
+        *(
+            f"Sorties sous licence restreinte ({lic}) : ne publier que les scores, temps, mémoire "
+            "et énergie"
+            for lic in licences
+        ),
+        "",
+        "Configurations concernées : "
+        + ", ".join(f"`{c}`" for c in sorted(restreintes))
+        + ". Aucun texte issu de leurs sorties n'est imprimé dans ce Rapport : raisons "
+        "d'inapplicabilité et erreurs de lecture du Corpus sont masquées pour elles.",
+        "",
+    ]
+
+
+def _entete(ex: Execution, restreintes: Restreintes | None = None) -> list[str]:
     e = ex.experience
     m = ex.manifeste
     run_id = m.get("run_id", ex.run_dir.name)
@@ -205,6 +233,7 @@ def _entete(ex: Execution) -> list[str]:
     lignes = [
         f"# Rapport : {e.experiment_id}",
         "",
+        *_licence_restreinte(restreintes or {}),
         *_bandeau(ex),
         f"Exécution `{run_id}`, statut `{m.get('status', 'inconnu')}`.",
         "",
@@ -461,11 +490,16 @@ def _date_calibration(chemin: Path) -> str:
     return datetime.fromtimestamp(chemin.stat().st_mtime, UTC).date().isoformat()
 
 
-def _inapplicables(ex: Execution) -> list[str]:
+def _inapplicables(ex: Execution, restreintes: Restreintes | None = None) -> list[str]:
     if not ex.inapplicables:
         return ["## Configurations inapplicables", "", "Aucune.", ""]
+    masquees = set(restreintes or {})
     lignes = [
-        [f"`{cle}`", f"`{v.get('architecture', '')}`", str(v.get("reason", ""))]
+        [
+            f"`{cle}`",
+            f"`{v.get('architecture', '')}`",
+            MASQUE if cle.split("@")[0] in masquees else str(v.get("reason", "")),
+        ]
         for cle, v in sorted(ex.inapplicables.items())
     ]
     return [
@@ -696,14 +730,17 @@ def construire_markdown(
     fronts: list[Front] | None = None,
     fraicheur: list[LigneFraicheur] | None = None,
     maintenance: list[LigneMaintenance] | None = None,
+    restreintes: Restreintes | None = None,
 ) -> str:
+    """`restreintes` : Configurations à Parser sous licence restreinte (FR-62), signalées en
+    tête ; aucun texte de leurs sorties n'est imprimé."""
     sections = [
-        *_entete(ex),
+        *_entete(ex, restreintes),
         *(section_pareto(res, couts, fronts, ex) if fronts is not None else []),
         *_corpus(ex),
         *_juges(ex),
         *_calibration(ex),
-        *_inapplicables(ex),
+        *_inapplicables(ex, restreintes),
         *_table_scores(
             res,
             "standard",
@@ -742,8 +779,11 @@ def generer_rapport(
     """Écrit `report/` de l'Exécution et rend son dossier. `bench_home` : cache de parsing pour
     résoudre les Ancrages de référence (défaut `LIBRARIAN_BENCH_HOME` ou `.librarian-bench`) ;
     `resoudre` : résolveur
-    d'Ancrages injecté (tests). `ConfigError` si l'Expérience résolue ou le Jeu sont illisibles."""
+    d'Ancrages injecté (tests). `ConfigError` si l'Expérience résolue ou le Jeu sont illisibles,
+    ou si une Configuration a un Parser sous licence restreinte et que `LIBRARIAN_BENCH_HOME` est
+    suivi ou suivable par git (FR-62), avant toute lecture du Corpus et toute écriture."""
     ex = charger(run_dir)
+    restreintes = garder_experience(ex.experience, bench_home)
     if resoudre is None:
         home = bench_home or dossier_home()
         entrees = ex.manifeste.get("inputs")
@@ -761,7 +801,7 @@ def generer_rapport(
     if maintenance:
         _ecrire_csv(sortie / "maintenance.csv", ENTETE_MAINTENANCE, lignes_csv(maintenance))
     (sortie / "report.md").write_text(
-        construire_markdown(ex, res, couts, fronts, fraicheur, maintenance),
+        construire_markdown(ex, res, couts, fronts, fraicheur, maintenance, restreintes),
         encoding="utf-8",
         newline="\n",
     )

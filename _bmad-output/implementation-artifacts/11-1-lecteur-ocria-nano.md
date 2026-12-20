@@ -1,6 +1,6 @@
 # Story 11.1 : Lecteur OCRia-nano via LiteParse
 
-Statut : temps 1 en review (lecteur, installation, préflight, test réel) ; temps 2 (garde de licence sur Parser, Rapport, paquet d'annotation) à faire. **À risque (licence du modèle, publication).** Epic 11 (FR-61, FR-62). Spec de référence : `epics.md`, story 11.1, et `sprint-change-proposal-2026-12-20.md` §4.5, §6 et §7. Jusqu'au temps 2, aucune Expérience livrée ne nomme `ocria_nano`.
+Statut : temps 1 revu (lecteur, installation, préflight, test réel) ; temps 2 en review (garde de licence sur Parser, Rapport, paquet d'annotation). **À risque (licence du modèle, publication).** Epic 11 (FR-61, FR-62). Spec de référence : `epics.md`, story 11.1, et `sprint-change-proposal-2026-12-20.md` §4.5, §6 et §7. Jusqu'au temps 2, aucune Expérience livrée ne nomme `ocria_nano`.
 
 ## Temps 1
 
@@ -27,10 +27,40 @@ Réalignements : `tests/unit/runner/test_installer.py`, dont la fausse Configura
 Vérifications : suite complète 1 632 tests passés, 1 échec, le compte de contrats, réaligné puis repassé ; `ruff`, `pyright`, `lint-imports` et contrôle rapide au vert ; test réel passé (ratio 1,000, seuil 0,95), modèle installé hors ligne dans `.librarian-bench/` (ignoré) par `lit models pull --from` puis vérifié par `librarian-bench installer --lecteur ocria_nano` (« déjà installé », 23 fichiers vérifiés).
 
 Reports (hors temps 1) :
-- Garde de licence sur Parser, `instancier_parser`, garde dans `ingest` et `rejuger`, et chemins `--sortie` : temps 2.
-- En-tête du Rapport et refus du paquet d'annotation : temps 2.
 - Préflight des lecteurs dans `calibrer`, `corpus profiler --parser` et `rapport` : seul `run` le fait au temps 1. Ailleurs, un modèle absent donne au parsing une erreur qui contient la commande `installer`.
 - `--depuis <dossier>` pour `installer` (installation hors ligne par `lit models pull --from`) : non fait. Il servirait en air-gap.
+
+## Temps 2
+
+status: review
+
+Choix tranchés :
+- **Garde par Parser** (`corpus/garde_licence.py`) : `licences_parser` (classe, nom simple ou composite, `auto` = Parsers par défaut de tous les formats), `garder_parser(parser, bench_home)` sur `LIBRARIAN_BENCH_HOME`, `garder_sortie(parser, chemin)` pour un `--sortie`, `licences_configurations` et `garder_experience` pour les Configurations d'une ou plusieurs Expériences. Toutes passent par `verifier_hors_suivi_git` (logique fail-closed du temps 1). Un Parser sans `licence_sortie` ne lance pas git (testé : PATH vidé dans un dépôt non ignoré, `pdf_text` accepté).
+- **Dossier qui n'existe pas encore** : `git check-ignore` ne fait correspondre un motif réservé aux dossiers (`etat/`, comme `.librarian-bench/` du `.gitignore`) qu'à un chemin existant ou terminé par `/`. `verifier_hors_suivi_git` reçoit donc un mot-clé `dossier` (défaut `False`, signature compatible avec `installer --lecteur`) : `LIBRARIAN_BENCH_HOME` et `corpus profiler --sortie` sont passés à git avec une barre finale. Sans cela, un premier `run` dans un clone neuf, sans `.librarian-bench/` encore créé, serait refusé.
+- **`instancier_parser(parser, *, bench_home=None)`** dans `corpus/ingest.py` : garde puis `cls(cls.Params(), None)`. Elle remplace les deux instanciations directes (`ingest`, `corpus/scenario._parser`) ; `git grep "Params(), None" src/` ne trouve plus que la sienne. `appliquer`, `appliquer_fichier` et `corpus_apres` reçoivent `bench_home` (défaut `dossier_home()`), passé par le runner, la reprise, `calibrer` et le Rapport.
+- **`ingest`** passe la garde sur chaque Parser résolu (`parsers_par_format`) avant de lire le cache : testé avec un cache vide et un cache déjà rempli, rien n'est créé.
+- **Point d'appel dans `run`** : dans le bloc de la validation (code 2), avant `load_questions`, le préflight des lecteurs et celui des modèles. **Reprise** : même appel, sur l'Expérience demandée et sur l'Expérience figée de l'Exécution reprise (`experiment.resolved.yaml`, Parsers déjà résolus par `resolve_parsers` au départ). `rejuger` : Expérience et source. `calibrer` : Expérience, Exécution annotée et `--sortie`, avant le préflight. `rapport` : dans `generer_rapport` (donc aussi pour le Rapport enchaîné par `run` et `rejuger`), avant la lecture du Corpus et `mkdir report/`. `corpus profiler` : `--sortie` (dossier) puis `LIBRARIAN_BENCH_HOME` par `ingest`, avant tout parsing. `corpus paliers` : garde avant le test de la clé `tiers`, pour refuser même un Corpus sans Paliers.
+- **Résolution des Parsers d'une Exécution existante** : `experiment.resolved.yaml` porte déjà les noms résolus (`create_run_dir` refuse `auto`). Pour une Expérience non résolue (`run`, `calibrer`), `parser: auto` est résolu par `parsers_par_format` sur les formats du Corpus seulement si un Parser par défaut est restreint (aucun aujourd'hui) : sinon le Corpus n'est pas lu, et l'ordre des erreurs des Expériences existantes ne change pas.
+- **Ce que le Rapport masque** : le Rapport n'imprime aujourd'hui ni Réponse, ni Passage, ni justification, ni prompt (vérifié section par section). Les seuls textes qui peuvent venir d'une Configuration sont la raison d'inapplicabilité (`applicability.json`, écrite par l'Architecture) et le message d'erreur d'une lecture du Corpus par le résolveur d'Ancrages. Pour une Configuration restreinte, la première devient « masqué (sortie sous licence restreinte) » (clés `ocr`, `ocr@<palier>`, `ocr@after_update`) et la seconde se réduit au nom de l'exception (catégorie). L'en-tête porte une ligne par licence distincte, puis « Configurations concernées : … », qui dit ce qui est masqué. Les CSV ne portent que des identifiants et des nombres.
+- **Portée du refus d'`annotations exporter`** : l'export entier est refusé (code 2, `ConfigError` de `exporter_paquet`) dès qu'une Configuration de l'Exécution a un Parser restreint, en nommant chaque Configuration avec son Parser et sa licence, avant toute écriture. La commande n'a pas d'option pour choisir des Configurations : exporter les autres demanderait d'en créer une, hors périmètre. `--depuis` n'est pas touché, puisqu'un paquet source ne peut plus contenir ces sorties.
+
+Fichiers : `corpus/garde_licence.py`, `corpus/ingest.py`, `corpus/scenario.py`, `report/generer.py`, `report/ancrages.py`, `report/paquet.py`, `runner/execute.py`, `runner/resume.py`, `runner/calibrer.py`, `cli.py` ; `contracts.md` (§2, §5, §7, §8), `ARCHITECTURE-SPINE.md` (AD-19), `docs/lecteurs.md`.
+
+Tests :
+- `tests/unit/corpus/test_garde_licence.py` (étendu) : `licences_parser`, `garder_parser` (non ignoré : message exact avec chemin et licence ; ignoré avec fichier suivi ; ignoré sans fichier suivi, même inexistant ; hors dépôt), aucun appel à git sans licence, `garder_sortie`, `instancier_parser`, `ingest` refusé avec un cache vide ou plein sans rien créer, `pdf_text` inchangé dans un dépôt, `garder_experience` sans lecture du Corpus pour `auto`.
+- `tests/unit/report/test_story_11_1.py` : Exécution au Faux LLM (`ocr` sur `ocria_nano` au faux moteur qui rend une sentinelle, `num` sur `auto`) sur les 4 PDF du Mini-corpus. En-tête exact, sentinelle absente de tous les fichiers de `report/` (lecture binaire) mais présente dans le cache de parsing, raison d'inapplicabilité masquée pour `ocr` seulement, `annotations exporter` en code 2 qui nomme `ocr` et pas `num`. Puis `LIBRARIAN_BENCH_HOME` passé dans un dépôt non ignoré : `run`, `run --reprendre`, `rejuger`, `rapport`, `calibrer`, `corpus profiler --parser`, `corpus paliers --parser` et `annotations exporter` en code 2, sans « Préflight », sans aucun fichier créé ; `LIBRARIAN_BENCH_HOME` ignoré accepté ; `corpus profiler --sortie` et `calibrer --sortie` dans un dépôt refusés sans fichier écrit.
+
+Vérifications : suite complète, 1 649 passés, 1 échec, 10 désélectionnés. L'échec venait de `test_cli_experience_valide` : son registre isolé n'enregistre pas le Parser par défaut `html`, et `licences_parser("auto")` le cherchait. Corrigé (`auto` ne retient que les défauts enregistrés), puis `tests/unit/config`, `test_registry`, `test_garde_fous`, `test_ocria_nano`, `test_garde_licence` et `test_story_11_1` repassés au vert. `ruff check`, `ruff format --check`, `pyright`, `lint-imports` (6 contrats) et contrôle rapide au vert. Vérifications sous Windows seulement, sans WSL ni CI de branche. Test `real_local` non relancé : `ocria_nano.py` n'est pas modifié.
+
+Écarts :
+- `verifier_hors_suivi_git` reçoit un mot-clé facultatif `dossier` : les appels positionnels existants restent valides (`installer --lecteur`).
+- La résolution de `parser: auto` pour la garde ne lit le Corpus que si un Parser par défaut est restreint (voir plus haut) : même résultat que `parsers_par_format`, sans changer l'ordre des erreurs existantes.
+- Les commandes `questions controler` et `questions generer` ingèrent toujours en `auto` : elles passent par la garde d'`ingest`, sans garde propre. `rapport --exporter-front --vers` écrit une liste de Configurations, sans texte dérivé : pas de garde.
+- Le masquage des erreurs du résolveur d'Ancrages n'a pas de test dédié (le cas demande une erreur de lecture du Corpus pendant le Rapport) ; il est couvert par relecture.
+
+Reports (hors temps 2) :
+- Garde de publication des fichiers suivis par git (avant chaque commit de l'epic) : story 11.3, temps 2.
+- Choix des Configurations à exporter dans `annotations exporter` : non demandé.
 
 ## Revue
 

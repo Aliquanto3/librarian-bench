@@ -12,6 +12,7 @@ from librarian_bench import registry
 from librarian_bench.compat import dossier_home
 from librarian_bench.config.catalog import load_catalog
 from librarian_bench.config.defaults import load_profile
+from librarian_bench.config.experiment import ResolvedExperiment
 from librarian_bench.config.validate import validate_file
 from librarian_bench.core.bilan import decrire_cause
 from librarian_bench.core.errors import (
@@ -23,6 +24,7 @@ from librarian_bench.core.errors import (
 )
 from librarian_bench.core.types import ParsedCorpus
 from librarian_bench.corpus.declare import declare
+from librarian_bench.corpus.garde_licence import garder_experience, garder_parser, garder_sortie
 from librarian_bench.corpus.ingest import ingest, nom_parser_resolu, parsers_par_format
 from librarian_bench.corpus.profile import profile as profil_corpus
 from librarian_bench.corpus.scenario import corpus_apres as scenario_corpus_apres
@@ -47,7 +49,7 @@ from librarian_bench.runner.execute import (
 from librarian_bench.runner.lecteurs import verifier_lecteurs
 from librarian_bench.runner.rejuger import rejuger as rejugement
 from librarian_bench.runner.rejuger import verifier_reprise_rejugement, verifier_source
-from librarian_bench.runner.resume import deja_terminee, verifier_reprise
+from librarian_bench.runner.resume import charger_resolue, deja_terminee, verifier_reprise
 from librarian_bench.runner.rundir import RUN_ID, resolve_parsers
 
 app = typer.Typer(
@@ -133,6 +135,9 @@ def run(
     bench_home = dossier_home()
     termine = False
     try:  # Gel vérifié à la validation, avant le préflight et tout appel (AD-11, AD-15)
+        # Garde de licence (FR-62) dès la validation, avant le préflight et tout parsing ; à la
+        # reprise, aussi sur les Parsers figés de l'Exécution reprise.
+        garder_experience([resultat.resolved, *_figees(bench_home, reprendre)], bench_home)
         questions = load_questions(resultat.resolved)
         verifier_paliers(resultat.resolved, questions)  # Palier non déclaré : code 2
         if reprendre is not None:  # Expérience ou Gel différents de l'Exécution : code 2
@@ -186,6 +191,15 @@ def run(
         f"librarian-bench run {experience} --reprendre {issue.run_id}",
         tolerer_erreurs,
     )
+
+
+def _figees(bench_home: Path, run_id: str | None) -> list[ResolvedExperiment]:
+    """Expérience figée (`experiment.resolved.yaml`, Parsers résolus) d'une Exécution existante,
+    pour la garde de licence (FR-62) ; liste vide si `run_id` ne désigne pas une Exécution."""
+    if run_id is None or not RUN_ID.fullmatch(run_id):
+        return []
+    dossier = bench_home / "runs" / run_id
+    return [charger_resolue(dossier)] if (dossier / "experiment.resolved.yaml").is_file() else []
 
 
 def _conclure(
@@ -265,6 +279,9 @@ def rejuger(
     resolue = resultat.resolved
     termine = False
     try:  # Gel courant vérifié, Expérience comparée à la source, avant tout appel
+        # Garde de licence (FR-62) : Parsers de l'Expérience et de la source (verdicts et
+        # justifications dérivent de ses Réponses), avant toute écriture.
+        garder_experience([resolue, *_figees(bench_home, run_id)], bench_home)
         questions = load_questions(resolue)
         avec_parsers = resolve_parsers(resolue, declare(Path(resolue.corpus)))
         verifier_source(avec_parsers, bench_home, run_id)
@@ -438,6 +455,11 @@ def calibrer(
         # code 2 avant le préflight ; un `--run` qui n'est pas un simple nom est refusé
         typer.echo(f"Exécution {run} introuvable dans {bench_home / 'runs'}.", err=True)
         raise typer.Exit(2)
+    try:  # garde de licence (FR-62) : Exécution annotée et `--sortie`, avant tout appel
+        garder_experience([exp, *_figees(bench_home, run)], bench_home, [sortie])
+    except ConfigError as erreur:
+        typer.echo(f"Configuration invalide : {erreur}", err=True)
+        raise typer.Exit(2) from erreur
     verdict = preflight(modeles, resultat.catalog, exp.profile_settings)
     if not verdict.ok:
         typer.echo(
@@ -847,7 +869,8 @@ def corpus_profiler(
         declare_corpus = declare(corpus_yaml)
         reglages = load_profile(profil)
         nom = nom_parser_resolu(parsers_par_format(declare_corpus.formats, parser))
-        parse = ingest(declare_corpus, parser)
+        garder_sortie(nom, sortie, dossier=True)  # FR-62 : `--sortie` hors de LIBRARIAN_BENCH_HOME
+        parse = ingest(declare_corpus, parser)  # garde de LIBRARIAN_BENCH_HOME à l'entrée
         p = profil_corpus(
             parse,
             parser=nom,
@@ -903,6 +926,8 @@ def corpus_paliers(
     """
     try:
         declare_corpus = declare(corpus_yaml)
+        # Garde de licence (FR-62) avant tout, même sans `tiers` ; `ingest` la refait.
+        garder_parser(nom_parser_resolu(parsers_par_format(declare_corpus.formats, parser)))
         tiers = declare_corpus.spec.tiers
         if tiers is None:
             typer.echo(f"Le Corpus « {declare_corpus.corpus_id} » ne déclare pas de clé `tiers`.")

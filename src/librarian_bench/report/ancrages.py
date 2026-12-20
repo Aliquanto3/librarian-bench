@@ -17,8 +17,10 @@ from pathlib import Path
 from typing import Any
 
 from librarian_bench.config.experiment import ResolvedExperiment
+from librarian_bench.core.errors import ConfigError
 from librarian_bench.core.types import ParsedCorpus, Phase, Question
 from librarian_bench.corpus.declare import DeclaredCorpus, declare
+from librarian_bench.corpus.garde_licence import licences_parser
 from librarian_bench.corpus.ingest import ingest
 from librarian_bench.corpus.scenario import appliquer_fichier
 
@@ -77,10 +79,13 @@ class ResolveurCorpus:
                             Path(self._experience.scenario),
                             lang=decl.spec.lang,
                             parser=parser,
+                            bench_home=self._bench_home,
                         )[1]
             except Exception as erreur:
+                # FR-62 : l'erreur d'un Parser restreint se décrit par sa catégorie, sans citation.
+                detail = type(erreur).__name__ if _restreint(parser) else str(erreur)
                 self._alerter(
-                    f"Corpus indisponible pour les Ancrages ({parser}, {phase}) : {erreur}"
+                    f"Corpus indisponible pour les Ancrages ({parser}, {phase}) : {detail}"
                 )
                 parse = None
             self._corpus[(parser, phase)] = parse
@@ -145,6 +150,14 @@ class ResolveurCorpus:
                 f"{'…' if len(questions) > 5 else ''})."
             )
         return lignes
+
+
+def _restreint(parser: str) -> bool:
+    """Parser à `licence_sortie` non nulle ; un nom illisible compte comme restreint."""
+    try:
+        return bool(licences_parser(parser))
+    except ConfigError:
+        return True
 
 
 def resolveur_de(

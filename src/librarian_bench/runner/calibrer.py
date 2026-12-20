@@ -390,7 +390,11 @@ class _Corpus:
                     if self._exp.scenario is None:
                         raise ConfigError("scenario", "aucun Scénario déclaré")
                     base = corpus_apres(
-                        base, Path(self._exp.scenario), lang=self._declare.spec.lang, parser=parser
+                        base,
+                        Path(self._exp.scenario),
+                        lang=self._declare.spec.lang,
+                        parser=parser,
+                        bench_home=self._bench_home,
                     )
                 except ConfigError as erreur:
                     log.warning("Corpus après mise à jour indisponible : %s", erreur)

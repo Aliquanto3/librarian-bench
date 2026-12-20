@@ -502,7 +502,11 @@ class _Runner:
                 "étape scénario : %s (parser %s, palier %s)", self.scenario.name, parser, palier
             )
             change, apres = appliquer_fichier(
-                parse, self.scenario, lang=self.corpus.spec.lang, parser=parser
+                parse,
+                self.scenario,
+                lang=self.corpus.spec.lang,
+                parser=parser,
+                bench_home=self.ctx.bench_home,
             )
             profil = profil_corpus(
                 apres,

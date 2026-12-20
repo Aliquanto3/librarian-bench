@@ -209,7 +209,7 @@ flowchart LR
 
 - **Binds :** exigences de secrets et de dépôt public, FR-5
 - **Prevents :** une clé dans une trace ou un log ; un corpus restreint ou un Rapport commité.
-- **Rule :** les clés sont lues par `python-dotenv` (`.env`) puis par l'environnement, uniquement dans `llm/providers/`, et gardées en `SecretStr`. Les en-têtes et les clés ne sont jamais tracés ni journalisés. `LIBRARIAN_BENCH_HOME` (défaut `./.librarian-bench`) et tout dossier `results` sont dans `.gitignore`. La déclaration d'un Corpus `publishable: false` échoue si son `path` est dans le dépôt sans être ignoré (`git check-ignore`).
+- **Rule :** les clés sont lues par `python-dotenv` (`.env`) puis par l'environnement, uniquement dans `llm/providers/`, et gardées en `SecretStr`. Les en-têtes et les clés ne sont jamais tracés ni journalisés. `LIBRARIAN_BENCH_HOME` (défaut `./.librarian-bench`) et tout dossier `results` sont dans `.gitignore`. La déclaration d'un Corpus `publishable: false` échoue si son `path` est dans le dépôt sans être ignoré (`git check-ignore`). Même garde (v0.5.0, FR-62, `corpus/garde_licence.py`) pour un Parser à `licence_sortie` non nulle : `LIBRARIAN_BENCH_HOME` et tout chemin de sortie choisi hors de ce dossier doivent être hors de tout dépôt, ou ignorés sans fichier suivi, avant toute instanciation (`instancier_parser`), toute ingestion (cache compris) et toute écriture ; le Rapport n'imprime aucun texte de ces Configurations et le paquet d'annotation les refuse.
 
 ### AD-20 : Déterminisme
 

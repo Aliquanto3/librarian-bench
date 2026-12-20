@@ -47,4 +47,14 @@ Le dépôt est public, et les sorties d'OCRia-nano sont sous la licence du modè
 - une erreur de lecture se décrit par sa catégorie et son nombre, jamais par une citation ;
 - on ne publie que les scores, les temps, la mémoire et l'énergie.
 
-Tout ce qui précède reste sous `LIBRARIAN_BENCH_HOME`, qui n'est jamais commité. Le test réel `tests/real/test_real_ocria_nano.py` (marqueur `real_local`) referme les sockets avant de parser, et n'affiche ni n'écrit le texte extrait : il n'affiche qu'un ratio.
+Tout ce qui précède reste sous `LIBRARIAN_BENCH_HOME`, qui n'est jamais commité.
+
+### Ce que la garde de licence couvre
+
+Le banc applique ces règles lui-même (`corpus/garde_licence.py`) pour tout Parser dont la `licence_sortie` n'est pas nulle ; un Parser sans licence restreinte, comme `pdf_text`, n'est pas concerné et ne lance pas git.
+- **`LIBRARIAN_BENCH_HOME`** doit être hors de tout dépôt git, ou dans un dossier ignoré (`.gitignore`) qui ne contient aucun fichier suivi. Sinon, `run` (dès la validation, avant le préflight), sa reprise, `rejuger`, `rapport`, `calibrer`, `corpus profiler --parser` et `corpus paliers --parser` sortent en code 2, avant tout parsing et toute écriture, avec le chemin et la licence. En Python, `ingest` (même avec un cache de parsing déjà rempli) et `instancier_parser`, la seule voie d'instanciation d'un Parser par le banc, lèvent `ConfigError`. git introuvable dans un dépôt vaut refus.
+- **Chemins de sortie hors de `LIBRARIAN_BENCH_HOME`** : `corpus profiler --sortie` et `calibrer --sortie` passent par la même garde.
+- **Rapport** : son en-tête porte « Sorties sous licence restreinte (<licence>) : ne publier que les scores, temps, mémoire et énergie » et nomme les Configurations concernées ; aucun texte issu de ces Configurations n'y est imprimé (raisons d'inapplicabilité masquées, erreurs de lecture réduites à leur catégorie).
+- **Paquet d'annotation** : `annotations exporter` refuse en entier une Exécution qui contient une telle Configuration (code 2, Configurations nommées) ; le paquet porte la Réponse, les Passages et le texte des Ancrages.
+
+La garde ne couvre pas un fichier copié à la main hors de `LIBRARIAN_BENCH_HOME`, ni un compte rendu écrit d'après une Exécution : la garde de publication des fichiers suivis par git vient avec la story 11.3. Le test réel `tests/real/test_real_ocria_nano.py` (marqueur `real_local`) referme les sockets avant de parser, et n'affiche ni n'écrit le texte extrait : il n'affiche qu'un ratio.

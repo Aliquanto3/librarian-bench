@@ -27,9 +27,11 @@ from typing import Any
 
 import yaml
 
+from librarian_bench.config.experiment import ResolvedExperiment
 from librarian_bench.core.errors import ConfigError
 from librarian_bench.core.ids import sha16
 from librarian_bench.core.types import Answer, Question
+from librarian_bench.corpus.garde_licence import licences_configurations
 from librarian_bench.report.ancrages import ResolveurCorpus, resolveur_de
 from librarian_bench.report.lecture import charger
 from librarian_bench.scoring.calibration import lire_yaml
@@ -238,6 +240,23 @@ def _yaml_du_dossier(vers: Path) -> list[Path]:
     return sorted(f for f in vers.iterdir() if f.is_file() and f.suffix in (".yaml", ".yml"))
 
 
+def refuser_restreintes(experience: ResolvedExperiment) -> None:
+    """FR-62 : le paquet d'annotation porte la Réponse, les Passages et le texte des Ancrages ;
+    une Exécution dont une Configuration a un Parser sous licence restreinte est refusée en
+    entier (`ConfigError`, code 2), en nommant ces Configurations, avant toute écriture."""
+    restreintes = licences_configurations(experience)
+    if restreintes:
+        noms = ", ".join(
+            f"{cid} ({', '.join(f'{p} : {lic}' for p, lic in sorted(par.items()))})"
+            for cid, par in sorted(restreintes.items())
+        )
+        raise ConfigError(
+            "configurations",
+            f"paquet d'annotation refusé : Configuration(s) à Parser sous licence restreinte "
+            f"{noms} ; leurs sorties ne peuvent pas être exportées",
+        )
+
+
 def exporter_paquet(
     run_dir: Path,
     vers: Path,
@@ -270,6 +289,7 @@ def exporter_paquet(
             "vers", f"{vers} contient déjà des annotations ({noms}) : --ecraser pour les remplacer"
         )
     ex = charger(run_dir)
+    refuser_restreintes(ex.experience)
     statut = ex.manifeste.get("status")
     if statut not in TERMINEES:
         raise ConfigError("run", f"Exécution non terminée (statut {statut!r})")

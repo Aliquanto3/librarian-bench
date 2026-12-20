@@ -10,13 +10,12 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from librarian_bench import registry
 from librarian_bench.config.defaults import charger_yaml
 from librarian_bench.config.schemas import valider
 from librarian_bench.core.errors import ConfigError
 from librarian_bench.core.types import DocMeta, ParsedCorpus, ParsedDocument
 from librarian_bench.corpus.declare import EXTENSIONS
-from librarian_bench.corpus.ingest import empreinte, parsers_par_format
+from librarian_bench.corpus.ingest import empreinte, instancier_parser, parsers_par_format
 from librarian_bench.ports.architecture import CorpusChange
 
 
@@ -109,10 +108,10 @@ def charger(chemin: Path, parsed: ParsedCorpus) -> ScenarioCharge:
     return ScenarioCharge(scenario=scenario, dossier=dossier)
 
 
-def _parser(fmt: str, parser: str, cache: dict[str, Any]) -> Any:
+def _parser(fmt: str, parser: str, cache: dict[str, Any], bench_home: Path | None) -> Any:
     if fmt not in cache:
-        cls = registry.get("parser", parsers_par_format([fmt], parser)[fmt])
-        cache[fmt] = cls(cls.Params(), None)
+        nom = parsers_par_format([fmt], parser)[fmt]
+        cache[fmt] = instancier_parser(nom, bench_home=bench_home)
     return cache[fmt]
 
 
@@ -127,6 +126,7 @@ def appliquer(
     *,
     lang: str | None = None,
     parser: str = "auto",
+    bench_home: Path | None = None,
 ) -> tuple[CorpusChange, ParsedCorpus]:
     """Applique les opérations dans l'ordre ; `parsed` n'est pas modifié.
 
@@ -134,7 +134,8 @@ def appliquer(
     un Document nouveau prend `lang` (langue par défaut du `corpus.yaml` ; à défaut, la langue
     majoritaire du Corpus) ; un Document modifié, ou supprimé puis réajouté au même
     `source_path`, garde sa langue et ses métadonnées déclarées. `parser` : comme `ingest`
-    (le runner de l'epic 4 passe le Parser de la base).
+    (le runner de l'epic 4 passe le Parser de la base) ; `bench_home` : `LIBRARIAN_BENCH_HOME`
+    vérifié par la garde de licence d'`instancier_parser` (défaut `dossier_home()`).
     """
     avant = {d.source_path: d for d in parsed.documents}
     courant = dict(avant)
@@ -150,7 +151,7 @@ def appliquer(
         ancien = courant.get(op.target) or avant.get(op.target)
         lang_doc = ancien.lang if ancien else langue
         meta = ancien.meta if ancien else DocMeta()
-        instance = _parser(fmt, parser, parsers)
+        instance = _parser(fmt, parser, parsers, bench_home)
         try:
             brut = (charge.dossier / op.source).read_bytes()
             doc = instance.parse(op.target, brut, lang_doc, meta)
@@ -180,15 +181,26 @@ def appliquer(
 
 
 def appliquer_fichier(
-    parsed: ParsedCorpus, chemin: Path, *, lang: str | None = None, parser: str = "auto"
+    parsed: ParsedCorpus,
+    chemin: Path,
+    *,
+    lang: str | None = None,
+    parser: str = "auto",
+    bench_home: Path | None = None,
 ) -> tuple[CorpusChange, ParsedCorpus]:
     """`charger` puis `appliquer`."""
-    return appliquer(parsed, charger(chemin, parsed), lang=lang, parser=parser)
+    charge = charger(chemin, parsed)
+    return appliquer(parsed, charge, lang=lang, parser=parser, bench_home=bench_home)
 
 
 def corpus_apres(
-    parsed: ParsedCorpus, chemin: Path, *, lang: str | None = None, parser: str = "auto"
+    parsed: ParsedCorpus,
+    chemin: Path,
+    *,
+    lang: str | None = None,
+    parser: str = "auto",
+    bench_home: Path | None = None,
 ) -> ParsedCorpus:
     """Corpus après application du Scénario `chemin` (utilisé par `librarian-bench questions
     controler`)."""
-    return appliquer_fichier(parsed, chemin, lang=lang, parser=parser)[1]
+    return appliquer_fichier(parsed, chemin, lang=lang, parser=parser, bench_home=bench_home)[1]
