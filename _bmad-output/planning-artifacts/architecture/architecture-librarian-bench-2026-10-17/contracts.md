@@ -216,7 +216,7 @@ class Parser(Protocol):
     #   lecteur à modèle (v0.5.0, story 11.1), copiée de defaults/lecteurs.yaml, affichée par
     #   `librarian-bench registre` ; non nulle = sorties hors du dépôt public (FR-62). Lecteurs
     #   à modèle (v0.5.0) : `ocria_nano` (story 11.1) et `docling` (story 11.2, licence de
-    #   TableFormer CDLA-Permissive-2.0, hors liste blanche SPDX de la story 8.1), format `pdf`,
+    #   TableFormer CDLA-Permissive-2.0, dans la liste blanche SPDX depuis le 2026-12-21 : `licence_sortie` nulle), format `pdf`,
     #   un Block `text` et un Ancrage `<doc_id>#p<page>` par page, `Params` vide, réglages
     #   écrits dans `version`
     def parse(self, source_path: str, raw: bytes, lang: str, meta: DocMeta) -> ParsedDocument: ...
