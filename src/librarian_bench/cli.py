@@ -39,6 +39,7 @@ from librarian_bench.report.page_annotation import generer_page
 from librarian_bench.report.paquet import Paquet, exporter_depuis, exporter_paquet
 from librarian_bench.runner import installer as installation
 from librarian_bench.runner.calibrer import calibrer as calibration
+from librarian_bench.runner.calibrer import fichier_verdicts
 from librarian_bench.runner.context import Context
 from librarian_bench.runner.execute import (
     RunOutcome,
@@ -455,8 +456,11 @@ def calibrer(
         # code 2 avant le préflight ; un `--run` qui n'est pas un simple nom est refusé
         typer.echo(f"Exécution {run} introuvable dans {bench_home / 'runs'}.", err=True)
         raise typer.Exit(2)
-    try:  # garde de licence (FR-62) : Exécution annotée et `--sortie`, avant tout appel
-        garder_experience([exp, *_figees(bench_home, run)], bench_home, [sortie])
+    # Garde de licence (FR-62) : Exécution annotée, `--sortie` et le fichier de verdicts écrit à
+    # côté (justifications des Juges), avant tout appel.
+    sorties = [] if sortie is None else [sortie, fichier_verdicts(sortie)]
+    try:
+        garder_experience([exp, *_figees(bench_home, run)], bench_home, sorties)
     except ConfigError as erreur:
         typer.echo(f"Configuration invalide : {erreur}", err=True)
         raise typer.Exit(2) from erreur

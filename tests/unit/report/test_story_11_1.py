@@ -209,6 +209,48 @@ def test_home_ignore_accepte_sortie_suivable_refusee(
     assert not (home.parent / "calibration_verdicts.jsonl").exists()
 
 
+def test_calibrer_sortie_garde_aussi_le_fichier_de_verdicts(
+    execution: dict[str, Any],
+) -> None:
+    """`calibrer --sortie` écrit aussi `<nom>_verdicts.jsonl` (justifications des Juges) : un
+    `.gitignore` qui n'ignore que `calibration.json` ne suffit pas (revue, temps 2, passe 1)."""
+    home, run, exp = (execution[k] for k in ("home", "run", "exp"))
+    _git(home.parent, "init", "-q")
+    (home.parent / ".gitignore").write_text("home/\nout/calibration.json\n", encoding="utf-8")
+    calibration = home.parent / "out" / "calibration.json"
+    res = CliRunner().invoke(
+        app,
+        ["calibrer", str(exp), "--annotations", str(MINI / "annotations"), "--run", run.name,
+         "--sortie", str(calibration)],
+    )  # fmt: skip
+    assert res.exit_code == 2, res.output
+    assert "calibration_verdicts.jsonl" in res.output and "sans y être ignoré" in res.output
+    assert "Préflight" not in res.output
+    assert not calibration.parent.exists()
+
+
+class _FauxEnPanne:
+    """Faux moteur dont la panne (non `ValueError` : `ingest` la propage) cite la sentinelle."""
+
+    def lire_pages(self, raw: bytes, nb_pages: int) -> list[str]:
+        raise RuntimeError(f"panne : {SENTINELLE}")
+
+
+def test_erreur_du_resolveur_reduite_a_sa_categorie(
+    execution: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Le Rapport relit le Corpus pour les Ancrages : une erreur du Parser restreint n'y paraît
+    que par sa catégorie, jamais par son texte (FR-62)."""
+    home, run = execution["home"], execution["run"]
+    shutil.rmtree(home / "parse_cache" / "ocria_nano")  # forcer la relecture par le moteur
+    monkeypatch.setattr(ocria_nano, "creer_moteur", lambda dossier: _FauxEnPanne())
+    res = CliRunner().invoke(app, ["rapport", run.name])
+    assert res.exit_code == 0, res.output
+    rapport = (run / "report" / "report.md").read_text(encoding="utf-8")
+    assert "Corpus indisponible pour les Ancrages (ocria_nano, base) : RuntimeError" in rapport
+    assert _contient_sentinelle(run / "report") == []
+
+
 def test_raison_d_inapplicabilite_masquee_pour_la_seule_configuration_restreinte(
     execution: dict[str, Any],
 ) -> None:
