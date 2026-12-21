@@ -1,6 +1,6 @@
 # Story 11.1 : Lecteur OCRia-nano via LiteParse
 
-Statut : temps 1 revu (lecteur, installation, préflight, test réel) ; temps 2 en review (garde de licence sur Parser, Rapport, paquet d'annotation). **À risque (licence du modèle, publication).** Epic 11 (FR-61, FR-62). Spec de référence : `epics.md`, story 11.1, et `sprint-change-proposal-2026-12-20.md` §4.5, §6 et §7. Jusqu'au temps 2, aucune Expérience livrée ne nomme `ocria_nano`.
+Statut : temps 1 revu (lecteur, installation, préflight, test réel) ; temps 2 revu (garde de licence sur Parser, Rapport, paquet d'annotation), 2 passes, à intégrer après le temps 1. **À risque (licence du modèle, publication).** Epic 11 (FR-61, FR-62). Spec de référence : `epics.md`, story 11.1, et `sprint-change-proposal-2026-12-20.md` §4.5, §6 et §7. Jusqu'au temps 2, aucune Expérience livrée ne nomme `ocria_nano`.
 
 ## Temps 1
 
