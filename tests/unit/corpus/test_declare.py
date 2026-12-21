@@ -176,6 +176,7 @@ def test_non_publiable_ignore_mais_suivi_refuse(tmp_path: Path):
         "CC-BY-NC-SA-4.0",
         "cc-by",
         "MIT-0",
+        "CDLA-Sharing-1.0",
     ],
 )
 def test_licence_restrictive_dans_depot_refusee(tmp_path: Path, licence: str):
@@ -203,6 +204,7 @@ def test_licence_restrictive_dans_depot_refusee(tmp_path: Path, licence: str):
         "ODbL-1.0",
         "PDDL-1.0",
         "LO-2.0",
+        "CDLA-Permissive-2.0",
     ],
 )
 def test_licence_ouverte(licence: str):

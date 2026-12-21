@@ -92,10 +92,10 @@ docling:
     extra: docling
     licence: MIT
     source: https://github.com/docling-project/docling (v2.140.0)
-  # Licence des sorties : la licence du modèle TableFormer (CDLA-Permissive-2.0) n'est pas dans
-  # la liste blanche SPDX de la story 8.1 (`corpus/declare.py`) : la garde de la story 11.1
-  # s'applique (FR-62).
-  licence_sortie: CDLA-Permissive-2.0
+  # Licence des sorties : nulle. TableFormer (CDLA-Permissive-2.0) est dans la liste blanche SPDX
+  # (`corpus/declare.py`, décision du 2026-12-21 : le §3.1 ne restreint pas les « Results »), les
+  # autres modèles sont Apache-2.0 : la garde de la story 11.1 ne s'applique pas (FR-62).
+  licence_sortie: null
   # Dossier des modèles (`artifacts_path` de Docling), relatif à <LIBRARIAN_BENCH_HOME>/modeles/.
   dossier: docling
   # huggingface.co, puis ses CDN *.hf.co (Xet, LFS) ; ModelScope pour RapidOCR.

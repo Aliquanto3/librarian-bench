@@ -33,8 +33,8 @@ Les variables d'environnement sont posées le temps de chaque appel puis restaur
 banc tourne dans un seul fil (AD-11). Import de Docling différé : le registre se charge sans
 l'extra `docling`.
 
-Les sorties sont sous la licence restreinte déclarée dans `lecteurs.yaml` (`licence_sortie`,
-garde de la story 11.1 ; docs/lecteurs.md).
+Les sorties n'ont pas de licence restreinte (`licence_sortie` nulle dans `lecteurs.yaml`) : la
+garde de la story 11.1 ne s'applique pas (docs/lecteurs.md).
 """
 
 import io

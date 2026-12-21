@@ -130,6 +130,9 @@ LICENCES_OUVERTES = frozenset(
         "ODbL-1.0",
         "PDDL-1.0",
         "etalab-2.0",
+        # Décision du 2026-12-21 : le §3.1 de CDLA-Permissive-2.0 ne pose aucune restriction sur
+        # les « Results » (§5.4) ; partager les données impose seulement le texte (§2.1).
+        "CDLA-Permissive-2.0",
         "LO-2.0",
     )
 )

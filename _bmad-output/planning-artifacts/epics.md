@@ -2038,7 +2038,7 @@ So that un corpus `CC-BY-NC` ou `CC-BY-ND` ne puisse pas entrer dans le dépôt 
 
 **Acceptance Criteria:**
 
-**Given** `LICENCES_OUVERTES` remplacée par une liste d'identifiants SPDX exacts (CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ODbL-1.0, PDDL-1.0, etalab-2.0, LO-2.0), comparés sans casse et sans espaces de bord
+**Given** `LICENCES_OUVERTES` remplacée par une liste d'identifiants SPDX exacts (CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ODbL-1.0, PDDL-1.0, etalab-2.0, LO-2.0 ; CDLA-Permissive-2.0 ajoutée le 2026-12-21), comparés sans casse et sans espaces de bord
 **When** on déclare un Corpus dont le `path` est suivi par git
 **Then** `CC-BY-NC-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-SA-4.0` et une licence inconnue (`maison`) sont refusées comme restrictives, avec un message en français qui nomme la licence
 **And** `CC-BY-4.0`, `cc-by-4.0` et `MIT` sont acceptées

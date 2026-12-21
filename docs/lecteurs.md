@@ -72,7 +72,7 @@ Ce lecteur lit chaque page d'un PDF, scanné ou non, avec Docling, sur CPU et sa
 | `tableformer-accurate` (tableaux, `docling-project/docling-models`, étiquette `v2.3.0`) | `fc0f2d45e2218ea24bce5045f58a389aed16dc23` | CDLA-Permissive-2.0 |
 | `rapidocr-pp-ocrv6-small` (OCR PP-OCRv6 de PaddleOCR, `RapidAI/RapidOCR` sur ModelScope) | `v3.10.0` | Apache-2.0 |
 
-Les licences des modèles sont relevées sur leur fiche (Hugging Face, ModelScope) à la révision figée. Celle de TableFormer, CDLA-Permissive-2.0, n'est pas dans la liste blanche SPDX de la story 8.1 (`corpus/declare.py`). La `licence_sortie` de `docling` vaut donc `CDLA-Permissive-2.0`, et la garde de licence décrite plus haut s'applique à ce lecteur comme à `ocria_nano`. Cette licence ne pose aucune condition sur les résultats d'un modèle : la garde est ici une prudence, que seul un ajout à la liste blanche lèverait.
+Les licences des modèles sont relevées sur leur fiche (Hugging Face, ModelScope) à la révision figée. Celle de TableFormer, CDLA-Permissive-2.0, figure dans la liste blanche SPDX (`corpus/declare.py`) depuis la décision du 2026-12-21 : son §3.1 ne pose aucune restriction ni obligation sur l'usage, la modification ou le partage des résultats d'une analyse des données (§5.4), et le partage des données elles-mêmes impose seulement de joindre le texte de la licence (§2.1). La `licence_sortie` de `docling` est donc nulle : ses sorties sont sans restriction de licence et la garde de licence décrite plus haut ne s'applique pas à ce lecteur (elle reste en vigueur pour `ocria_nano`).
 
 ### Installation
 

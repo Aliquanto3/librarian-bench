@@ -567,7 +567,7 @@ tiers:                                # optionnel (FR-54)
   sizes: [5, 10, 20]
 ```
 
-`license` est un identifiant SPDX. Une licence est ouverte si elle figure dans une liste blanche d'identifiants exacts (CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ODbL-1.0, PDDL-1.0, etalab-2.0, LO-2.0…) ; toute autre licence, dont les variantes `-NC` et `-ND` et toute valeur inconnue, est restrictive (v0.2.0, arbitrage P5). Le refus ne vaut que pour un `path` suivi par git.
+`license` est un identifiant SPDX. Une licence est ouverte si elle figure dans une liste blanche d'identifiants exacts (CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ODbL-1.0, PDDL-1.0, etalab-2.0, LO-2.0, CDLA-Permissive-2.0…) ; toute autre licence, dont les variantes `-NC` et `-ND` et toute valeur inconnue, est restrictive (v0.2.0, arbitrage P5). Le refus ne vaut que pour un `path` suivi par git.
 
 Les clés de `documents:` sont des `source_path`, relatifs à `path` (ici `docs`) ; la forme préfixée (`docs/charte.md`) est tolérée.
 

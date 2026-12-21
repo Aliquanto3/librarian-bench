@@ -216,7 +216,8 @@ def test_enregistre_format_pdf_params_vides_et_licence() -> None:
     assert registry.get("parser", "docling") is DoclingParser
     assert DoclingParser.formats == {"pdf"}
     assert DoclingParser.Params.model_fields == {}
-    assert DoclingParser.licence_sortie == "CDLA-Permissive-2.0" == SPEC.licence_sortie
+    assert DoclingParser.licence_sortie is None
+    assert SPEC.licence_sortie is None
 
 
 def test_version_porte_docling_revisions_et_reglages() -> None:
@@ -268,7 +269,8 @@ def test_licence_sortie_suit_la_liste_blanche_spdx_sur_le_fichier_livre() -> Non
         "rapidocr-pp-ocrv6-small": "Apache-2.0",
     }
     fautives = sorted({lic for lic in licences.values() if licence_restrictive(lic)})
-    assert brut["licence_sortie"] == (", ".join(fautives) or None) == "CDLA-Permissive-2.0"
+    assert fautives == []
+    assert brut["licence_sortie"] == (", ".join(fautives) or None) is None
 
 
 def test_docs_lecteurs_reprend_chaque_licence() -> None:
@@ -279,7 +281,7 @@ def test_docs_lecteurs_reprend_chaque_licence() -> None:
     assert "CDLA-Permissive-2.0" in section and "www.modelscope.cn" in section
 
 
-def test_registre_liste_docling_et_sa_licence() -> None:
+def test_registre_liste_docling_sans_licence_de_sortie() -> None:
     res = CliRunner().invoke(app, ["registre", "--kind", "parser"])
     assert res.exit_code == 0, res.output
     blocs: dict[str, list[str]] = {}
@@ -288,7 +290,7 @@ def test_registre_liste_docling_et_sa_licence() -> None:
             blocs[ligne.split(" : ")[0].removeprefix("parser / ")] = []
         else:
             list(blocs.values())[-1].append(ligne)
-    assert "    Licence des sorties : CDLA-Permissive-2.0" in blocs["docling"]
+    assert not any("Licence des sorties" in ligne for ligne in blocs["docling"])
     assert blocs["docling"][-1] == "    Params : aucun"
 
 
