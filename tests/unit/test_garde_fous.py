@@ -65,7 +65,7 @@ def _lint_imports(dossier: Path) -> subprocess.CompletedProcess[str]:
 def test_lint_imports_passe() -> None:
     resultat = _lint_imports(RACINE)
     assert resultat.returncode == 0, resultat.stdout[-1500:]
-    assert "Contracts: 6 kept, 0 broken." in resultat.stdout  # 6e : liteparse (story 11.1)
+    assert "Contracts: 7 kept, 0 broken." in resultat.stdout  # 7e : docling (story 11.2)
 
 
 def test_lint_imports_detecte_une_rupture(tmp_path: Path) -> None:

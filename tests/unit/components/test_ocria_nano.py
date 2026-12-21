@@ -137,11 +137,11 @@ def test_modele_absent_au_parsing_donne_la_commande(
 def test_moteur_reel_refuse_un_modele_partiel_avant_liteparse(tmp_path: Path) -> None:
     """Un paquet incomplet n'atteint pas LiteParse (qui en ferait des `ValueError` par page,
     donc des Documents « illisibles » ignorés par `ingest`) : erreur avec la commande."""
-    paquet = tmp_path / SPEC.paquet
-    paquet.mkdir()
+    paquet = dossier_paquet(SPEC, tmp_path / "home")
+    paquet.mkdir(parents=True)
     (paquet / "det.onnx").write_bytes(b"partiel")
     with pytest.raises(LibrarianBenchError, match="installer --lecteur ocria_nano") as exc:
-        ocria_nano.MoteurLiteParse(tmp_path)
+        ocria_nano.MoteurLiteParse(dossier_modeles(SPEC, tmp_path / "home"))
     assert not isinstance(exc.value, ValueError)
 
 
@@ -161,6 +161,7 @@ def test_version_porte_bibliotheque_modele_et_reglages() -> None:
     v = OcriaNanoParser.version
     assert v == "liteparse 2.26.0; ocria-nano 1.5.2; ocr force; 200dpi; cpu; texte"
     assert (SPEC.bibliotheque.nom, SPEC.bibliotheque.version) == ("liteparse", "2.26.0")
+    assert SPEC.modele is not None
     assert (SPEC.modele.nom, SPEC.modele.revision) == ("ocria-nano", "1.5.2")
     assert versions_parsers("ocria_nano") == {"ocria_nano": v}
     assert registry.get("parser", "pdf_text").version == "1"  # inchangé (story 11.1)
@@ -200,6 +201,7 @@ def _sha(octets: bytes) -> str:
 
 
 def test_ecarts_conforme_puis_faux_absent_et_manifeste(tmp_path: Path) -> None:
+    assert SPEC.runtime is not None
     spec = SPEC.model_copy(
         update={
             "fichiers": {"m.onnx": _sha(b"poids"), "LICENSE": _sha(b"licence")},
@@ -237,6 +239,7 @@ def test_ecarts_conforme_puis_faux_absent_et_manifeste(tmp_path: Path) -> None:
 def test_plateforme_sans_onnx_runtime_refusee() -> None:
     with pytest.raises(ConfigError, match="plateforme windows-aarch64 non prise en charge"):
         fichiers_attendus(SPEC, "windows-aarch64")
+    assert SPEC.runtime is not None
     assert set(SPEC.runtime.fichiers) == {
         "windows-x86_64",
         "linux-x86_64",
@@ -406,7 +409,7 @@ def test_installer_extra_absent_code_4_sans_telechargement(
 def test_installer_lecteur_inconnu_code_2(bench_home: Path) -> None:
     res = CliRunner().invoke(app, ["installer", "--lecteur", "tesseract"])
     assert res.exit_code == 2
-    assert "lecteur inconnu « tesseract » ; lecteurs : ocria_nano" in res.output
+    assert "lecteur inconnu « tesseract » ; lecteurs : docling, ocria_nano" in res.output
 
 
 def test_installer_dossier_dans_un_depot_non_ignore_refuse(

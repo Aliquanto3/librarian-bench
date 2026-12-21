@@ -559,8 +559,8 @@ def installer(
         str | None,
         typer.Option(
             "--lecteur",
-            help="Lecteur à modèle à installer (ex. ocria_nano) au lieu du profil : modèle "
-            "téléchargé sous <LIBRARIAN_BENCH_HOME>/modeles/, empreintes comparées à "
+            help="Lecteur à modèle à installer (ocria_nano, docling) au lieu du profil : modèles "
+            "téléchargés sous <LIBRARIAN_BENCH_HOME>/modeles/, empreintes comparées à "
             "defaults/lecteurs.yaml.",
         ),
     ] = None,

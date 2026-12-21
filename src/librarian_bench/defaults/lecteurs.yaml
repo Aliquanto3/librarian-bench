@@ -1,4 +1,4 @@
-# Lecteurs à modèle (epic 11, story 11.1 ; docs/lecteurs.md). Figé par la story qui livre le
+# Lecteurs à modèle (epic 11, stories 11.1 et 11.2 ; docs/lecteurs.md). Figé par la story qui livre le
 # lecteur : `librarian-bench installer --lecteur <nom>` compare les fichiers téléchargés à ces
 # empreintes et ne réécrit jamais ce fichier.
 #
@@ -72,3 +72,61 @@ ocria_nano:
       macos-aarch64:
         chemin: runtime/libonnxruntime.dylib
         sha256: 2685dc296147c47b0dbd8e0615547b12fc0c445d158d1f374cbd0705d9626fdc
+
+# Docling (story 11.2). Modèles relevés le 2026-12-21, chacun à une révision figée (commit
+# Hugging Face, ou version de RapidOCR pour ModelScope). Empreintes :
+# - fichiers LFS de Hugging Face : SHA-256 des métadonnées (`/api/models/<dépôt>/tree/<rév>`) ;
+# - petits fichiers JSON de Hugging Face : SHA-256 calculé sur le fichier tiré à la révision,
+#   dont l'identifiant git (SHA-1 du blob) est recoupé avec celui des métadonnées ;
+# - RapidOCR : SHA-256 du registre embarqué par rapidocr 3.10.0 (`default_models.yaml`),
+#   identique à l'en-tête `X-Linked-Etag` de ModelScope.
+# Recoupées au premier téléchargement (2026-12-21, Windows x86_64) : 8 fichiers sur 8 conformes.
+# Seuls les modèles utilisés sont installés : mise en page (heron, transformers), TableFormer
+# précis, OCR RapidOCR PP-OCRv6 small sur ONNX Runtime (détection et reconnaissance ; le
+# classifieur d'orientation, exigé par Docling au chargement, est installé mais désactivé).
+# Ni enrichissements de code et de formules, ni classification ou description d'images.
+docling:
+  bibliotheque:
+    nom: docling
+    version: "2.140.0"
+    extra: docling
+    licence: MIT
+    source: https://github.com/docling-project/docling (v2.140.0)
+  # Licence des sorties : la licence du modèle TableFormer (CDLA-Permissive-2.0) n'est pas dans
+  # la liste blanche SPDX de la story 8.1 (`corpus/declare.py`) : la garde de la story 11.1
+  # s'applique (FR-62).
+  licence_sortie: CDLA-Permissive-2.0
+  # Dossier des modèles (`artifacts_path` de Docling), relatif à <LIBRARIAN_BENCH_HOME>/modeles/.
+  dossier: docling
+  # huggingface.co, puis ses CDN *.hf.co (Xet, LFS) ; ModelScope pour RapidOCR.
+  domaines: [huggingface.co, "*.hf.co", www.modelscope.cn]
+  modeles:
+    - nom: docling-layout-heron
+      revision: 8f39ad3c0b4c58e9c2d2c84a38465abf757272d8
+      source: https://huggingface.co/docling-project/docling-layout-heron
+      licence: Apache-2.0
+      depot_hf: docling-project/docling-layout-heron
+      fichiers:
+        docling-project--docling-layout-heron/config.json: fdea30805ce2f5666b147fca941dcdd27ad468e27d6ed21902207d3da056a97d
+        docling-project--docling-layout-heron/preprocessor_config.json: cd38cd59999e7a95d68e487fbe5132df3d4e5c32a0836add57e6126ba0c4eaf1
+        docling-project--docling-layout-heron/model.safetensors: 00333a43451945aaf89db8ca9c0a17e75d1537c17db60fdb91aa95f4c7929e0c
+    - nom: tableformer-accurate
+      revision: fc0f2d45e2218ea24bce5045f58a389aed16dc23  # étiquette v2.3.0
+      source: https://huggingface.co/docling-project/docling-models (v2.3.0)
+      licence: CDLA-Permissive-2.0
+      depot_hf: docling-project/docling-models
+      fichiers:
+        docling-project--docling-models/model_artifacts/tableformer/accurate/tm_config.json: 984e122ceb8ccf84d84c9d2882f6f2302a44b4f1e577babd6289892c36f3cffd
+        docling-project--docling-models/model_artifacts/tableformer/accurate/tableformer_accurate.safetensors: 2a7d6c924b3cd12fb99a09280ca9c33a89c5d60b93253617d2e088c1a40374d9
+    - nom: rapidocr-pp-ocrv6-small
+      revision: v3.10.0
+      source: https://www.modelscope.cn/models/RapidAI/RapidOCR (v3.10.0, modèles PP-OCR de PaddleOCR)
+      licence: Apache-2.0
+      urls:
+        RapidOcr/PP-OCRv6_det_small.onnx: https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx
+        RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx: https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv4/cls/ch_ppocr_mobile_v2.0_cls_mobile.onnx
+        RapidOcr/PP-OCRv6_rec_small.onnx: https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx
+      fichiers:
+        RapidOcr/PP-OCRv6_det_small.onnx: 090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f
+        RapidOcr/ch_ppocr_mobile_v2.0_cls_mobile.onnx: e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c
+        RapidOcr/PP-OCRv6_rec_small.onnx: 6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884

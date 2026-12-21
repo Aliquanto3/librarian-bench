@@ -58,3 +58,47 @@ Le banc applique ces règles lui-même (`corpus/garde_licence.py`) pour tout Par
 - **Paquet d'annotation** : `annotations exporter` refuse en entier une Exécution qui contient une telle Configuration (code 2, Configurations nommées) ; le paquet porte la Réponse, les Passages et le texte des Ancrages.
 
 La garde ne couvre pas un fichier copié à la main hors de `LIBRARIAN_BENCH_HOME`, ni un compte rendu écrit d'après une Exécution : la garde de publication des fichiers suivis par git vient avec la story 11.3. Le test réel `tests/real/test_real_ocria_nano.py` (marqueur `real_local`) referme les sockets avant de parser, et n'affiche ni n'écrit le texte extrait : il n'affiche qu'un ratio.
+
+## Docling : lecteur `docling`
+
+Ce lecteur lit chaque page d'un PDF, scanné ou non, avec Docling, sur CPU et sans réseau (story 11.2). C'est la référence de lecture de documents du cadrage (niveau 4, « Formats ») à laquelle `ocria_nano` est comparé.
+
+| Élément | Version ou révision | Licence |
+| --- | --- | --- |
+| Docling, extra `docling` | `2.140.0` | MIT |
+| RapidOCR (bibliothèque) | `3.10.0` | Apache-2.0 |
+| ONNX Runtime, build CPU de PyPI, extra `docling` | `1.32.0` | MIT |
+| `docling-layout-heron` (mise en page, `docling-project/docling-layout-heron`) | `8f39ad3c0b4c58e9c2d2c84a38465abf757272d8` | Apache-2.0 |
+| `tableformer-accurate` (tableaux, `docling-project/docling-models`, étiquette `v2.3.0`) | `fc0f2d45e2218ea24bce5045f58a389aed16dc23` | CDLA-Permissive-2.0 |
+| `rapidocr-pp-ocrv6-small` (OCR PP-OCRv6 de PaddleOCR, `RapidAI/RapidOCR` sur ModelScope) | `v3.10.0` | Apache-2.0 |
+
+Les licences des modèles sont relevées sur leur fiche (Hugging Face, ModelScope) à la révision figée. Celle de TableFormer, CDLA-Permissive-2.0, n'est pas dans la liste blanche SPDX de la story 8.1 (`corpus/declare.py`). La `licence_sortie` de `docling` vaut donc `CDLA-Permissive-2.0`, et la garde de licence décrite plus haut s'applique à ce lecteur comme à `ocria_nano`. Cette licence ne pose aucune condition sur les résultats d'un modèle : la garde est ici une prudence, que seul un ajout à la liste blanche lèverait.
+
+### Installation
+
+```
+uv sync --extra docling
+librarian-bench installer --lecteur docling
+```
+
+`installer` télécharge les 8 fichiers de `lecteurs.yaml`, et rien d'autre, sous `<LIBRARIAN_BENCH_HOME>/modeles/docling/` (le dossier `artifacts_path` de Docling), avec la même garde git que pour `ocria_nano`. Les deux dépôts Hugging Face sont lus à leur révision figée, fichier par fichier. Les trois modèles de RapidOCR viennent des URL de son registre (version `3.10.0`). Chaque fichier est comparé à `lecteurs.yaml`. Un fichier d'empreinte différente est supprimé, et la commande sort en code 1 en affichant les deux empreintes. Un fichier déjà conforme n'est pas retéléchargé. Taille : environ 416 Mo (mise en page 172 Mo, TableFormer 213 Mo, RapidOCR 32 Mo).
+
+Domaines contactés au téléchargement, et seulement à ce moment :
+- `huggingface.co`, puis ses CDN `*.hf.co` (Xet, LFS), pour la mise en page et TableFormer ;
+- `www.modelscope.cn` pour les modèles de RapidOCR.
+
+Avant tout parsing, le préflight de `librarian-bench run` refuse en code 4 une Expérience qui nomme `docling` si l'extra manque (`uv sync --extra docling`) ou si un modèle est absent ou d'empreinte différente (`librarian-bench installer --lecteur docling`). Au parsing, `HF_HUB_OFFLINE=1` est posé et les modèles sont lus dans leur dossier : rien n'est téléchargé (NFR-1).
+
+### Réglages
+
+Ils sont fixes, écrits dans la `version` du Parser (avec la version de Docling et la révision de chaque modèle), et une Configuration qui donne des `params` est refusée à la validation (code 2) :
+- OCR de pleine page forcé : la couche texte d'un PDF n'est jamais lue, chaque page est rendue à 216 dpi puis lue par RapidOCR (PP-OCRv6 small) sur ONNX Runtime ;
+- classifieur d'orientation des lignes désactivé : il retournait à tort une ligne droite de l'affiche de régate du Mini-corpus. Son modèle reste installé, car Docling l'exige au chargement ;
+- mise en page par `heron`, ordre de lecture de Docling ;
+- tableaux reconnus par TableFormer en mode précis, écrits en Markdown dans le texte de leur page ;
+- 4 fils de calcul, appareil `cpu`, `CUDA_VISIBLE_DEVICES` vide pendant les appels ;
+- ni enrichissement de code ou de formules, ni classification ou description d'images, ni service distant.
+
+Texte d'une page : les éléments de la page dans l'ordre de lecture, en-têtes et pieds de page compris, un élément par ligne. Un Block par page non vide, et un Ancrage `<doc_id>#p<page>` par page, comme `pdf_text`.
+
+Le test réel `tests/real/test_real_docling.py` (marqueur `real_local`) referme les sockets, pose `HF_HUB_OFFLINE=1` et vide `CUDA_VISIBLE_DEVICES` avant de parser. Il n'affiche que des ratios et des temps, jamais le texte extrait.

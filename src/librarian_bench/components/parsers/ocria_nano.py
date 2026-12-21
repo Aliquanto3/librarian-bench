@@ -28,22 +28,22 @@ Les sorties du modèle sont sous licence restreinte (`licence_sortie`, `lecteurs
 ne doit entrer dans le dépôt public (docs/lecteurs.md).
 """
 
-import os
 import tempfile
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
-import pypdfium2 as pdfium
 from pydantic import BaseModel, ConfigDict
 
 from librarian_bench.compat import dossier_home
-from librarian_bench.components.parsers.pdf_text import normaliser
+from librarian_bench.components.parsers._pages import (
+    document_par_pages,
+    environnement,
+    nombre_de_pages,
+)
 from librarian_bench.config.lecteurs import dossier_modeles, dossier_paquet, ecarts, lecteur
 from librarian_bench.core.errors import LibrarianBenchError
-from librarian_bench.core.ids import sha16_bytes
-from librarian_bench.core.types import Anchor, Block, DocMeta, ParsedDocument
+from librarian_bench.core.types import DocMeta, ParsedDocument
 from librarian_bench.registry import register
 
 NOM = "ocria_nano"
@@ -61,20 +61,6 @@ class Moteur(Protocol):
     def lire_pages(self, raw: bytes, nb_pages: int) -> Sequence[str]: ...
 
 
-@contextmanager
-def _environnement(valeurs: dict[str, str]) -> Iterator[None]:
-    anciennes = {cle: os.environ.get(cle) for cle in valeurs}
-    os.environ.update(valeurs)
-    try:
-        yield
-    finally:
-        for cle, valeur in anciennes.items():
-            if valeur is None:
-                os.environ.pop(cle, None)
-            else:
-                os.environ[cle] = valeur
-
-
 class MoteurLiteParse:
     """LiteParse en processus : chaque page rendue à `DPI`, puis lue par OCRia-nano."""
 
@@ -84,7 +70,7 @@ class MoteurLiteParse:
         # page, que `lire_pages` traduirait en `ValueError` (« Document illisible ignoré » par
         # `ingest`) ; sans ce contrôle, un modèle partiel viderait le Corpus en silence hors
         # de `run` (seul à avoir le préflight des lecteurs).
-        paquet = dossier / _SPEC.paquet
+        paquet = dossier / (_SPEC.paquet or MODELE)
         trouves = ecarts(_SPEC, paquet)
         if trouves:
             raise LibrarianBenchError(
@@ -100,7 +86,7 @@ class MoteurLiteParse:
                 f"lecteur {NOM} : LiteParse {LITEPARSE_VERSION} absent ; "
                 "lancez `uv sync --extra liteparse`"
             ) from None
-        with _environnement(self._env):
+        with environnement(self._env):
             self._lp: Any = LiteParse(
                 ocr_enabled=True,
                 ocr_backend=BACKEND_OCR,
@@ -113,7 +99,7 @@ class MoteurLiteParse:
         from liteparse.types import ParseError  # pyright: ignore[reportMissingImports]
 
         textes: list[str] = []
-        with tempfile.TemporaryDirectory(prefix="lb-ocria-") as tmp, _environnement(self._env):
+        with tempfile.TemporaryDirectory(prefix="lb-ocria-") as tmp, environnement(self._env):
             source = Path(tmp) / "document.pdf"  # copie de l'entrée : `screenshot` lit un chemin
             source.write_bytes(raw)
             for numero in range(1, nb_pages + 1):
@@ -137,19 +123,6 @@ class MoteurLiteParse:
 def creer_moteur(dossier: Path) -> Moteur:
     """Point d'injection : les tests le remplacent par un faux moteur (sans LiteParse)."""
     return MoteurLiteParse(dossier)
-
-
-def _nombre_de_pages(raw: bytes) -> int:
-    try:
-        pdf = pdfium.PdfDocument(raw)
-    except (pdfium.PdfiumError, RuntimeError, OSError) as exc:
-        raise ValueError(f"PDF illisible : {exc}") from exc
-    try:
-        return len(pdf)
-    except (pdfium.PdfiumError, RuntimeError) as exc:
-        raise ValueError(f"PDF illisible : {exc}") from exc
-    finally:
-        pdf.close()
 
 
 _SPEC = lecteur(NOM)
@@ -187,28 +160,6 @@ class OcriaNanoParser:
 
     def parse(self, source_path: str, raw: bytes, lang: str, meta: DocMeta) -> ParsedDocument:
         """`ValueError` si le PDF est illisible : l'ingestion signale le Document et l'ignore."""
-        doc_id = sha16_bytes(raw)
-        nb_pages = _nombre_de_pages(raw)
+        nb_pages = nombre_de_pages(raw)
         textes = list(self._moteur_pret().lire_pages(raw, nb_pages))
-        if len(textes) != nb_pages:
-            raise ValueError(f"OCR incomplet : {len(textes)} page(s) lue(s) sur {nb_pages}")
-        blocks: list[Block] = []
-        anchors: dict[str, Anchor] = {}
-        for numero, brut in enumerate(textes, start=1):
-            anchor_id = f"{doc_id}#p{numero}"
-            # L'Ancrage existe même pour une page sans texte (alors sans Block).
-            anchors[anchor_id] = Anchor(
-                anchor_id=anchor_id, doc_id=doc_id, source_path=source_path, page=numero
-            )
-            texte = normaliser(brut)
-            if texte:
-                blocks.append(Block(text=texte, anchor_id=anchor_id, kind="text"))
-        return ParsedDocument(
-            doc_id=doc_id,
-            source_path=source_path,
-            format="pdf",
-            lang=lang,
-            blocks=tuple(blocks),
-            anchors=anchors,
-            meta=meta,
-        )
+        return document_par_pages(source_path, raw, lang, meta, textes, nb_pages)
