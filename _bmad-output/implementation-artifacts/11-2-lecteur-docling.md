@@ -1,6 +1,6 @@
 # Story 11.2 : Lecteur Docling
 
-Statut : prête pour la revue. **À risque (licences des modèles téléchargés par Docling).** Epic 11 (FR-63, FR-62). Spec de référence : `epics.md`, branche `planif/epic-11`, story 11.2. La spec a été relue avec l'epic le 2026-12-20. Branche `story/11-2-docling`, créée sur `story/11-1-ocria-nano-temps-2` (672b4aa).
+Statut : revue (2 passes, sans constat Important restant), à intégrer après le temps 2 de la 11.1. **À risque (licences des modèles téléchargés par Docling).** Epic 11 (FR-63, FR-62). Spec de référence : `epics.md`, branche `planif/epic-11`, story 11.2. La spec a été relue avec l'epic le 2026-12-20. Branche `story/11-2-docling`, créée sur `story/11-1-ocria-nano-temps-2` (672b4aa).
 
 status: review
 
@@ -94,3 +94,17 @@ Base `672b4aa` (fin de la 11.1, temps 2, non fusionnée) : la 11.2 s'y empile, s
 
 Vérifications : tests ciblés (`tests/unit/components/`, `test_garde_fous`, `test_registry`, `runner/test_installer`, `tests/unit/config`, `corpus/test_garde_licence` : 290 avant correctifs, puis 73 sur les fichiers touchés) au vert ; `ruff check`, `ruff format`, `pyright` (0 erreur), `lint-imports` (7 contrats) et le contrôle rapide au vert. Test réel relancé après correctifs : passé (43,5 s). Suite complète laissée à l'orchestrateur. Une passe 2 est due pour relire le correctif n° 1.
 
+
+### Passe 2 (2026-12-21, SHA revu 1f13de2, CI absente)
+
+Périmètre : correctif de la passe 1 (`git diff bcbcbdf..1f13de2`). Base `672b4aa` inchangée, sans rebase. Pas de CI de branche : vérifications locales sous Windows.
+
+| # | Étiquette | Sév. | Source | Constat | Suite |
+|---|---|---|---|---|---|
+| 1 | — | — | revue | `RAPIDOCR_VERSION` et `ONNXRUNTIME_VERSION` entrent dans `OCR`, donc dans `version`, que lisent `versions_parsers` (clé d'index) et le cache de parsing (`parser_version` comparé dans `ingest`). Mutation `ONNXRUNTIME_VERSION = "1.32.1"` : le test de concordance échoue ; `test_changer_la_version_change_la_cle_d_index` couvre la clé | Vérifié, sans constat |
+| 2 | — | — | revue | Le test de concordance lit `pyproject.toml` par `tomllib`, sans `importorskip` ni marqueur : il tourne en suite par défaut sans l'extra. Mutation `rapidocr==3.10.1` dans l'extra : il échoue. Une épingle autre que `==` le fait échouer aussi (`fullmatch` à `None`) | Vérifié, sans constat |
+| 3 | — | — | revue | `uv lock --check --offline` au vert ; `rapidocr` 3.10.0 et `onnxruntime` 1.32.0 dans `uv.lock` et installés. `ocria_nano`, `defaults/lecteurs.yaml` et le préflight non touchés ; aucun texte périmé (`rapidocr pp-ocrv6 small onnxruntime`) dans `tests/`, `tools/`, `docs/`, `src/` | Vérifié, sans constat |
+| 4 | Nit | low | revue | Le préflight (`bibliotheque_installee`) ne contrôle que la version de Docling : un `uv pip install rapidocr==…` hors de `uv sync` ferait mentir `version`. `uv run` resynchronise sur le lock épinglé, et le contrat de `lecteurs.yaml` ne porte qu'une bibliothèque | Non corrigé (non bloquant) |
+| 5 | — | — | revue | `telecharger_url` : `IncompleteRead` levée pendant `copyfileobj`, rattrapée, `.part` supprimé par le `finally` ; le test le vérifie (`tmp_path` vide) | Vérifié, sans constat |
+
+Vérifications : tests ciblés (`test_docling`, `test_ocria_nano`, `runner/test_installer`, `test_garde_fous` : 73) au vert ; `ruff check`, `ruff format --check`, `pyright` (0 erreur) au vert. Aucun code modifié. Aucun constat Important : pas de passe 3.
