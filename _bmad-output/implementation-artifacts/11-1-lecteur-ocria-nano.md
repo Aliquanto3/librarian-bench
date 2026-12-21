@@ -121,3 +121,19 @@ Périmètre : `git diff a6348df..9274f58`. Base `main` 04c28cf à jour, sans reb
 Complexité : 0 constat (garde appelée une fois par commande et par Parser, aucune structure qui grossit).
 
 Vérifications : `tests/unit/report/test_story_11_1.py` (7) au vert ; suite complète : 1 652 passés, 10 désélectionnés ; `ruff check`, `ruff format --check`, `pyright`, `lint-imports` (6 contrats) et contrôle rapide au vert. Correctif Important n° 1 : une passe 2 est due pour le relire.
+
+### Temps 2, passe 2 (2026-12-21, SHA revu 6919b17, CI absente)
+
+Périmètre : correctifs de la passe 1 (`git diff 9274f58..6919b17`). Base `main` 04c28cf à jour, sans rebase. Pas de CI de branche : vérifications locales sous Windows.
+
+| # | Étiquette | Sév. | Source | Constat | Suite |
+|---|---|---|---|---|---|
+| 1 | — | — | revue | `cli.calibrer` garde `--sortie` et `fichier_verdicts(sortie)` avant le préflight et avant `runner/calibrer.py` (qui fait le `mkdir`). `fichier_verdicts` est importée de `runner/calibrer.py`, la même fonction que celle qui donne `chemin_verdicts` : aucune divergence de nom possible. Sans `--sortie`, les deux fichiers vont sous `runs/<run_id>/`, couvert par la garde de `LIBRARIAN_BENCH_HOME` | Vérifié, sans constat |
+| 2 | — | — | revue | Sans Parser restreint, `garder_experience` ne lance pas git (`garder_sortie` n'est appelée que si `par_config` n'est pas vide) ; `fichier_verdicts` ne fait que calculer un chemin | Vérifié, sans constat |
+| 3 | — | — | revue | Mutation : garde du fichier de verdicts retirée, `test_calibrer_sortie_garde_aussi_le_fichier_de_verdicts` échoue (la calibration repart et sort en code 2 sur « aucune annotation » : c'est l'assertion sur le message, pas le code, qui discrimine). Code remis | Vérifié, sans constat |
+| 4 | — | — | revue | `test_erreur_du_resolveur_reduite_a_sa_categorie` : moteur en panne, ligne « … : RuntimeError » au Rapport, sentinelle absente de `report/`. Tout est écrit sous `tmp_path` (fixture). Sonde temporaire : ni la sentinelle ni « panne » dans la sortie de la commande | Vérifié, sans constat |
+| 5 | — | — | revue | `contracts.md` §8 (`run`, `calibrer`) et `docs/lecteurs.md` concordent avec le code | Vérifié, sans constat |
+
+Complexité : 0 constat.
+
+Vérifications : tests ciblés (`test_story_11_1.py`, `test_garde_licence.py`, 23) au vert ; `ruff check`, `ruff format --check`, `pyright` au vert. Aucun code modifié. Aucun constat Important : pas de passe 3.
