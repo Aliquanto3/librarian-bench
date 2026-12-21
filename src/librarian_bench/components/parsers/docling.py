@@ -57,8 +57,13 @@ from librarian_bench.registry import register
 
 NOM = "docling"
 DOCLING_VERSION = "2.140.0"
+# Bibliothèques du moteur d'OCR, épinglées dans l'extra `docling` (`pyproject.toml`) et écrites
+# dans `version` : RapidOCR n'est borné par Docling qu'à `<4` ; une mise à jour de l'une d'elles
+# change le texte lu, donc invalide le cache de parsing et la clé d'index (AD-10).
+RAPIDOCR_VERSION = "3.10.0"
+ONNXRUNTIME_VERSION = "1.32.0"
 NB_THREADS = 4
-OCR = "rapidocr pp-ocrv6 small onnxruntime"
+OCR = f"rapidocr {RAPIDOCR_VERSION} pp-ocrv6 small onnxruntime {ONNXRUNTIME_VERSION}"
 OCR_ECHELLE = 3.0  # x 72 dpi : 216 dpi
 # Classifieur d'orientation des lignes de RapidOCR désactivé : il retournait à tort une ligne
 # droite d'`affiche-regate.pdf` (lue alors à l'envers, mesuré à la story 11.2). Son modèle reste

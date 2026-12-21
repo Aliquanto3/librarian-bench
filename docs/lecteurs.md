@@ -91,7 +91,7 @@ Avant tout parsing, le préflight de `librarian-bench run` refuse en code 4 une 
 
 ### Réglages
 
-Ils sont fixes, écrits dans la `version` du Parser (avec la version de Docling et la révision de chaque modèle), et une Configuration qui donne des `params` est refusée à la validation (code 2) :
+Ils sont fixes, écrits dans la `version` du Parser (avec les versions de Docling, de RapidOCR et d'ONNX Runtime, toutes trois épinglées dans l'extra, et la révision de chaque modèle), et une Configuration qui donne des `params` est refusée à la validation (code 2) :
 - OCR de pleine page forcé : la couche texte d'un PDF n'est jamais lue, chaque page est rendue à 216 dpi puis lue par RapidOCR (PP-OCRv6 small) sur ONNX Runtime ;
 - classifieur d'orientation des lignes désactivé : il retournait à tort une ligne droite de l'affiche de régate du Mini-corpus. Son modèle reste installé, car Docling l'exige au chargement ;
 - mise en page par `heron`, ordre de lecture de Docling ;

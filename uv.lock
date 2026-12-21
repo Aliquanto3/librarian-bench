@@ -1272,6 +1272,7 @@ dependencies = [
 docling = [
     { name = "docling" },
     { name = "onnxruntime" },
+    { name = "rapidocr" },
 ]
 energy = [
     { name = "codecarbon" },
@@ -1316,6 +1317,7 @@ requires-dist = [
     { name = "pypdfium2", specifier = ">=5.14,<6" },
     { name = "python-dotenv", specifier = ">=1.2,<2" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
+    { name = "rapidocr", marker = "extra == 'docling'", specifier = "==3.10.0" },
     { name = "scipy", specifier = ">=1.18,<2" },
     { name = "sentence-transformers", marker = "extra == 'local'", specifier = ">=6.1,<7" },
     { name = "tenacity", specifier = ">=9.2,<10" },

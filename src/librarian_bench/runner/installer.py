@@ -11,6 +11,7 @@ puis vérifiés fichier par fichier (`telecharger_lecteur`, remplacé par un dou
 Docling, `snapshot_hf` et `telecharger_url` sont les deux accès au réseau).
 """
 
+import http.client
 import os
 import shutil
 import subprocess
@@ -175,7 +176,7 @@ def telecharger_url(url: str, chemin: Path) -> None:
         with urllib.request.urlopen(url, timeout=60) as reponse, partiel.open("wb") as f:  # noqa: S310
             shutil.copyfileobj(reponse, f, 1 << 20)
         partiel.replace(chemin)
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         raise LibrarianBenchError(f"{url} non téléchargé ({type(exc).__name__})") from exc
     finally:
         partiel.unlink(missing_ok=True)

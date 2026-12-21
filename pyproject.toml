@@ -40,6 +40,7 @@ energy = [
 docling = [
     "docling==2.140.0",  # lecteur docling (story 11.2), version exacte
     "onnxruntime==1.32.0",  # moteur de RapidOCR (OCR de docling), build CPU
+    "rapidocr==3.10.0",  # OCR de docling, version écrite dans la `version` du Parser
 ]
 liteparse = [
     "liteparse==2.26.0",  # lecteur ocria_nano (OCRia-nano, story 11.1), version exacte

@@ -194,3 +194,28 @@ def test_wl_run_juge_de_calibration_controle(
     res = CliRunner().invoke(app, ["run", "e.yaml"])
     assert res.exit_code == 4
     assert "claude-haiku-5-5" in res.output
+
+
+def test_telecharger_url_coupure_au_milieu_du_corps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Une réponse tronquée (`IncompleteRead`, hors d'`OSError`) devient une erreur du banc, et
+    le fichier partiel est supprimé (story 11.2, revue)."""
+    import http.client
+    import urllib.request
+
+    class Reponse:
+        def __enter__(self) -> "Reponse":
+            return self
+
+        def __exit__(self, *_a: object) -> None:
+            return None
+
+        def read(self, *_a: object) -> bytes:
+            raise http.client.IncompleteRead(b"abc", 10)
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_a, **_k: Reponse())
+    cible = tmp_path / "m.onnx"
+    with pytest.raises(LibrarianBenchError, match="IncompleteRead"):
+        inst.telecharger_url("https://exemple.invalid/m.onnx", cible)
+    assert list(tmp_path.iterdir()) == []

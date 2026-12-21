@@ -10,6 +10,7 @@ deux accès au réseau de l'installeur (`snapshot_hf`, `telecharger_url`) par de
 import hashlib
 import importlib.metadata
 import re
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from types import SimpleNamespace
@@ -222,11 +223,29 @@ def test_version_porte_docling_revisions_et_reglages() -> None:
     v = DoclingParser.version
     assert v == (
         f"docling 2.140.0; docling-layout-heron {HERON}; tableformer-accurate {TABLEFORMER}; "
-        "rapidocr-pp-ocrv6-small v3.10.0; ocr pleine page rapidocr pp-ocrv6 small onnxruntime "
-        "216dpi sans orientation; tableaux tableformer accurate markdown; 4 threads; cpu; texte"
+        "rapidocr-pp-ocrv6-small v3.10.0; ocr pleine page rapidocr 3.10.0 pp-ocrv6 small "
+        "onnxruntime 1.32.0 216dpi sans orientation; tableaux tableformer accurate markdown; "
+        "4 threads; cpu; texte"
     )
     assert (SPEC.bibliotheque.nom, SPEC.bibliotheque.version) == ("docling", "2.140.0")
     assert versions_parsers("docling") == {"docling": v}
+
+
+def test_versions_de_version_epinglees_dans_l_extra() -> None:
+    """Docling, RapidOCR et ONNX Runtime : la version écrite dans `version` est celle épinglée
+    dans l'extra `docling` (et dans `lecteurs.yaml` pour Docling) ; sinon une mise à jour
+    changerait le texte lu sans invalider le cache de parsing (AD-10)."""
+    projet = tomllib.loads((RACINE / "pyproject.toml").read_text(encoding="utf-8"))
+    extra = projet["project"]["optional-dependencies"]["docling"]
+    epingles = dict(re.fullmatch(r"([a-z0-9_.-]+)==(\S+)", r).groups() for r in extra)  # type: ignore[misc]
+    assert epingles == {
+        "docling": docling.DOCLING_VERSION,
+        "rapidocr": docling.RAPIDOCR_VERSION,
+        "onnxruntime": docling.ONNXRUNTIME_VERSION,
+    }
+    assert SPEC.bibliotheque.version == docling.DOCLING_VERSION
+    for nom, version in epingles.items():
+        assert f"{nom} {version}" in DoclingParser.version
 
 
 def test_changer_la_version_change_la_cle_d_index(monkeypatch: pytest.MonkeyPatch) -> None:
