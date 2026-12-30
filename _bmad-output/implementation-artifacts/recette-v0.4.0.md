@@ -1,6 +1,6 @@
 # Recette de la v0.4.0 : mesure publiée du coût de maintenance
 
-Pour Anaël, environ 45 minutes. Chaque étape est **acceptée** ou **refusée**, avec un motif court. Une étape refusée bloque la publication jusqu'à correction. Rien n'est poussé, tagué ni publié avant l'étape 8.
+Pour Anaël, environ 55 minutes. Chaque étape est **acceptée** ou **refusée**, avec un motif court. Une étape refusée bloque la publication jusqu'à correction. Rien n'est poussé, tagué ni publié avant l'étape 11. Version interactive : `recette-v0.4.0.html`, à ouvrir dans un navigateur ; ses réponses restent dans le navigateur, et son bouton « Exporter le compte rendu » les rend en Markdown.
 
 Fichiers à recetter : `docs/resultats-maintenance.md` (la page), `docs/resultats-maintenance/` (copies), section « Coût de maintenance d'un index (v0.4.0) » de `README.md`, entrée `0.4.0` de `CHANGELOG.md`, `_bmad-output/implementation-artifacts/notes-release-v0.4.0.md`.
 
@@ -105,11 +105,65 @@ Attendu : aucune ligne (essayer aussi le prénom seul et le nom sans accents).
 
 - [ ] Acceptée · [ ] Refusée — motif :
 
-## 8. Accord, puis publication (2 min)
+## 8. Régénérer le corpus `doc-projet` depuis git (5 min)
+
+Le corpus `doc-projet` (documentation du banc à `v0.2.0`, Apache-2.0) et ses deux Scénarios sont produits par `scripts/corpus_depuis_git.py`. Le script lit l'historique git sans toucher à l'arbre de travail. Il remplace les chemins locaux par `<chemin-local>` et les adresses électroniques par `<adresse>`. Cette étape vérifie deux choses : le corpus publié se régénère à l'identique, et il ne contient rien de privé. La sortie va dans un dossier voisin du dépôt, à supprimer ensuite.
+
+```sh
+PYTHONUTF8=1 uv run python scripts/corpus_depuis_git.py --base v0.2.0 --cible v0.3.0 --scenario maj-lot --sortie ../doc-projet-rejoue
+PYTHONUTF8=1 uv run python scripts/corpus_depuis_git.py --base v0.2.0 --cible d800ca1 --scenario maj-petite --sortie ../doc-projet-rejoue
+git diff --no-index --stat corpora/doc-projet ../doc-projet-rejoue
+grep -r -n -i -E "c:.users|/home/|/Users/|[a-z0-9._-]+@[a-z0-9-]+[.][a-z]{2,}" corpora/doc-projet
+```
+
+Attendu :
+- Le `diff` ne montre que trois fichiers : `questions.yaml`, `questions-maj-petite.yaml` et `validation.md`. Ils viennent de la story 10.2 et sont donc absents du dossier régénéré. Les Documents, `corpus.yaml` et les Scénarios sont identiques.
+- Le `grep` ne rend rien.
+- En parcourant deux ou trois Documents, rien d'autre n'est à retirer. Le prénom `anael` n'y paraît que comme nom d'annotateur, déjà public dans `corpora/minicorpus/annotations/`.
+
+Rejoué par Claude le 2026-12-21 sur `main` (04c28cf) : diff et `grep` conformes.
+
+- [ ] Acceptée · [ ] Refusée — motif :
+
+## 9. Rejouer la dérivation du Jeu de `maj-petite` (2 min)
+
+`corpora/doc-projet/questions-maj-petite.yaml` est dérivé du Jeu complet par `scripts/jeu_du_scenario.py` (story 10.2).
+
+```sh
+PYTHONUTF8=1 uv run python scripts/jeu_du_scenario.py corpora/doc-projet/questions.yaml corpora/doc-projet/scenario/maj-petite.yaml ../questions-maj-petite-rejoue.yaml
+git diff --no-index --stat corpora/doc-projet/questions-maj-petite.yaml ../questions-maj-petite-rejoue.yaml
+```
+
+Attendu :
+- Le script annonce « 45 Questions sur 85 » et journalise ses ré-ancrages (le titre de niveau 1 du cadrage diffère entre les deux révisions).
+- Le `diff` est vide.
+- Le fichier rejoué est supprimé ensuite.
+
+Rejoué par Claude le 2026-12-21 : diff vide.
+
+- [ ] Acceptée · [ ] Refusée — motif :
+
+## 10. Correctifs de la 0.4.0 dans les Expériences (2 min)
+
+Les étapes précédentes ne vérifient pas deux correctifs du CHANGELOG : les plafonds de sortie relevés après des troncatures silencieuses, et la borne de coût d'`agentic` exprimée en EUR.
+
+```sh
+grep -n -o -E "(summary|compile)_max_tokens: [0-9]+|max_cost_per_question: [{][^}]*[}]" experiments/maintenance-*.yaml
+```
+
+Attendu :
+- Doc-projet (trois fichiers `maintenance-doc-projet-*.yaml`) : `summary_max_tokens: 1024` et `compile_max_tokens: 32768`.
+- Mini-corpus : `summary_max_tokens: 512`, et `compile_max_tokens: 8192`, sauf `maintenance-mini-local.yaml` à 4096.
+- Partout : `max_cost_per_question: {amount: "0.05", currency: EUR}`.
+- Les commentaires en face des plafonds du doc-projet citent l'Exécution `20261114-212415-a203f7`.
+
+- [ ] Acceptée · [ ] Refusée — motif :
+
+## 11. Accord, puis publication (2 min)
 
 Avant de lancer : remplacer la ligne « Date provisoire » de l'entrée `0.4.0` de `CHANGELOG.md` par la date de recette, commiter, relancer `uv run pytest -q --tb=short tests/unit/test_publication_v040.py`.
 
-Commandes préparées, **à ne lancer qu'après accord** (étapes 1 à 7 acceptées) :
+Commandes préparées, **à ne lancer qu'après accord** (étapes 1 à 10 acceptées) :
 
 ```sh
 git push origin main

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier de recette v0.4.0 — LibrarianBench</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
+    --accent: #2f5d8a; --ok: #2e7d4f; --ok-bg: #e7f3ec; --ko: #b3392f; --ko-bg: #f8e9e7;
+    --warn-bg: #fdf4e1; --warn: #8a6100; --code-bg: #f0efeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #20201e; --ink: #ecebe6; --muted: #a09f99; --line: #34332f;
+      --accent: #8db6dd; --ok: #7cc79a; --ok-bg: #1c2e23; --ko: #ee8f86; --ko-bg: #35201d;
+      --warn-bg: #2e2716; --warn: #e2bd6a; --code-bg: #2a2a27;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    border-bottom: 1px solid var(--line); padding: 12px 24px; }
+  .top-inner { max-width: 1040px; margin: 0 auto; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .top h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  .progress { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+  .bar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; display: flex; }
+  .bar span { height: 100%; }
+  .bar .b-ok { background: var(--ok); } .bar .b-ko { background: var(--ko); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #111; } }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 24px 80px; }
+  .intro { color: var(--muted); margin: 4px 0 20px; }
+  .intro code { color: var(--ink); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  nav.toc a { text-decoration: none; color: var(--ink); font-size: 13px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); }
+  nav.toc a.ok { background: var(--ok-bg); border-color: var(--ok); }
+  nav.toc a.ko { background: var(--ko-bg); border-color: var(--ko); }
+  section.step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+  section.step.ok { border-left: 4px solid var(--ok); }
+  section.step.ko { border-left: 4px solid var(--ko); }
+  .step-head { display: flex; align-items: baseline; gap: 12px; }
+  .step-head h2 { font-size: 18px; margin: 0; flex: 1; }
+  .dur { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .step p { margin: 8px 0; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .cmd { position: relative; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; margin: 6px 0; }
+  .cmd pre { margin: 0; white-space: pre-wrap; word-break: break-all; font: 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; padding-right: 70px; }
+  .cmd button { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 3px 8px; }
+  .checks { list-style: none; padding: 0; margin: 0; }
+  .checks li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .checks input { margin-top: 4px; width: 16px; height: 16px; flex: none; }
+  .checks label { cursor: pointer; }
+  .checks li.done label { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.id { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+  tr.row-ok td { background: var(--ok-bg); } tr.row-ko td { background: var(--ko-bg); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg label { padding: 4px 10px; cursor: pointer; font-size: 13px; user-select: none; }
+  .seg input { display: none; }
+  .seg label + label { border-left: 1px solid var(--line); }
+  .seg input[value="ok"]:checked + span, .seg .on-ok { }
+  .seg label.sel-ok { background: var(--ok); color: #fff; }
+  .seg label.sel-ko { background: var(--ko); color: #fff; }
+  textarea, input[type=text], input[type=date] { font: inherit; font-size: 13.5px; width: 100%; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); border-radius: 6px; padding: 6px 8px; }
+  textarea { min-height: 54px; resize: vertical; }
+  td textarea { min-height: 34px; }
+  .verdict { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: start; }
+  .verdict .seg label { padding: 6px 16px; font-size: 14px; }
+  .verdict .need { color: var(--ko); font-size: 12.5px; grid-column: 2; display: none; }
+  .verdict.missing .need { display: block; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin: 10px 0; }
+  .note.lock { font-weight: 600; }
+  details { margin: 8px 0; } summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
+  .calc td { font-variant-numeric: tabular-nums; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  .count { font-size: 13px; color: var(--muted); margin-left: 6px; }
+  dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); width: min(820px, 92vw); padding: 18px; }
+  dialog textarea { min-height: 50vh; font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media print {
+    header.top, nav.toc, .cmd button, .actions { display: none; }
+    section.step { break-inside: avoid; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <h1>Recette v0.4.0 — coût de maintenance d'un index</h1>
+    <div class="progress"><div class="bar" id="bar"></div><span id="progress-text"></span></div>
+    <div class="actions">
+      <button class="primary" id="btn-export">Exporter le compte rendu</button>
+      <button id="btn-reset" title="Efface toutes les réponses enregistrées dans ce navigateur">Réinitialiser</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p class="intro">
+    Environ 55 minutes. Chaque étape est <strong>acceptée</strong> ou <strong>refusée</strong>, avec un motif court en cas de refus.
+    Une étape refusée bloque la publication. Rien n'est poussé, tagué ni publié avant l'étape 11.
+    Les réponses sont enregistrées automatiquement dans ce navigateur. Une fois la recette finie, cliquez sur <em>Exporter le compte rendu</em> et
+    donnez le texte à Claude, qui le reportera dans <code>recette-v0.4.0.md</code> et <code>decisions-a-confirmer.md</code>.
+    Les commandes sont à lancer dans <strong>Git Bash</strong>, à la racine du dépôt.
+  </p>
+  <nav class="toc" id="toc"></nav>
+  <div id="steps"></div>
+</main>
+
+<dialog id="dlg">
+  <p style="margin-top:0"><strong>Compte rendu de recette</strong> <span class="small">(Markdown, à donner à Claude)</span></p>
+  <textarea id="export-text" readonly></textarea>
+  <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px">
+    <button id="btn-copy-export" class="primary">Copier</button>
+    <button id="btn-dl-export">Télécharger le .md</button>
+    <button id="btn-close">Fermer</button>
+  </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const ROOT = "../../";
+const KEY = "librarian-bench/recette-v0.4.0";
+const DOC = "corpora/doc-projet/docs/";
+const MAJ = "corpora/doc-projet/scenario/updates/maj-lot/";
+
+const link = (path, text) => `<a href="${encodeURI(ROOT + path)}" target="_blank">${text || "<code>" + path + "</code>"}</a>`;
+
+const QUESTIONS = [
+  { id: "q-003", q: "Quelles sont les trois causes possibles listées dans le champ causes du manifest.json pour un statut completed_with_errors ?",
+    a: "no_ok_answer, error_rate et unjudged", docs: [[DOC, "8-3-statut-completed-with-errors-de-wl-run.md"]], anchor: "Story 8.3 : Statut completed_with_errors de wl run › Réalisé" },
+  { id: "q-010", q: "Sur quelle machine l'étude de la story 8.6 sur la mesure d'énergie sous Windows a-t-elle été menée, et quelle est sa limite principale ?",
+    a: "Une seule machine (Ryzen 5 7600) ; un autre matériel Windows sans EMI donnerait un autre mode (cpu_load, tdp_constant), resté estimated.",
+    docs: [[DOC, "8-6-énergie-cpu-mesurée-sous-windows.md"]], anchor: "Story 8.6 : Énergie CPU mesurée sous Windows › Conclusion" },
+  { id: "q-017", q: "Quelle est la valeur de weight_dense utilisée dans la pondération min-max de l'hybride ?",
+    a: "0,5", docs: [[DOC, "epic-6-context.md"]], anchor: "Epic 6 Context: Architectures à recherche, du RAG naïf au CAG › Requirements & Constraints" },
+  { id: "q-018", q: "Combien de Questions au minimum le Jeu d'évaluation de référence du Mini-corpus fictif doit-il contenir ?",
+    a: "Au moins 40 Questions.", docs: [[DOC, "prd.md"]], anchor: "PRD : WaveLibrarian › 4. Fonctionnalités › 4.2 Corpus, ingestion et profilage › FR-8 : Mini-corpus fictif" },
+  { id: "q-019", q: "Quelle est la taille maximale du Corpus de base du Mini-corpus fictif et pourquoi ?",
+    a: "Moins de 60 000 tokens, pour que la Baseline contexte long et le CAG s'exécutent sous la règle des 100 000 tokens (FR-16).",
+    docs: [[DOC, "prd.md"]], anchor: "PRD : WaveLibrarian › 4. Fonctionnalités › 4.2 Corpus, ingestion et profilage › FR-8 : Mini-corpus fictif" },
+  { id: "q-041", q: "Quelle commande lance les tests unitaires de la Story 9.6 (commande librarian-bench rejuger) ?",
+    a: "uv run pytest -q --tb=short tests/unit/runner/test_story_9_6.py", docs: [[MAJ, "9-6-commande-wl-rejuger.md"]],
+    anchor: "Story 9.6 : commande librarian-bench rejuger › Commande de vérification", maj: true },
+  { id: "q-045", q: "Quelle est la valeur de la constante JUSTIFICATION_MAX et dans quel fichier est-elle définie ?",
+    a: "JUSTIFICATION_MAX = 200 caractères, dans llm/roles.py (Story 9.2) ; la troncature se fait avec « … ».", docs: [[MAJ, "epic-9-context.md"]],
+    anchor: "Epic 9 Context: Juge calibré et scores de qualité fiables (lot v0.3.0) › Contrats partagés (décidés au départ, à respecter mot pour mot)", maj: true },
+  { id: "q-052", q: "Combien de verdicts ont été servis par le Cache de la calibration 9.9 lors du rejugement réel du run mini-cpu, et quel en était le coût ?",
+    a: "47 verdicts sur 72 ont été servis par le Cache ; le coût était de 0,43 USD.", docs: [[MAJ, "9-10-rejugement-réel-du-run-mini-cpu-par-opus.md"]],
+    anchor: "Story 9.10 : rejugement réel du run mini-cpu par Opus › Réalisé", maj: true,
+    warn: "Pas soumise au Filtre closed-book de nemotron-3-nano:4b (limite écrite dans " + "validation.md" + ")." },
+  { id: "q-059", q: "Pour le rejugement réel du run mini-cpu par Opus, quelle commande a été lancée, et quelle Story prépare le fichier de calibration qu'elle utilise ?",
+    a: "La commande est librarian-bench rejuger 20261018-115941-a2a512 experiments/mini-cpu.yaml ; le fichier de calibration opus.json est produit par la Story 9.9.",
+    docs: [[MAJ, "9-10-rejugement-réel-du-run-mini-cpu-par-opus.md"], [MAJ, "9-5-juge-unique-calibré-et-opus-juge-principal-des-expériences-l.md"]],
+    anchor: "9.10 › Réalisé ; 9.5 › Bascule après 9.9 (deux ajouts de maj-lot)", maj: true,
+    warn: "Question multi_hop (critère 3) : les deux Ancrages sont-ils nécessaires ?" },
+  { id: "q-068", q: "Quel rôle joue VerdictLu dans la Story 9.3 ?",
+    a: "VerdictLu relit un booléen ancien en yes / no, pour que les verdicts.jsonl et panel.jsonl antérieurs restent lisibles.",
+    docs: [[MAJ, "9-3-modalité-sans-objet.md"]], anchor: "Story 9.3 : Modalité « sans objet » › Réalisé", maj: true },
+];
+
+const DECISIONS = [
+  { id: "d1", story: "10.5, 10.6", d: "Réutiliser la calibration du Juge Opus (Mini-corpus) sur le doc-projet, limite écrite dans la page.",
+    refus: "Pas de publication tant qu'une calibration sur le doc-projet (annotation humaine) n'est pas faite ; tous les scores de Qualité seraient à rejuger." },
+  { id: "d2", story: "10.1", d: "Le doc-projet est publiable (dépôt déjà public ; chemins et adresses retirés par script).",
+    refus: "Retirer corpora/doc-projet/ et les copies du dépôt public : la page ne serait plus vérifiable par un lecteur." },
+  { id: "d3", story: "10.4, 10.5", d: "agent_model d'agentic sur qwen3.5:4b (règle de Famille).",
+    refus: "Relancer les Exécutions avec un autre agent : la ligne agentic des tableaux change (verdict inchangé, agentic n'y entre pas)." },
+  { id: "d4", story: "10.4, 10.5", d: "Fidélité de llm_wiki contrôlée par granite4.2:3b.",
+    refus: "Relancer avec un autre modèle de fidélité : coût et Qualité de llm_wiki, donc le verdict, à recalculer." },
+  { id: "d5", story: "10.2, 10.5", d: "questions.yaml = Jeu de maj-lot, questions-maj-petite.yaml dérivé par script.",
+    refus: "Refaire le Jeu de maj-petite et relancer son Exécution : section 3 et verdict à recalculer." },
+  { id: "d6", story: "10.2", d: "5 Questions de maj-petite écrites par un agent, filtrées et validées comme les autres.",
+    refus: "Les retirer : maj-petite n'aurait plus de Question liée au Scénario (Fraîcheur non mesurée), section 3 et verdict à recalculer." },
+  { id: "d7", story: "10.4", d: "Split dev du Mini-corpus sans Question de Scénario, Fraîcheur lue sur le doc-projet.",
+    refus: "Relancer la vérification du Mini-corpus sur un autre split ; la page ne change que dans ses Limites." },
+  { id: "d8", story: "10.4, 10.5", d: "Clé du cache d'index inchangée (inclut le Generator), écart écrit dans les Limites.",
+    refus: "Changer la clé et relancer les variantes : sans effet sur les chiffres publiés du doc-projet, qui n'a pas de variante." },
+  { id: "d9", story: "10.2", d: "20 Questions passées de short à free (notées par le Juge), closed-book relancé.",
+    refus: "Les remettre en short (correspondance exacte) et rejuger : Qualité des deux Scénarios et verdict à recalculer." },
+];
+
+const RUN = "20261114-222113-f48045";
+const STEPS = [
+  { n: 1, title: "Relire la page", dur: "10 min",
+    body: `<p>Lire ${link("docs/resultats-maintenance.md")} comme un client : la question, le protocole, les tableaux, le verdict, les limites.
+      Fichiers associés : ${link("README.md")} (section « Coût de maintenance d'un index (v0.4.0) »), ${link("CHANGELOG.md")} (entrée 0.4.0),
+      ${link("_bmad-output/implementation-artifacts/notes-release-v0.4.0.md", "notes de release")}.</p>`,
+    checks: [
+      "La question, le protocole, les tableaux, le verdict et les limites se comprennent sans connaître le projet.",
+      "L'hypothèse est attribuée à « un collègue », sans nom.",
+      "La page ne cite que la dépense d'API des Exécutions mesurées, en USD.",
+      "Les coûts par Document sont en EUR.",
+      "README, CHANGELOG et notes de release disent la même chose que la page.",
+    ] },
+  { n: 2, title: "Contrôler 10 Questions tirées au hasard", dur: "15 min", kind: "questions",
+    body: `<p>Tirage parmi les 40 Questions <code>validated</code> de ${link("corpora/doc-projet/questions.yaml")}, graine <strong>20261115</strong>.
+      Toutes sont du split test. Pour chacune, ouvrir le Document et vérifier les ${link("docs/criteres-validation-questions.md", "critères publiés")} :
+      réponse unique et trouvée sous les titres cités, question autonome, pas de métadonnée de forme.</p>
+      <details><summary>Rejouer le tirage (facultatif)</summary>
+      <div class="cmd"><pre>PYTHONUTF8=1 uv run python -c "import random, yaml; qs = [q for q in yaml.safe_load(open('corpora/doc-projet/questions.yaml', encoding='utf-8'))['questions'] if q['status'] == 'validated']; print(sorted(q['id'] for q in random.Random(20261115).sample(qs, 10)))"</pre></div>
+      <p class="small">Attendu : q-003, q-010, q-017, q-018, q-019, q-041, q-045, q-052, q-059, q-068.</p></details>
+      <p class="small">Limite de q-052 : voir ${link("corpora/doc-projet/validation.md")}.</p>` },
+  { n: 3, title: "Rejouer le Rapport d'un run_id et comparer à la page", dur: "5 min",
+    body: `<p>Exécution <code>${RUN}</code> (scénario maj-lot), dossier sous <code>.librarian-bench/runs/</code>.</p>`,
+    cmds: [
+      `uv run librarian-bench rapport ${RUN}`,
+      `git diff --no-index --stat docs/resultats-maintenance/${RUN}-maintenance.csv .librarian-bench/runs/${RUN}/report/maintenance.csv`,
+      `git diff --no-index --stat docs/resultats-maintenance/${RUN}-pairs.csv .librarian-bench/runs/${RUN}/report/pairs.csv`,
+      `uv run python scripts/ecart_apparie.py .librarian-bench/runs/${RUN} --a pageindex --b llm-wiki --sortie ecart-rejoue.json`,
+      `git diff --no-index --stat docs/resultats-maintenance/${RUN}-ecart-pageindex-llm-wiki.json ecart-rejoue.json`,
+    ],
+    checks: [
+      "Les trois <code>git diff</code> sont vides.",
+      "Dans le <code>maintenance.csv</code> rejoué : <code>per_doc_cost_uncached</code> 0,002068 (pageindex) et 0,002614 (llm-wiki), comme en section 4 de la page.",
+      "<code>update_cache_hits</code> 171 et 0.",
+      "<code>after_quality</code> / IC : 0,50 [0,32 ; 0,68] et 0,62 [0,44 ; 0,76].",
+      "Dans <code>ecart-rejoue.json</code> : écart −0,12 [−0,29 ; +0,06], n = 34.",
+      "<code>ecart-rejoue.json</code> supprimé ensuite.",
+    ],
+    after: `<p class="small">Le test <code>tests/unit/test_publication_v040.py</code> vérifie déjà chaque cellule contre les copies ; cette étape vérifie que les copies sont fidèles aux Exécutions.</p>` },
+  { n: 4, title: "Recalculer le verdict à la main", dur: "5 min",
+    body: `<p>Depuis les seuls chiffres de la page et la règle de sa section 5 (commit <code>1fa9c51</code>) :</p>
+      <table class="calc"><thead><tr><th>Critère</th><th>maj-petite</th><th>maj-lot</th><th>Seuil</th></tr></thead><tbody>
+      <tr><td>Ratio coût hors cache pageindex / llm_wiki</td><td>0,004668 / 0,007777</td><td>0,002068 / 0,002614</td><td>confirmée si ≤ 0,5 sur les deux ; infirmée si ≥ 1 sur les deux</td></tr>
+      <tr><td>Borne basse de l'écart de Qualité</td><td>−0,22</td><td>−0,29</td><td>au moins −0,10 ?</td></tr>
+      <tr><td>Borne haute de l'écart de Qualité</td><td>+0,33</td><td>+0,06</td><td>sous −0,10 ?</td></tr>
+      </tbody></table>
+      <details><summary>Voir le calcul attendu (après avoir fait le sien)</summary>
+      <p class="small">Ratios ≈ 0,60 et ≈ 0,79 : entre 0,5 et 1 sur les deux scénarios, donc ni l'un ni l'autre seuil. Bornes basses sous −0,10 : la qualité égale n'est pas établie.
+      Bornes hautes au-dessus de −0,10 : une perte de qualité n'est pas établie non plus. Attendu : ni confirmée, ni infirmée, donc <strong>non tranchée</strong>.</p></details>
+      <p>Vérifier ensuite la chronologie de la règle (paragraphe <em>Une révision de la règle</em> de la section 5) :</p>`,
+    cmds: [
+      "git show -s --format=%cI 1f75a4f 1fa9c51",
+      "grep started_at .librarian-bench/runs/20261114-212415-a203f7/manifest.json",
+    ],
+    checks: [
+      "Mon calcul donne « non tranchée ».",
+      "Horodatages des commits : 22:15:44 et 22:17:25 (+01:00), soit 21:15:44 et 21:17:25 UTC.",
+      "<code>started_at</code> de la première Exécution du doc-projet : 21:24:17 UTC, donc après la révision de la règle.",
+      "La révision (faite après les résultats du Mini-corpus, qui fait passer le verdict de « confirmée » à « non tranchée ») est acceptable telle que la page l'expose.",
+    ] },
+  { n: 5, title: "Hits du Cache sur le Poste update", dur: "3 min",
+    body: `<p>Colonne <code>update_cache_hits</code> des ${link("docs/resultats-maintenance/", "copies")} : pageindex 14 (maj-petite) et 171 (maj-lot), llm-wiki 3 et 0.
+      Le verdict repose sur <code>per_doc_cost_uncached</code> (coût sans le Cache), donc ces hits ne faussent pas la comparaison ;
+      ils expliquent seulement l'écart entre coût réel et coût hors cache de pageindex (résumés refaits avec des prompts déjà vus).</p>`,
+    checks: [
+      "Les valeurs 14, 171, 3 et 0 se lisent dans les copies.",
+      "La page le dit en section 3.",
+      "La page le dit en section 6.",
+    ] },
+  { n: 6, title: "Trancher les décisions « proposée » qui touchent la page", dur: "5 min", kind: "decisions",
+    body: `<p>Chaque ligne de ${link("_bmad-output/implementation-artifacts/decisions-a-confirmer.md", "decisions-a-confirmer.md")} passe à <strong>validée</strong> ou <strong>refusée</strong>.
+      Les choix sont déjà appliqués dans les mesures publiées : la dernière colonne dit ce qu'un refus coûterait.</p>` },
+  { n: 7, title: "Chercher soi-même le nom du collègue", dur: "2 min", kind: "name",
+    body: `<p>L'agent ne connaît pas ce nom et ne l'a jamais écrit. Saisissez-le ci-dessous pour remplir les commandes :
+      il n'est <strong>ni enregistré, ni exporté</strong>, et disparaît au rechargement de la page.</p>
+      <p><input type="text" id="colleague" placeholder="Nom du collègue (reste dans cette page)" autocomplete="off" style="max-width:360px"></p>`,
+    cmds: [
+      "git fetch origin",
+      'git log -p origin/main..main | grep -i -n "<nom>"',
+      'git log --format="%an %ae %s %b" origin/main..main | grep -i -n "<nom>"',
+      'git grep -i -n "<nom>" main',
+    ],
+    checks: [
+      "Aucune ligne avec le nom complet.",
+      "Aucune ligne avec le prénom seul.",
+      "Aucune ligne avec le nom sans accents.",
+    ] },
+  { n: 8, title: "Régénérer le corpus doc-projet depuis git", dur: "5 min",
+    body: `<p>Le corpus ${link("corpora/doc-projet/corpus.yaml", "doc-projet")} (documentation du banc à <code>v0.2.0</code>, Apache-2.0) et ses deux Scénarios sont produits par ${link("scripts/corpus_depuis_git.py")},
+      qui lit l'historique git sans toucher à l'arbre de travail et remplace chemins locaux et adresses électroniques par <code>&lt;chemin-local&gt;</code> et <code>&lt;adresse&gt;</code>.
+      Cette étape vérifie que le corpus publié se régénère à l'identique et ne contient rien de privé. Sortie dans un dossier voisin du dépôt, à supprimer ensuite.</p>`,
+    cmds: [
+      "PYTHONUTF8=1 uv run python scripts/corpus_depuis_git.py --base v0.2.0 --cible v0.3.0 --scenario maj-lot --sortie ../doc-projet-rejoue",
+      "PYTHONUTF8=1 uv run python scripts/corpus_depuis_git.py --base v0.2.0 --cible d800ca1 --scenario maj-petite --sortie ../doc-projet-rejoue",
+      "git diff --no-index --stat corpora/doc-projet ../doc-projet-rejoue",
+      'grep -r -n -i -E "c:.users|/home/|/Users/|[a-z0-9._-]+@[a-z0-9-]+[.][a-z]{2,}" corpora/doc-projet',
+    ],
+    checks: [
+      "Le <code>git diff</code> ne montre que <code>questions.yaml</code>, <code>questions-maj-petite.yaml</code> et <code>validation.md</code>, absents du dossier régénéré (ils viennent de la story 10.2) : Documents, <code>corpus.yaml</code> et Scénarios identiques.",
+      "Le <code>grep</code> ne rend rien : ni chemin local, ni adresse électronique.",
+      "En parcourant deux ou trois Documents de <code>corpora/doc-projet/docs/</code>, rien d'autre ne me semble à retirer avant publication (le prénom <code>anael</code> n'y paraît que comme nom d'annotateur, déjà public dans <code>corpora/minicorpus/annotations/</code>).",
+      "<code>../doc-projet-rejoue</code> supprimé ensuite.",
+    ],
+    after: `<p class="small">Rejoué par Claude le 2026-12-21 sur <code>main</code> (04c28cf) : diff et <code>grep</code> conformes.</p>` },
+  { n: 9, title: "Rejouer la dérivation du Jeu de maj-petite", dur: "2 min",
+    body: `<p>${link("corpora/doc-projet/questions-maj-petite.yaml")} est dérivé du Jeu complet par ${link("scripts/jeu_du_scenario.py")} (story 10.2) : Questions sans <code>scenario_target</code> et Questions des opérations de <code>maj-petite</code>, ids et splits conservés, Ancrages ré-ancrés si seul le titre de niveau 1 a changé.</p>`,
+    cmds: [
+      "PYTHONUTF8=1 uv run python scripts/jeu_du_scenario.py corpora/doc-projet/questions.yaml corpora/doc-projet/scenario/maj-petite.yaml ../questions-maj-petite-rejoue.yaml",
+      "git diff --no-index --stat corpora/doc-projet/questions-maj-petite.yaml ../questions-maj-petite-rejoue.yaml",
+    ],
+    checks: [
+      "Le script annonce « 45 Questions sur 85 » et journalise ses ré-ancrages (titre de niveau 1 du cadrage, qui diffère entre les deux révisions).",
+      "Le <code>git diff</code> est vide.",
+      "<code>../questions-maj-petite-rejoue.yaml</code> supprimé ensuite.",
+    ],
+    after: `<p class="small">Rejoué par Claude le 2026-12-21 : diff vide.</p>` },
+  { n: 10, title: "Correctifs de la 0.4.0 dans les Expériences", dur: "2 min",
+    body: `<p>Deux correctifs du CHANGELOG ne sont pas vérifiés par les étapes précédentes : les plafonds de sortie relevés après les troncatures silencieuses, et la borne de coût d'<code>agentic</code> exprimée en EUR (devise des modèles locaux).</p>`,
+    cmds: [
+      'grep -n -o -E "(summary|compile)_max_tokens: [0-9]+|max_cost_per_question: [{][^}]*[}]" experiments/maintenance-*.yaml',
+    ],
+    checks: [
+      "Doc-projet (<code>maintenance-doc-projet-*.yaml</code>, trois fichiers) : <code>summary_max_tokens: 1024</code> et <code>compile_max_tokens: 32768</code>, comme dans le CHANGELOG.",
+      "Mini-corpus : <code>summary_max_tokens: 512</code> ; <code>compile_max_tokens</code> à 8192, et 4096 pour <code>maintenance-mini-local.yaml</code> (contexte des modèles locaux).",
+      "Partout : <code>max_cost_per_question: {amount: \"0.05\", currency: EUR}</code>.",
+      "Les commentaires en face des plafonds du doc-projet citent l'Exécution <code>20261114-212415-a203f7</code> où les troncatures ont été vues.",
+    ] },
+  { n: 11, title: "Accord, puis publication", dur: "2 min", kind: "publish",
+    body: `<p>Avant de lancer : remplacer la ligne « Date provisoire » de l'entrée 0.4.0 de ${link("CHANGELOG.md")} par la date de recette, commiter, puis :</p>
+      <div class="cmd"><pre>uv run pytest -q --tb=short tests/unit/test_publication_v040.py</pre></div>
+      <p>Commandes préparées, <strong>à ne lancer qu'après accord</strong> (étapes 1 à 10 acceptées). Vous pouvez aussi les confier à Claude.</p>`,
+    cmds: [
+      "git push origin main",
+      'git tag -a v0.4.0 -m "v0.4.0 : coût de maintenance d\'un index documentaire (hypothèse non tranchée)"',
+      "git push origin v0.4.0",
+      "gh release create v0.4.0 --title \"v0.4.0\" --verify-tag --notes-file _bmad-output/implementation-artifacts/notes-release-v0.4.0.md",
+    ],
+    checks: [
+      "Date de recette reportée dans CHANGELOG.md et commitée.",
+      "Test de publication vert.",
+    ],
+    after: `<p class="small">Le topic GitHub <code>status-bench</code> reste en place (pas de changement de phase).</p>` },
+];
+const PUB = STEPS[STEPS.length - 1].n;  // étape « Accord, puis publication »
+
+/* ---------- état ---------- */
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); refresh(); };
+const get = (k, d = "") => (k in state ? state[k] : d);
+
+/* ---------- rendu ---------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function seg(name, opts) {
+  return `<span class="seg" data-name="${name}">` + opts.map(([v, t]) =>
+    `<label data-v="${v}"><input type="radio" name="${name}" value="${v}">${t}</label>`).join("") + `</span>`;
+}
+function cmdBlock(c, i) { return `<div class="cmd"><pre data-tpl="${esc(c)}">${esc(c)}</pre><button data-copy>Copier</button></div>`; }
+
+const stepsEl = document.getElementById("steps");
+for (const s of STEPS) {
+  let h = `<section class="step" id="step-${s.n}"><div class="step-head"><h2>${s.n}. ${s.title}</h2><span class="dur">${s.dur}</span></div>${s.body}`;
+  if (s.cmds) h += `<div class="label">Commandes</div>` + s.cmds.map(cmdBlock).join("");
+  if (s.kind === "questions") {
+    h += `<div class="label">Questions <span class="count" id="q-count"></span></div><table><thead><tr><th>id</th><th>Question et réponse de référence</th><th>Document › ancrage</th><th style="width:210px">Verdict</th></tr></thead><tbody>`;
+    for (const q of QUESTIONS) {
+      h += `<tr id="row-${q.id}"><td class="id">${q.id}</td><td>${esc(q.q)}<br><span class="small">→ ${esc(q.a)}</span>${q.warn ? `<div class="note" style="margin:6px 0 0">${esc(q.warn)}</div>` : ""}</td>
+        <td>${q.docs.map(([d, f]) => link(d + f, `<code>${f}</code>`)).join("<br>")}${q.maj ? ' <span class="small">(ajout de maj-lot)</span>' : ""}<br><span class="small">› ${esc(q.anchor)}</span></td>
+        <td>${seg(`q:${q.id}`, [["ok", "Conforme"], ["ko", "Non conforme"]])}<textarea data-k="qn:${q.id}" placeholder="Critère en cause, remarque…" style="margin-top:6px"></textarea></td></tr>`;
+    }
+    h += `</tbody></table>`;
+  }
+  if (s.kind === "decisions") {
+    h += `<div class="label">Décisions <span class="count" id="d-count"></span></div><table><thead><tr><th>Story</th><th>Décision proposée</th><th>Conséquence d'un refus</th><th style="width:200px">Décision</th></tr></thead><tbody>`;
+    for (const d of DECISIONS) {
+      h += `<tr id="row-${d.id}"><td class="id">${d.story}</td><td>${esc(d.d)}</td><td class="small">${esc(d.refus)}</td>
+        <td>${seg(`d:${d.id}`, [["ok", "Validée"], ["ko", "Refusée"]])}<textarea data-k="dn:${d.id}" placeholder="Motif si refus" style="margin-top:6px"></textarea></td></tr>`;
+    }
+    h += `</tbody></table>`;
+  }
+  if (s.checks) h += `<div class="label">Points à vérifier</div><ul class="checks">` + s.checks.map((c, i) =>
+      `<li><input type="checkbox" id="c-${s.n}-${i}" data-k="c:${s.n}:${i}"><label for="c-${s.n}-${i}">${c}</label></li>`).join("") + `</ul>`;
+  if (s.after) h += s.after;
+  if (s.kind === "publish") {
+    h += `<div class="note lock" id="lock-note"></div>`;
+    h += `<div class="verdict" id="verdict-${PUB}">${seg(`v:${PUB}`, [["ok", "Accord donné"], ["ko", "Refus"]])}
+      <div><input type="date" data-k="date:${PUB}" style="max-width:180px; margin-bottom:6px"><textarea data-k="m:${PUB}" placeholder="Motif en cas de refus"></textarea></div>
+      <div class="need">Un refus demande un motif.</div></div>`;
+  } else {
+    h += `<div class="verdict" id="verdict-${s.n}">${seg(`v:${s.n}`, [["ok", "Acceptée"], ["ko", "Refusée"]])}
+      <textarea data-k="m:${s.n}" placeholder="${s.kind === "questions" ? "Motif (ids en cause)" : s.kind === "decisions" ? "Motif (lignes refusées)" : "Motif en cas de refus, remarques"}"></textarea>
+      <div class="need">Un refus demande un motif.</div></div>`;
+  }
+  h += `</section>`;
+  stepsEl.insertAdjacentHTML("beforeend", h);
+}
+document.getElementById("toc").innerHTML = STEPS.map(s => `<a href="#step-${s.n}" id="toc-${s.n}">${s.n}. ${s.title.split(" ").slice(0, 3).join(" ")}…</a>`).join("");
+
+/* ---------- liaisons ---------- */
+document.querySelectorAll(".seg input").forEach(inp => {
+  if (get(inp.name) === inp.value) inp.checked = true;
+  inp.addEventListener("change", () => { state[inp.name] = inp.value; save(); });
+});
+document.querySelectorAll(".seg label").forEach(l => l.addEventListener("dblclick", () => {
+  const name = l.parentElement.dataset.name; delete state[name];
+  l.parentElement.querySelectorAll("input").forEach(i => i.checked = false); save();
+}));
+document.querySelectorAll("[data-k]").forEach(el => {
+  const k = el.dataset.k;
+  if (el.type === "checkbox") { el.checked = !!get(k, false); el.addEventListener("change", () => { state[k] = el.checked; save(); }); }
+  else { el.value = get(k); el.addEventListener("input", () => { state[k] = el.value; save(); }); }
+});
+const colleague = document.getElementById("colleague");
+colleague.addEventListener("input", () => {
+  document.querySelectorAll("#step-7 pre[data-tpl]").forEach(p => {
+    const v = colleague.value.trim();
+    p.textContent = p.dataset.tpl.replaceAll("<nom>", v ? v.replace(/"/g, '\\"') : "<nom>");
+  });
+});
+const toast = msg => { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1400); };
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast("Copié");
+}
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copy(b.previousElementSibling.textContent)));
+
+/* ---------- affichage de l'état ---------- */
+function refresh() {
+  document.querySelectorAll(".seg").forEach(sg => sg.querySelectorAll("label").forEach(l => {
+    const on = get(sg.dataset.name) === l.dataset.v;
+    l.className = on ? (l.dataset.v === "ok" ? "sel-ok" : "sel-ko") : "";
+  }));
+  document.querySelectorAll(".checks input").forEach(c => c.closest("li").classList.toggle("done", c.checked));
+  let ok = 0, ko = 0;
+  for (const s of STEPS) {
+    const v = get(`v:${s.n}`);
+    if (v === "ok") ok++; if (v === "ko") ko++;
+    const sec = document.getElementById(`step-${s.n}`);
+    sec.classList.toggle("ok", v === "ok"); sec.classList.toggle("ko", v === "ko");
+    document.getElementById(`toc-${s.n}`).className = v || "";
+    document.getElementById(`verdict-${s.n}`).classList.toggle("missing", v === "ko" && !get(`m:${s.n}`).trim());
+  }
+  for (const q of QUESTIONS) { const v = get(`q:${q.id}`); const r = document.getElementById(`row-${q.id}`); r.className = v ? `row-${v}` : ""; }
+  for (const d of DECISIONS) { const v = get(`d:${d.id}`); const r = document.getElementById(`row-${d.id}`); r.className = v ? `row-${v}` : ""; }
+  const qd = QUESTIONS.filter(q => get(`q:${q.id}`)).length, qk = QUESTIONS.filter(q => get(`q:${q.id}`) === "ko").length;
+  document.getElementById("q-count").textContent = `${qd} / ${QUESTIONS.length} vues${qk ? ` · ${qk} non conforme${qk > 1 ? "s" : ""}` : ""}`;
+  const dd = DECISIONS.filter(d => get(`d:${d.id}`)).length, dk = DECISIONS.filter(d => get(`d:${d.id}`) === "ko").length;
+  document.getElementById("d-count").textContent = `${dd} / ${DECISIONS.length} tranchées${dk ? ` · ${dk} refusée${dk > 1 ? "s" : ""}` : ""}`;
+  const pending = STEPS.filter(s => s.n < PUB && get(`v:${s.n}`) !== "ok").map(s => s.n);
+  const lock = document.getElementById("lock-note");
+  lock.textContent = pending.length ? `Ne pas publier : étape${pending.length > 1 ? "s" : ""} ${pending.join(", ")} pas encore acceptée${pending.length > 1 ? "s" : ""}.` : `Étapes 1 à ${PUB - 1} acceptées : la publication peut être lancée.`;
+  lock.style.background = pending.length ? "" : "var(--ok-bg)"; lock.style.color = pending.length ? "" : "var(--ok)";
+  const accord = document.querySelector(`#verdict-${PUB} input[value="ok"]`);
+  accord.disabled = pending.length > 0; accord.parentElement.style.opacity = pending.length ? .45 : 1;
+  accord.parentElement.title = pending.length ? `Disponible quand les étapes 1 à ${PUB - 1} sont acceptées` : "";
+  const bar = document.getElementById("bar"); const pct = x => (100 * x / STEPS.length) + "%";
+  bar.innerHTML = `<span class="b-ok" style="width:${pct(ok)}"></span><span class="b-ko" style="width:${pct(ko)}"></span>`;
+  document.getElementById("progress-text").textContent = `${ok + ko} / ${STEPS.length} étapes${ko ? ` · ${ko} refusée${ko > 1 ? "s" : ""}` : ""}`;
+}
+
+/* ---------- export ---------- */
+function exportMd() {
+  const lab = (v, a = "Acceptée", r = "Refusée") => v === "ok" ? a : v === "ko" ? r : "non jugée";
+  const L = [`# Compte rendu de recette v0.4.0`, ``, `Exporté le ${new Date().toLocaleString("fr-FR")} depuis recette-v0.4.0.html.`, ``];
+  for (const s of STEPS) {
+    const v = get(`v:${s.n}`);
+    L.push(`## ${s.n}. ${s.title}`, ``);
+    L.push(s.n === PUB ? `- Verdict : ${lab(v, "Accord donné", "Refus")}${get(`date:${PUB}`) ? ` le ${get(`date:${PUB}`)}` : ""}` : `- Verdict : ${lab(v)}`);
+    if (get(`m:${s.n}`).trim()) L.push(`- Motif / remarques : ${get(`m:${s.n}`).trim().replace(/\n+/g, " ")}`);
+    if (s.checks) {
+      const miss = s.checks.map((c, i) => [c, get(`c:${s.n}:${i}`, false)]).filter(([, x]) => !x).map(([c]) => c.replace(/<[^>]+>/g, ""));
+      L.push(miss.length ? `- Points non cochés : ${miss.join(" ; ")}` : `- Tous les points cochés.`);
+    }
+    if (s.kind === "questions") for (const q of QUESTIONS) {
+      const n = get(`qn:${q.id}`).trim();
+      L.push(`  - ${q.id} : ${lab(get(`q:${q.id}`), "conforme", "non conforme")}${n ? ` — ${n.replace(/\n+/g, " ")}` : ""}`);
+    }
+    if (s.kind === "decisions") for (const d of DECISIONS) {
+      const n = get(`dn:${d.id}`).trim();
+      L.push(`  - ${d.story} · ${d.d} → ${lab(get(`d:${d.id}`), "validée", "refusée")}${n ? ` — ${n.replace(/\n+/g, " ")}` : ""}`);
+    }
+    L.push(``);
+  }
+  return L.join("\n");
+}
+const dlg = document.getElementById("dlg");
+document.getElementById("btn-export").addEventListener("click", () => { document.getElementById("export-text").value = exportMd(); dlg.showModal(); });
+document.getElementById("btn-close").addEventListener("click", () => dlg.close());
+document.getElementById("btn-copy-export").addEventListener("click", () => copy(document.getElementById("export-text").value));
+document.getElementById("btn-dl-export").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([exportMd()], { type: "text/markdown;charset=utf-8" }));
+  a.download = "compte-rendu-recette-v0.4.0.md"; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (confirm("Effacer toutes les réponses de cette recette dans ce navigateur ?")) { state = {}; localStorage.removeItem(KEY); location.reload(); }
+});
+refresh();
+</script>
+</body>
+</html>
